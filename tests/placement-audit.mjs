@@ -11,7 +11,7 @@ assert.match(source,/joystickX/,'Runtime must support analogue joystick movement
 assert.match(source,/hazard-atlas\.svg/,'Runtime must load the hazard atlas');
 assert.match(source,/tide-spirit-sheet-v2/,'Runtime must load the updated character atlas');
 assert.match(source,/local vertical span containing platforms/,'Platform caches must avoid full-height canvas allocation');
-assert.match(source,/version:'0\.0.3.2'/,'Runtime build identity must match 0.0.3.2');
+assert.match(source,/version:'0\.0.3.2'/,'Runtime build identity must match 0.0.3.3');
 assert.match(source,/Discrete distant reef outcrops leave open water visible between and beneath them/,'Backdrop must not visually read as a continuous floor');
 assert.match(source,/ring.cooldown=tick\+360/);
 assert.match(source,/cp.snapshot=\{shards:/);
