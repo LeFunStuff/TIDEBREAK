@@ -84,7 +84,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
 assert.match(html, /orientationNotice/);
 assert.ok(css.includes('width:100vw;height:100vh;height:100dvh'), 'Landscape frame must fill the viewport without letterbox bars');
-assert.ok(css.includes('#world{position:absolute;inset:0;width:100%;height:100%}'), 'Canvas must occupy the full responsive playfield');
+assert.ok(css.includes('#world{position:absolute;inset:0;width:100%;height:100%;'), 'Canvas must occupy the full responsive playfield');
 assert.ok(css.includes('grid-template-columns:minmax(150px,1fr) auto minmax(0,1.5fr)'), 'HUD must reserve independent brand, chapter and stats columns');
 assert.ok(css.includes('orientation:landscape) and (max-height:430px)'), 'Short landscape phones must use the compact layout');
 assert.ok(html.includes('viewport-fit=cover'), 'Viewport must use edge-to-edge safe areas');
