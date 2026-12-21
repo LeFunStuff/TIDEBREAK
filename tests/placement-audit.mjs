@@ -47,9 +47,9 @@ assert.ok(Math.max(...gaps) <= 110, 'Main route contains an oversized floor gap'
 assert.equal(floors.at(-1).x + floors.at(-1).w, 5000, 'Floor route must reach the level boundary');
 
 assert.match(source, /VW=1440;VH=810/);
-assert.match(source, /p\\.dashReady&&p\\.dashCooldown<=0/);
+assert.ok(source.includes('p.dashReady&&p.dashCooldown<=0'), 'Dash must respect its charge state');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
 assert.match(html, /orientationNotice/);
-assert.match(css, /aspect-ratio:16\\/9/);
+assert.ok(css.includes('aspect-ratio:16/9'), 'Game frame must preserve its reference aspect ratio');
 console.log('TIDEBREAK Level 01 placement and viewport audit passed.', report);
