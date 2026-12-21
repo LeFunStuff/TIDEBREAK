@@ -26,9 +26,24 @@ Do not reproduce their characters, art, maps, music, animations, names, UI compo
 - **Environmental storytelling:** ruins, symbols, abandoned structures and sound motifs should imply history without relying on walls of text.
 - **UI identity:** a coherent typographic system, deliberate spacing, strong hierarchy, legible contrast, responsive layout and accessible touch targets.
 
+## Implemented 0.0.2.1 visual pass
+
+The current browser build uses original procedural Canvas illustration rather than external sprite sheets:
+
+- A layered storybook seascape with distant reef silhouettes, a warm sun disc, broad soft light shafts, haze, caustic patches and parallax depth.
+- Monumental ruined architecture with carved stone faces, inset windows, worn edges and broken silhouettes.
+- Broad multi-frond kelp with leaf shapes and slow current-driven sway.
+- Water volumes and current fields represented by translucent flowing bands and surface lines.
+- Platforms with layered material gradients, bevels, mineral flecks, stone joints and moss-like edges; glass and seal surfaces have distinct treatments.
+- Warm Tideglass Seeds, antique relics, brass-like Flow Gates, shell/brass springs and readable rose-stone hazards.
+- An original small tide-spirit traveller with a pear-shaped body, mantle, crest, expressive eyes, fins and state-based motion.
+- A coordinated field-journal HUD, chapter marker, objective readout, framed panels and landscape-only orientation guidance.
+
+The art is deliberately original. The references inform readability, atmosphere and movement feedback, not copied assets or compositions. This is a procedural art foundation; later production can replace selected elements with authored hand-painted sprites while preserving the same palette and shape language.
+
 ## Player animation states
 
-The 0.0.2.0 runtime now has initial procedural silhouettes for idle, running, ascent, apex, falling, wall movement, swimming and dash. Further authored states are still needed for acceleration, jump takeoff, landing, double jump, damage, checkpoint activation and respawn. Each state needs a readable silhouette and proportionate feedback.
+The 0.0.2.1 runtime now has an original tide-spirit silhouette and initial procedural states for idle, running, ascent, apex, falling, wall movement, swimming and dash. Further authored states are still needed for acceleration, jump takeoff, landing, double jump, damage, checkpoint activation and respawn. Each state needs a readable silhouette and proportionate feedback.
 
 ## Region identity
 
