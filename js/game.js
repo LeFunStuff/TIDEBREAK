@@ -129,8 +129,8 @@ function applySavedLayout(layout){
   const saved=data[name];if(!Array.isArray(saved))continue;
   saved.forEach((patch,i)=>{const o=items[i];if(!o||!patch)return;
    for(const key of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(patch[key]))o[key]=patch[key];
-   if(name==='moving'){if(Number.isFinite(patch.x))o.baseX=o.x=patch.x;if(Number.isFinite(patch.y))o.baseY=o.y=patch.y}
-   if(name==='checkpoints'&&o.surface){o.surface.x=o.x-(o.surface.w||0)/2;o.surface.y=o.y}
+   if(name==='moving'||(name==='hazards'&&o.type==='drone')){if(Number.isFinite(patch.x))o.baseX=o.x=patch.x;if(Number.isFinite(patch.y))o.baseY=o.y=patch.y}
+   if(name==='checkpoints'){o.visualX=o.x;if(o.surface){o.surface.x=o.x-(o.surface.w||0)/2;o.surface.y=o.y}}
   });
  }
 }
