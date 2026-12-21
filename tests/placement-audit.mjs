@@ -35,6 +35,26 @@ assert.ok(world.relics.length>=5);
 assert.ok(world.tideSeeds.length>=8);
 assert.ok(world.flowRings.length>=8);
 for(const item of [...world.shards,...world.relics,...world.tideSeeds])assert.ok(item.x>=0&&item.x<=25000&&item.y>=0&&item.y<=2400);
+const pickups=[...world.shards,...world.relics,...world.tideSeeds];
+for(const item of pickups){
+ const box={x:item.x-7,y:item.y-9,w:14,h:18};
+ for(const solid of world.platforms){
+  const overlaps=box.x<solid.x+solid.w&&box.x+box.w>solid.x&&box.y<solid.y+solid.h&&box.y+box.h>solid.y;
+  assert.equal(overlaps,false,'Collectible must not be embedded in solid geometry');
+ }
+ for(const hazard of world.hazards){
+  const near=item.x+25>hazard.x&&item.x-25<hazard.x+hazard.w&&item.y+25>hazard.y&&item.y-25<hazard.y+hazard.h;
+  assert.equal(near,false,'Collectible must have readable clearance from hazards');
+ }
+ for(const mover of world.moving){
+  const left=mover.baseX-mover.ampX,right=mover.baseX+mover.ampX+mover.w;
+  const top=mover.baseY-mover.ampY,bottom=mover.baseY+mover.ampY+mover.h;
+  const overlaps=box.x<right&&box.x+box.w>left&&box.y<bottom&&box.y+box.h>top;
+  assert.equal(overlaps,false,'Collectible must not occupy a moving-platform travel envelope');
+ }
+}
+assert.ok(new Set(main.map(p=>p.y)).size>=15,'Critical route must use meaningful vertical elevation changes');
+assert.ok(source.includes('checkpoints[0].snapshot='),'Opening checkpoint must snapshot the initial collectible state');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../css/main.css',import.meta.url),'utf8');
 assert.match(html,/orientationNotice/);
