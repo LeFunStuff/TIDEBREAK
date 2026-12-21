@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TIDEBREAK — Level 01 Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#08191b;--panel:#10292b;--panel2:#17383a;--line:#52716b;--ink:#f0e4c8;--muted:#a9b9a8;--gold:#d8b77b;--cyan:#81c6bc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif}
+body{display:grid;grid-template-rows:auto 1fr auto}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#0e2527;border-bottom:1px solid var(--line)}
+h1{font:600 17px Georgia,serif;margin:0;letter-spacing:.04em}h1 small{font:10px monospace;color:var(--gold);display:block;margin-top:3px}
+nav{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}button,.link{background:linear-gradient(145deg,#31584e,#183b39);color:var(--ink);border:1px solid #9bb89a66;border-radius:4px;padding:8px 11px;font:600 10px monospace;letter-spacing:.06em;text-decoration:none;cursor:pointer}
+button:hover,.link:hover{border-color:var(--gold);background:#3c6658}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 285px}
+#view{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 45%,#163b3b,#071719 80%);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#hint{position:absolute;left:12px;bottom:12px;background:#07191de8;border:1px solid #58756c;padding:8px 10px;color:var(--muted);font:10px monospace;pointer-events:none}
+aside{overflow:auto;border-left:1px solid var(--line);background:var(--panel);padding:13px}
+aside h2{font:600 15px Georgia,serif;margin:0 0 12px;color:var(--gold)}
+.field{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;margin:9px 0;color:var(--muted);font:11px monospace}
+input,select{width:100%;min-width:0;background:#07191c;color:var(--ink);border:1px solid #55756d;border-radius:3px;padding:7px;font:12px monospace}
+#selected{padding:9px;background:#0a2022;border:1px solid #3d625d;margin-bottom:12px;color:var(--cyan);font:11px monospace}
+#counts{font:10px/1.7 monospace;color:var(--muted);white-space:pre-wrap;padding:9px;background:#0a2022;border:1px solid #365750;margin-top:12px}
+#validation{font:10px/1.6 monospace;padding:9px;margin-top:10px;border:1px solid #365750;color:var(--muted);white-space:pre-wrap}
+#validation.bad{border-color:#a85e56;color:#ffc1a9}
+#legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font:10px monospace;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+footer{padding:7px 12px;border-top:1px solid var(--line);background:#0d2426;color:var(--muted);font:10px monospace;display:flex;justify-content:space-between;gap:10px}
+#status{color:var(--gold)}
+#runtime{position:fixed;left:-2000px;top:0;width:1440px;height:810px;opacity:.001;pointer-events:none;border:0}
+@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 210px}aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:10px}aside h2,#selected,#counts,#validation,#legend{grid-column:1/-1}.field{margin:4px 0}header{padding:8px}nav{margin-left:0}footer{font-size:9px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>TIDEBREAK · LEVEL WORKSHOP <small>0.0.3.1 / REGION 01 — THE DRIFT / 25,000 × 2,400 WU</small></h1>
+ <nav>
+  <a class="link" href="../index.html">BACK TO GAME</a>
+  <button id="fit">FIT WORLD</button><button id="save">SAVE DEVICE</button><button id="export">EXPORT JSON</button><button id="import">IMPORT JSON</button><button id="reset">RESET LOCAL</button>
+  <input id="file" type="file" accept="application/json" hidden>
+ </nav>
+</header>
+<main>
+ <section id="view"><canvas id="map"></canvas><div id="hint">DRAG OBJECTS TO REPOSITION · SCROLL TO ZOOM · SHIFT+DRAG TO PAN · VERTICAL SCALE ×2 FOR READABILITY</div></section>
+ <aside>
+  <h2>OBJECT INSPECTOR</h2>
+  <div id="selected">No object selected — choose a platform, hazard, pickup or route element.</div>
+  <label class="field">TYPE<select id="type"><option value="all">All object types</option></select></label>
+  <label class="field">OBJECT<select id="object"><option value="">Select object</option></select></label>
+  <label class="field">X (WU)<input id="x" type="number" step="1"></label>
+  <label class="field">Y (WU)<input id="y" type="number" step="1"></label>
+  <label class="field">WIDTH<input id="w" type="number" step="1"></label>
+  <label class="field">HEIGHT<input id="h" type="number" step="1"></label>
+  <button id="apply" style="width:100%;margin-top:8px">APPLY POSITION</button>
+  <div id="counts">Loading world data…</div>
+  <div id="validation">Waiting for layout validator…</div>
+  <div id="legend">
+   <span><i class="dot" style="background:#d8b77b"></i>Platforms</span><span><i class="dot" style="background:#d96e61"></i>Hazards</span><span><i class="dot" style="background:#a9d68f"></i>Pickups</span><span><i class="dot" style="background:#82c7cf"></i>Moving</span><span><i class="dot" style="background:#e4a65e"></i>Flow / Springs</span>
+  </div>
+ </aside>
+</main>
+<footer><span>EDITOR DATA IS THE SAME WORLD DATA USED BY THE GAME RUNTIME.</span><span id="status">CONNECTING…</span></footer>
+<iframe id="runtime" src="../index.html?editor=1" title="TIDEBREAK runtime data source"></iframe>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
+const frame=$('runtime');let api=null,layout=null,selected=null,viewX=0,viewY=1200,zoom=1,drag=null,pan=null,scaleX=1,scaleY=1,dpr=1;
+const types=['platforms','moving','hazards','springs','currents','waterPockets','flowRings','shards','relics','tideSeeds','checkpoints'];
+const colors={platforms:'#d8b77b',moving:'#82c7cf',hazards:'#d96e61',springs:'#e4a65e',currents:'#6caaa0',waterPockets:'#4f9aab',flowRings:'#e4a65e',shards:'#a9d68f',relics:'#f2d08d',tideSeeds:'#c5e5a1',checkpoints:'#f0e4c8'};
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function status(t){$('status').textContent=t}
+function connect(){try{api=frame.contentWindow.TIDEBREAK_EDITOR;if(!api)throw Error('runtime API not ready');layout=api.getLayout();buildSelectors();resize();draw();refresh();status('CONNECTED · '+layout.world.width.toLocaleString()+' WU')}catch(e){status('WAITING FOR GAME RUNTIME…');setTimeout(connect,350)}}
+frame.addEventListener('load',()=>setTimeout(connect,100));
+function resize(){const r=$('view').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
+window.addEventListener('resize',resize);
+function transform(){const width=canvas.width/dpr,height=canvas.height/dpr;scaleX=width/layout.world.width*zoom;scaleY=scaleX*2;return {width,height,ox:(width-layout.world.width*scaleX)/2-viewX*scaleX,oy:height/2-viewY*scaleY}}
+function point(x,y){const t=transform();return {x:t.ox+x*scaleX,y:t.oy+y*scaleY}}
+function worldAt(px,py){const t=transform();return {x:(px-t.ox)/scaleX,y:(py-t.oy)/scaleY}}
+function rect(o){const p=point(o.x,o.y);return {x:p.x,y:p.y,w:Math.max(5,(o.w||o.r*2||18)*scaleX),h:Math.max(5,(o.h||o.r*2||18)*scaleY)}}
+function draw(){if(!layout)return;const t=transform(),W=t.width,H=t.height;ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#0a2023';ctx.fillRect(0,0,W,H);
+ // Reference grid at 1,000 WU intervals.
+ ctx.strokeStyle='#45625b55';ctx.lineWidth=1;for(let x=0;x<=layout.world.width;x+=1000){const p=point(x,0);ctx.beginPath();ctx.moveTo(p.x,0);ctx.lineTo(p.x,H);ctx.stroke()}
+ for(let y=0;y<=layout.world.height;y+=300){const p=point(0,y);ctx.beginPath();ctx.moveTo(0,p.y);ctx.lineTo(W,p.y);ctx.stroke()}
+ // World limits and named region divisions.
+ ctx.strokeStyle='#e0c58a';ctx.lineWidth=2;ctx.strokeRect(t.ox,t.oy,layout.world.width*scaleX,layout.world.height*scaleY);
+ const zones=['SUNKeN APPROACH','KELP CATHEDRAL','BROKEN CAUSEWAY','ABYSSAL GARDENS','FAR SHORE'];for(let i=0;i<5;i++){const p=point(i*5000,0);ctx.fillStyle='#d8b77b';ctx.font='10px monospace';ctx.fillText(zones[i],p.x+5,Math.max(13,p.y-8));if(i){ctx.strokeStyle='#d8b77b88';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,0);ctx.lineTo(p.x,H);ctx.stroke();ctx.setLineDash([])}}
+ // Route platforms.
+ for(const type of types){const list=layout[type]||[];for(let i=0;i<list.length;i++){const o=list[i],r=rect(o);ctx.save();ctx.globalAlpha=type==='currents'||type==='waterPockets'?.24:1;ctx.fillStyle=colors[type];ctx.strokeStyle=colors[type];ctx.lineWidth=1.5;
+  if(type==='platforms'){ctx.fillRect(r.x,r.y,r.w,Math.max(3,r.h));ctx.strokeRect(r.x,r.y,r.w,Math.max(3,r.h))}
+  else if(type==='moving'){ctx.setLineDash([5,3]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.beginPath();ctx.moveTo(r.x+r.w/2,r.y+r.h/2);ctx.lineTo(r.x+r.w/2+(o.ampX||0)*scaleX,r.y+r.h/2+(o.ampY||0)*scaleY);ctx.stroke();ctx.setLineDash([])}
+  else if(type==='hazards'){ctx.beginPath();ctx.moveTo(r.x,r.y+r.h);ctx.lineTo(r.x+r.w/2,r.y);ctx.lineTo(r.x+r.w,r.y+r.h);ctx.closePath();ctx.fill()}
+  else if(type==='flowRings'){ctx.beginPath();ctx.arc(r.x+r.w/2,r.y+r.h/2,Math.max(4,(o.r||20)*scaleX),0,Math.PI*2);ctx.stroke()}
+  else if(type==='shards'||type==='relics'||type==='tideSeeds'||type==='checkpoints'){ctx.beginPath();ctx.arc(r.x+r.w/2,r.y+r.h/2,Math.max(3,5*zoom),0,Math.PI*2);ctx.fill()}
+  else{ctx.fillRect(r.x,r.y,r.w,r.h)}
+  if(selected&&selected.type===type&&selected.index===i){ctx.globalAlpha=1;ctx.strokeStyle='#fff4d3';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(r.x-4,r.y-4,r.w+8,r.h+8);ctx.setLineDash([])}
+  ctx.restore();
+ }}
+ ctx.fillStyle='#f2e4c8';ctx.font='10px monospace';ctx.fillText('0 WU',t.ox+4,H-10);ctx.fillText('25,000 WU',t.ox+layout.world.width*scaleX-80,H-10);
+}
+function buildSelectors(){const ts=$('type');ts.innerHTML='<option value="all">All object types</option>'+types.map(t=>'<option value="'+t+'">'+t.toUpperCase()+'</option>').join('');ts.addEventListener('change',buildObjects);$('object').addEventListener('change',()=>{const [type,index]=$('object').value.split(':');if(type)select(type,+index)});buildObjects()}
+function buildObjects(){const filter=$('type').value,opts=[];for(const type of types){if(filter!=='all'&&filter!==type)continue;(layout[type]||[]).forEach((o,i)=>opts.push('<option value="'+type+':'+i+'">'+type+' #'+String(i+1).padStart(2,'0')+' · '+Math.round(o.x||0)+', '+Math.round(o.y||0)+'</option>'))}$('object').innerHTML='<option value="">Select object</option>'+opts.join('')}
+function select(type,index){selected={type,index};const o=layout[type][index];$('selected').textContent=type.toUpperCase()+' #'+(index+1)+' · '+(o.kind||o.type||'OBJECT');$('object').value=type+':'+index;for(const k of ['x','y','w','h']){$(k).value=o[k]??'';$(k).disabled=o[k]===undefined}draw()}
+function applyPatch(type,index,patch){const o=layout[type][index];Object.assign(o,patch);api.applyLayout(layout,false);buildObjects();if(selected)select(type,index);refresh();draw()}
+function refresh(){if(!layout)return;const c=types.map(t=>t+': '+(layout[t]||[]).length).join('\n');$('counts').textContent='WORLD: '+layout.world.width.toLocaleString()+' × '+layout.world.height.toLocaleString()+' WU\n\n'+c;try{const v=api.validate();$('validation').textContent=v.ok?'PLACEMENT AUDIT: PASS\nNo structural issues detected.': 'PLACEMENT AUDIT: '+v.issues.length+' ISSUE(S)\n'+v.issues.join('\n');$('validation').className=v.ok?'':'bad'}catch(e){$('validation').textContent='AUDIT ERROR: '+e.message}}
+$('apply').addEventListener('click',()=>{if(!selected)return;const o=layout[selected.type][selected.index],patch={};for(const k of ['x','y','w','h'])if($(k).value!==''&&!Number.isNaN(+$ (k).value))patch[k]=+( $(k).value );applyPatch(selected.type,selected.index,patch)});
+function hit(x,y){for(let z=types.length-1;z>=0;z--){const type=types[z],list=layout[type]||[];for(let i=list.length-1;i>=0;i--){const r=rect(list[i]);if(x>=r.x-7&&x<=r.x+r.w+7&&y>=r.y-7&&y<=r.y+r.h+7)return {type,index:i}}}return null}
+function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{if(!layout)return;const p=local(e);if(e.shiftKey){pan={x:p.x,y:p.y,viewX,viewY};canvas.setPointerCapture(e.pointerId);return}const found=hit(p.x,p.y);if(found){select(found.type,found.index);drag={...found,start:worldAt(p.x,p.y),origin:clone(layout[found.type][found.index])};canvas.setPointerCapture(e.pointerId)}else{selected=null;$('selected').textContent='No object selected.';draw()}});
+canvas.addEventListener('pointermove',e=>{if(!layout)return;const p=local(e);if(pan){const dx=(p.x-pan.x)/scaleX,dy=(p.y-pan.y)/scaleY;viewX=pan.viewX-dx;viewY=pan.viewY-dy;draw();return}if(drag){const w=worldAt(p.x,p.y),o=layout[drag.type][drag.index];o.x=Math.round(drag.origin.x+w.x-drag.start.x);o.y=Math.round(drag.origin.y+w.y-drag.start.y);if(drag.type==='moving'){o.x=Math.max(0,o.x);o.y=Math.max(0,o.y)}draw();$('x').value=o.x;$('y').value=o.y}});
+canvas.addEventListener('pointerup',()=>{if(drag){api.applyLayout(layout,false);refresh();buildObjects();select(drag.type,drag.index);drag=null}pan=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(12,zoom*(e.deltaY<0?1.15:.87)));draw()},{passive:false});
+$('fit').addEventListener('click',()=>{viewX=0;viewY=1200;zoom=1;draw()});
+$('save').addEventListener('click',()=>{api.applyLayout(layout,true);status('SAVED TO THIS DEVICE · '+new Date().toLocaleTimeString());refresh()});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(layout,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tidebreak-level-01-layout-0.0.3.1.json';a.click();URL.revokeObjectURL(url);status('EXPORTED JSON LAYOUT')});
+$('import').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data.world||!types.every(t=>Array.isArray(data[t])))throw Error('Layout file is missing required object arrays');layout=data;api.applyLayout(layout,false);buildSelectors();refresh();draw();status('IMPORTED · REVIEW VALIDATION BEFORE SAVING')}catch(err){status('IMPORT FAILED: '+err.message)}};reader.readAsText(file)});
+$('reset').addEventListener('click',()=>{if(!confirm('Clear this device’s saved layout and reload the original authored world?'))return;api.clearSavedLayout()});
+})();
+</script>
+</body>
+</html>
