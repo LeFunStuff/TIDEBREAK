@@ -101,7 +101,7 @@ function buildWorld(){
   const r=route[i];
   for(let n=0;n<2;n++)shards.push({x:r.x+145+n*205,y:r.y-95-(n%2)*24,got:false,phase:shards.length*.31});
   if(i%4===1)relics.push({x:r.x+r.w*.72,y:clamp(r.y-255,100,WORLD_HEIGHT-100),got:false,phase:i});
-  if(i%3===0)tideSeeds.push({x:r.x+r.w*.34,y:clamp(r.y-145,100,WORLD_HEIGHT-100),got:false,phase:i*.63});
+  if(i%2===0&&i<24)tideSeeds.push({x:r.x+r.w*.34,y:clamp(r.y-145,100,WORLD_HEIGHT-100),got:false,phase:i*.63});
  }
  sealGate={x:WORLD-80,y:0,w:34,h:WORLD_HEIGHT,kind:'seal'};platforms.push(sealGate);
  // Decoration is seeded deterministically from world position so QA and placement are reproducible.
