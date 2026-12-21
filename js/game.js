@@ -8,8 +8,7 @@ const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{
 let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
 function resizeCanvas(){
  const rect=frameElement.getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);
- if(aspect<16/9){VH=810;VW=Math.max(280,Math.round(VH*aspect))}
- else{VW=1440;VH=Math.max(450,Math.round(VW/aspect))}
+ VH=810;VW=Math.max(280,Math.round(VH*aspect));
  const scale=Math.min(1,window.devicePixelRatio||1,LOW_EFFECTS?.78:1);
  C.width=Math.round(VW*scale);C.height=Math.round(VH*scale);
  ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=true
