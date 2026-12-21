@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.2.1 — The Illustrated Current  
+**Development build:** 0.0.2.2 — The Living Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current level length:** 5,000 World Units (WU)  
@@ -18,18 +18,20 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
 - The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy.
-- The game uses a fixed 1,440 × 810 logical camera and 16:9 presentation. Resizing uniformly scales/letterboxes the game; it never changes world geometry or stretches the scene. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
+- The game uses a fixed 810 WU vertical camera span with an adaptive horizontal view. Landscape screens are filled edge-to-edge without letterbox side panels; wider screens simply reveal more of the same world. Device resizing never changes the 5,000 WU level geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
+- Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
+- The traveller is now rendered from an original 10-frame SVG sprite sheet (idle, blink, four run frames, jump, fall, dash and landing). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
 - The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
 - Only Level 01 is playable. The other 49 campaign levels are planned, not implemented.
 - Browser playthrough, physical Android testing and measured performance profiling remain outstanding.
 
 ## Visual identity
 
-The 0.0.2.1 rendering pass establishes TIDEBREAK's own storybook reef look: deep blue-green water, warm sunlit stone, mossy greens, antique-brass details, carved ruins, broad kelp, and an expressive tide-spirit traveller. The world is drawn with original procedural Canvas artwork; it does not copy the art, characters, maps or UI of its inspirations.
+The 0.0.2.2 art pass builds on TIDEBREAK's own storybook reef look: deep blue-green water, warm sunlit stone, mossy greens, antique-brass details, carved ruins, broad kelp, and an expressive tide-spirit traveller. The environment combines original Canvas atmosphere with authored local SVG sprites and tile textures. It does not copy the art, characters, maps or UI of its inspirations.
 
 ## World Units
 
-World Units (WU) are abstract game-space coordinates, not metres and not device pixels. At camera zoom 1, the 16:9 landscape reference view is 1,440 WU wide × 810 WU high; the game presentation remains 16:9 and is uniformly letterboxed where necessary; portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
+World Units (WU) are abstract game-space coordinates, not metres and not device pixels. The camera keeps an 810 WU vertical span and adapts its horizontal view to the available landscape aspect ratio; a 16:9 display sees 1,440 WU horizontally. Wider screens reveal more of the same world, without changing object positions or level length. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
 
 - Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths.
 - Future standard level: 25,000 WU ≈ 17.36 logical viewport widths.
@@ -55,12 +57,15 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 - `index.html` — static application shell.
 - `css/main.css` — interface and responsive presentation.
 - `js/game.js` — current game runtime, simulation, authored Level 01 and rendering.
+- `assets/` — original Tide-Spirit animation sheet and illustrated reef platform atlas.
 - `docs/` — world-unit standard, level layout, art direction, story framework, architecture and QA notes.
 - `tests/placement-audit.mjs` — dependency-free structural audit for the authored Level 01 geometry.
 
 The runtime has been separated from the HTML and CSS as the first step toward a more maintainable system. It is not yet fully split into independent physics, rendering, level, audio and UI modules.
 
 ## QA
+
+The current 0.0.2.2 source checks cover the responsive camera contract and local sprite/tile assets. They do not replace real-device movement and visual playtesting.
 
 Run `node tests/placement-audit.mjs` from the repository root for a reproducible placement audit. The game also exposes `window.TIDEBREAK_DIAGNOSTICS` in the browser console. Its placement report checks authored gameplay objects and reports whether the current Level 01 layout passes its structural checks.
 
