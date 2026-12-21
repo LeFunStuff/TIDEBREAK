@@ -32,10 +32,10 @@ const validateWorldLayout = new Function(
 const report = validateWorldLayout();
 
 assert.equal(report.ok, true, report.issues.join('\n'));
-assert.equal(report.counts.platforms, 29);
+assert.equal(report.counts.platforms, 22);
 assert.equal(report.counts.movingPlatforms, 6);
 assert.equal(report.counts.hazards, 15);
-assert.equal(report.counts.shards, 108);
+assert.equal(report.counts.shards, 54);
 assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
@@ -59,6 +59,8 @@ const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
 assert.match(html, /orientationNotice/);
 assert.ok(css.includes('width:100vw!important;height:100dvh!important'), 'Landscape frame must fill the viewport without letterbox bars');
 assert.ok(css.includes('aspect-ratio:16/9'), 'Reference 16:9 layout remains documented in base styles');
+assert.ok(css.includes('grid-template-columns:minmax(115px,1fr) auto minmax(0,1fr)'), 'HUD must reserve independent brand, chapter and stats columns');
+assert.ok(css.includes('orientation:landscape) and (max-height:430px)'), 'Short landscape phones must use the compact layout');
 const sprite = readFileSync(new URL('../assets/tide-spirit-sheet.svg', import.meta.url), 'utf8');
 const tiles = readFileSync(new URL('../assets/reef-tiles.svg', import.meta.url), 'utf8');
 const props = readFileSync(new URL('../assets/reef-props.svg', import.meta.url), 'utf8');
