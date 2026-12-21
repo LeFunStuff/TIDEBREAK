@@ -38,6 +38,20 @@ assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.tideSeeds, 12);
+assert.equal(world.platforms.filter(p => p.kind === 'reef').length, 20);
+assert.equal(world.platforms.filter(p => p.kind === 'seal').length, 1);
+const seedDistances = world.tideSeeds.map(seed => Math.min(...world.platforms.filter(p => p.kind !== 'seal').map(p => {
+  const dx = Math.max(p.x - seed.x, 0, seed.x - (p.x + p.w));
+  const dy = Math.max(p.y - seed.y, 0, seed.y - (p.y + p.h));
+  return Math.hypot(dx, dy);
+})));
+assert.ok(Math.max(...seedDistances) <= 200, 'A Tideglass Seed is too far from authored traversal geometry');
+const platformOverlaps = [];
+for (let i = 0; i < world.platforms.length; i++) for (let j = i + 1; j < world.platforms.length; j++) {
+  const a = world.platforms[i], b = world.platforms[j];
+  if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) platformOverlaps.push([a, b]);
+}
+assert.ok(platformOverlaps.every(([a, b]) => a.kind === 'seal' || b.kind === 'seal'), 'Unexpected platform overlap detected');
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
 
