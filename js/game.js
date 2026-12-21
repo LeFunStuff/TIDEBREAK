@@ -42,7 +42,7 @@ const palette=[['#102a2c','#244943','#66866b','#d6b477'],['#172f32','#34534a','#
 const zoneData=[['THE DRIFT',0]];
 const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
- // Level 01: 25,000 WU wide × 2,400 WU high. No continuous floor:
+ // Level 01: 25,000 WU wide × 4,800 WU high. No continuous floor:
  // the critical route is a sequence of discrete reef shelves with open abyss between.
  const routeY=[1540,1240,940,1240,1540,1840,2140,2440,2740,3040,3340,3640,3940,4240,3940,3640,3340,3040,2740,2440,2140,1840,1540,1240,940,1240,1540,1240,940,1050];
  const route=[];
@@ -74,7 +74,7 @@ function buildWorld(){
  // Flow Gate rings sit in the centre of deliberate traversal corridors.
  [1,4,7,10,13,16,19,22,25,28].forEach((idx,i)=>{const r=route[idx];flowRings.push({x:r.x+r.w*.48,y:clamp(r.y-190,180,WORLD_HEIGHT-180),r:27,phase:i*.83,got:false,cooldown:0,prevSide:0})});
  // Reef thorns are attached to alternate shelves, away from their safe landing edges.
- for(let i=0;i<12;i++){
+ for(let i=0;i<18;i++){
   const p=platforms[30+i*1];
   if(!p)continue;
   const w=34+(i%3)*6;
