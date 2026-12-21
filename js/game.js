@@ -107,6 +107,34 @@ function buildWorld(){
 }
 
 buildWorld();
+
+function validateWorldLayout(){
+ const issues=[];
+ const within=(o,label)=>{if(o.x<0||o.x+(o.w||0)>WORLD)issues.push(label+' outside [0, '+WORLD+'] WU')};
+ for(const p of platforms)within(p,'Platform');
+ for(const m of moving)if(m.baseX-m.ampX<0||m.baseX+m.ampX+m.w>WORLD)issues.push('Moving platform travel exceeds level bounds');
+ for(const h of hazards){
+  within(h,'Hazard');
+  if(h.type==='spike'){
+   const support=platforms.find(p=>p.x===h.supportX);
+   if(!support||Math.abs(h.y+h.h-support.y)>.001||h.x<support.x+16||h.x+h.w>support.x+support.w-16)issues.push('Spike is not safely anchored to its authored ledge');
+  }
+ }
+ for(const cp of checkpoints){
+  const floor=platforms.find(p=>p.kind==='floor'&&cp.x>=p.x&&cp.x<=p.x+p.w&&Math.abs(cp.y-p.y)<.001);
+  if(!floor)issues.push('Checkpoint lacks a stable floor support at x='+cp.x);
+ }
+ for(const group of [shards,relics,flowRings,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
+ const floors=platforms.filter(p=>p.kind==='floor').sort((a,b)=>a.x-b.x);
+ for(let i=1;i<floors.length;i++)if(floors[i].x-(floors[i-1].x+floors[i-1].w)>110)issues.push('Main route gap exceeds the authored traversal limit');
+ const report={ok:issues.length===0,issues,counts:{platforms:platforms.length,movingPlatforms:moving.length,hazards:hazards.length,shards:shards.length,relics:relics.length,flowGates:flowRings.length,checkpoints:checkpoints.length}};
+ if(issues.length)console.error('TIDEBREAK placement validation failed',report);
+ else console.info('TIDEBREAK placement validation passed',report);
+ return report;
+}
+
+const placementReport=validateWorldLayout();
+window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -168,7 +196,7 @@ player.spawnX=100;player.spawnY=668;
 function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.jumps=0;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#ff91ae',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
 function restart(){runShards=0;shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=668;player.x=100;player.y=668;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=0;lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
 function begin(){if(mode==='win')restart();mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';startAudio();tone(320,.35,'sine',.06);notify('LET THE CURRENT CARRY YOU')}
-function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // A WORLD WITHOUT WORDS';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='A quiet ocean. A long way down. A current that seems to know where it is going. Find your flow through a vast, broken seascape — run, leap, dive, drift, and discover what the water has kept.';ui.start.textContent='DIVE IN ↗'}}
+function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // THE FIRST CURRENT';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='Something has gone quiet beneath the drowned world. Follow the current through broken places, find what the water has kept, and uncover the first fragments of a much older story.';ui.start.textContent='DIVE IN ↗'}}
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
 function input(){
  const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,down=keys.ArrowDown||keys.KeyS;
@@ -351,7 +379,7 @@ function drawPlayer(){
  const p=player;ctx.save();ctx.translate(-cam,-camY);
  for(let i=p.trail.length-1;i>=0;i--){const tr=p.trail[i],a=Math.max(0,tr.life/13);ctx.globalAlpha=a*.16;ctx.fillStyle='#8efff0';ctx.beginPath();ctx.ellipse(tr.x,tr.y,5+a*4,9+a*5,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  if(p.invuln>0&&Math.floor(tick/4)%2===0){ctx.restore();return}
- const movingSpeed=Math.min(1,Math.abs(p.vx)/8),stride=Math.sin(tick*.24)*movingSpeed;ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.scale(p.face*(p.dashFrames?1.18:1+p.squash*.1),1-p.squash*.1);
+ const movingSpeed=Math.min(1,Math.abs(p.vx)/8),idle=p.ground&&movingSpeed<.06,airborne=!p.ground,stride=Math.sin(tick*.24)*movingSpeed+(idle?Math.sin(tick*.055)*.18:0);const bob=idle?Math.sin(tick*.055)*1.4:Math.abs(stride)*1.2;const lean=p.dashFrames?0:airborne?clamp(p.vy*.009,-.1,.12):clamp(p.vx*.008,-.08,.08);ctx.translate(p.x+p.w/2,p.y+p.h/2+bob);ctx.rotate(lean);const stretchX=p.dashFrames?1.25:airborne?.94:1+p.squash*.1,stretchY=p.dashFrames?.82:airborne?(p.vy<0?1.1:.92):1-p.squash*.1;ctx.scale(p.face*stretchX,stretchY);
  ctx.save();ctx.globalAlpha=p.dashFrames?.8:.22;ctx.shadowColor='#70fff0';ctx.shadowBlur=p.dashFrames?38:20;ctx.fillStyle='#58e8dc';ctx.beginPath();ctx.ellipse(0,1,p.dashFrames?23:17,26,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.fillStyle='#318f98';ctx.beginPath();ctx.moveTo(-9,-8);ctx.quadraticCurveTo(-23,-15-Math.abs(p.vx)*.4,-24-stride*5,-4);ctx.quadraticCurveTo(-19,3,-12,5);ctx.closePath();ctx.fill();
  let body=ctx.createLinearGradient(-14,-22,14,23);body.addColorStop(0,'#e5fff7');body.addColorStop(.27,'#9af4e7');body.addColorStop(.62,p.dashFrames?'#56e4df':'#4cb9c3');body.addColorStop(1,'#174c70');ctx.shadowColor='#58fff0';ctx.shadowBlur=p.dashFrames?25:12;ctx.fillStyle=body;pathRound(-13,-21,26,41,10);ctx.fill();ctx.shadowBlur=0;
