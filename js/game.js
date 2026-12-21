@@ -204,7 +204,20 @@ window.TIDEBREAK_EDITOR={
   return this.getLayout();
  },
  clearSavedLayout(){localStorage.removeItem(EDIT_LAYOUT_KEY);location.reload()},
- validate(){return validateWorldLayout()}
+ validate(){return validateWorldLayout()},
+ // Development Lab bridge: observe and control the real production simulation.
+ getRuntimeState(){
+  return {version:'0.0.3.4',mode,tick,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,invuln:player.invuln},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
+ },
+ startLiveTest(){if(mode!=='play')begin();return this.getRuntimeState()},
+ setLabInput(action,pressed){
+  const map={left:'ArrowLeft',right:'ArrowRight',jump:'Space',up:'ArrowUp',dash:'ShiftLeft'};
+  const code=map[action];if(!code)throw new Error('Unsupported Lab input: '+action);
+  if(pressed&&!keys[code])tap[code]=true;
+  keys[code]=!!pressed;
+  return this.getRuntimeState();
+ },
+ releaseLabInputs(){for(const code of ['ArrowLeft','ArrowRight','Space','ArrowUp','ShiftLeft'])keys[code]=false;return this.getRuntimeState()}
 };
 
 const platformCache=[];
