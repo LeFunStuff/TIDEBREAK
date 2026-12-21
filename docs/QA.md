@@ -8,7 +8,7 @@
 - Canvas backing dimensions scale with device pixel ratio.
 - Small touch devices in portrait show a rotate-to-landscape notice. If the player was in-game, simulation pauses and resumes in the same state after rotation.
 - Movement tuning now has gentler acceleration/braking, softer air control, variable jump height, reduced water drag, lower fall speed, controlled dash impulse and no repeated shallow-overlap ejection pass.
-- Local `assets/tide-spirit-sheet.svg` contains 10 original character poses; `assets/reef-tiles.svg` contains four material tiles drawn onto cached platform surfaces.
+- Local `assets/tide-spirit-sheet.svg` contains 10 original character poses; `assets/reef-tiles.svg` contains four material tiles drawn onto cached platform surfaces; `assets/reef-props.svg` contains four illustrated environmental props.
 - JavaScript syntax parse passes. SVG dimensions and source hooks are checked by the updated placement audit.
 - The previous orientation pause/resume behaviour is preserved.
 
