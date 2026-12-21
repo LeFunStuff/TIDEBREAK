@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="160" viewBox="0 0 512 160">
+<defs>
+ <linearGradient id="rock" x2=".8" y2="1"><stop stop-color="#9caa83"/><stop offset=".42" stop-color="#526f5d"/><stop offset="1" stop-color="#1e3b37"/></linearGradient>
+ <linearGradient id="lit" x2="0" y2="1"><stop stop-color="#d7c18e"/><stop offset="1" stop-color="#58765e"/></linearGradient>
+ <linearGradient id="coral" x2="0" y2="1"><stop stop-color="#d99b7d"/><stop offset="1" stop-color="#805c55"/></linearGradient>
+</defs>
+<!-- Ancient broken arch -->
+<g transform="translate(0 0)">
+ <path d="M13 158 V52 Q13 5 64 5 Q115 5 115 52 V158 H94 V54 Q94 25 64 25 Q34 25 34 54 V158Z" fill="url(#rock)" stroke="#263f39" stroke-width="3"/>
+ <path d="M18 56 Q20 12 64 12 Q108 12 110 56" fill="none" stroke="#d7c18e" stroke-width="5" opacity=".65"/>
+ <path d="M15 83 L33 78 M95 92 L113 88 M15 132 L33 126 M96 139 L115 134" stroke="#d8c99c" stroke-width="3" opacity=".38"/>
+ <path d="M45 55 L58 43 70 49 83 40" fill="none" stroke="#1c3935" stroke-width="3"/>
+ <path d="M54 75 L64 64 74 75 64 87Z" fill="#d7b77d" opacity=".6"/>
+ <path d="M21 155 H108" stroke="#d6c79a" stroke-width="4" opacity=".7"/>
+</g>
+<!-- Weathered marker monolith -->
+<g transform="translate(128 0)">
+ <path d="M17 158 L23 22 37 9 93 9 108 25 113 158Z" fill="url(#rock)" stroke="#203d36" stroke-width="3"/>
+ <path d="M29 26 L41 17 87 17 100 28" fill="none" stroke="#d9c58f" stroke-width="4" opacity=".7"/>
+ <path d="M40 42 L90 42 90 122 40 122Z" fill="#1c3935" opacity=".75"/>
+ <path d="M64 51 L78 66 64 82 50 66Z" fill="none" stroke="#d8bd83" stroke-width="3"/>
+ <path d="M64 84 V111 M52 98 H76" stroke="#d8bd83" stroke-width="2.5"/>
+ <path d="M25 137 L45 130 M87 143 L107 136" stroke="#a8b18a" stroke-width="3" opacity=".6"/>
+ <path d="M14 157 H116" stroke="#d6c79a" stroke-width="4" opacity=".7"/>
+</g>
+<!-- Ancient coral fan -->
+<g transform="translate(256 0)">
+ <path d="M63 158 Q60 119 64 86" fill="none" stroke="#597e68" stroke-width="9" stroke-linecap="round"/>
+ <path d="M64 115 Q26 96 18 56 Q46 62 64 98 Q65 45 94 24 Q105 69 72 105 Q104 75 119 81 Q111 117 68 128" fill="url(#coral)" stroke="#78594f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M64 111 Q42 83 30 68 M67 104 Q78 61 91 39 M73 112 Q96 91 110 89" fill="none" stroke="#f0c39a" stroke-width="3" opacity=".65"/>
+ <circle cx="19" cy="55" r="5" fill="#e8c78d"/><circle cx="94" cy="23" r="5" fill="#e8c78d"/><circle cx="119" cy="80" r="4" fill="#e8c78d"/>
+ <path d="M38 157 Q63 145 91 157" fill="none" stroke="#8da47a" stroke-width="5"/>
+</g>
+<!-- Tide lantern ruin -->
+<g transform="translate(384 0)">
+ <path d="M24 158 L30 83 98 83 104 158Z" fill="url(#rock)" stroke="#233f37" stroke-width="3"/>
+ <path d="M20 84 L27 53 101 53 108 84Z" fill="#6d8269" stroke="#273f37" stroke-width="3"/>
+ <path d="M30 54 L42 25 86 25 99 54Z" fill="url(#lit)" stroke="#4b6655" stroke-width="3"/>
+ <path d="M41 27 Q64 -3 87 27" fill="none" stroke="#d6c08e" stroke-width="5"/>
+ <path d="M64 37 L79 53 64 68 49 53Z" fill="#f0d39a" stroke="#8c7958" stroke-width="2"/>
+ <circle cx="64" cy="53" r="6" fill="#fff0c7"/>
+ <path d="M39 100 H89 M43 118 H85 M48 137 H80" stroke="#d2bf8e" stroke-width="3" opacity=".6"/>
+ <path d="M18 157 H110" stroke="#d6c79a" stroke-width="4"/>
+</g>
+</svg>
