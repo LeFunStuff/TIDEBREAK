@@ -28,7 +28,7 @@ resizeCanvas();
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
 // WU are abstract simulation coordinates, never physical pixels or metres. At zoom 1 the 16:9 landscape reference camera sees 1440 x 810 WU; portrait and landscape viewports adapt without changing world geometry.
-const WORLD=LEVEL_LENGTH,WORLD_HEIGHT=2400,GRAV=.48,MAX_FALL=12.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
+const WORLD=LEVEL_LENGTH,WORLD_HEIGHT=4800,GRAV=.48,MAX_FALL=12.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:CAMPAIGN_LEVEL_LENGTH}))}));
 let mode='title',tick=0,cam=0,camY=0,shake=0,muted=!!saveData.settings?.muted,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=Math.max(0,Number(saveData.best)||0),lastFrame=0,accumulator=0;
 const FIXED_STEP=1000/60;
@@ -44,18 +44,18 @@ const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
  // Level 01: 25,000 WU wide × 2,400 WU high. No continuous floor:
  // the critical route is a sequence of discrete reef shelves with open abyss between.
- const routeY=[1540,1390,1190,930,1120,1370,1630,1870,1660,1390,1110,850,650,830,1080,1360,1630,1880,1690,1430,1180,940,720,970,1230];
+ const routeY=[1540,1240,940,1240,1540,1840,2140,2440,2740,3040,3340,3640,3940,4240,3940,3640,3340,3040,2740,2440,2140,1840,1540,1240,940,1240,1540,1240,940,1050];
  const route=[];
- const step=1020;
- for(let i=0;i<25;i++){
-  const x=i===24?24430:i*step;
-  const w=i===24?570:700;
+ const step=840;
+ for(let i=0;i<30;i++){
+  const x=i===29?24360:i*step;
+  const w=i===29?640:500;
   const y=routeY[i];
   platform(x,y,w,24,i%5===2?'glass':i%4===0?'float':'rock');
   route.push({x,y,w});
  }
  // Alternate shelves create optional high/low lines, never obstructing the landing face of the critical route.
- for(let i=0;i<24;i++){
+ for(let i=0;i<30;i++){
   const r=route[i],dir=i%2===0?-1:1;
   const y=clamp(r.y+dir*(210+(i%3)*42),260,WORLD_HEIGHT-260);
   const x=r.x+360+(i%3)*35;
@@ -63,32 +63,32 @@ function buildWorld(){
   if(i%4===1)platform(x+250,clamp(y+dir*115,220,WORLD_HEIGHT-220),142,16,'float');
  }
  // Moving platforms bridge selected gaps or offer alternate vertical transfers.
- for(let i=0;i<12;i++){
+ for(let i=0;i<15;i++){
   const left=route[i*2],right=route[i*2+1];
   const x=left.x+left.w+Math.max(40,(right.x-left.x-left.w)*.34);
   const y=clamp((left.y+right.y)*.5+(i%2?95:-95),230,WORLD_HEIGHT-230);
   moving.push({isMoving:true,x,y,baseX:x,baseY:y,w:132,h:18,ampX:70+(i%3)*18,ampY:34+(i%2)*18,phase:i*.71,speed:.008+(i%3)*.001,oldX:x,oldY:y,vx:0,vy:0});
  }
  // Springs are placed on stable route shelves with clear launch space above.
- [2,6,10,14,18,22].forEach((idx,i)=>{const r=route[idx];springs.push({x:r.x+r.w*.66,y:r.y-25,w:42,h:25,pulse:0})});
+ [2,6,10,14,18,22,26].forEach((idx,i)=>{const r=route[idx];springs.push({x:r.x+r.w*.66,y:r.y-25,w:42,h:25,pulse:0})});
  // Flow Gate rings sit in the centre of deliberate traversal corridors.
- [1,4,7,10,13,16,19,22].forEach((idx,i)=>{const r=route[idx];flowRings.push({x:r.x+r.w*.48,y:clamp(r.y-190,180,WORLD_HEIGHT-180),r:27,phase:i*.83,got:false,cooldown:0,prevSide:0})});
+ [1,4,7,10,13,16,19,22,25,28].forEach((idx,i)=>{const r=route[idx];flowRings.push({x:r.x+r.w*.48,y:clamp(r.y-190,180,WORLD_HEIGHT-180),r:27,phase:i*.83,got:false,cooldown:0,prevSide:0})});
  // Reef thorns are attached to alternate shelves, away from their safe landing edges.
  for(let i=0;i<12;i++){
-  const p=platforms[25+i*1];
+  const p=platforms[30+i*1];
   if(!p)continue;
   const w=34+(i%3)*6;
   hazards.push({x:p.x+p.w*.55,y:p.y-19,w,h:19,type:'spike',supportX:p.x});
  }
  // Abyssal drifters patrol open water between, never directly over the critical landing centre.
- for(let i=0;i<12;i++){
+ for(let i=0;i<15;i++){
   const left=route[i*2],right=route[i*2+1];
   const x=left.x+left.w+(right.x-left.x-left.w)*.5;
   const y=clamp((left.y+right.y)*.5+(i%2?170:-170),180,WORLD_HEIGHT-180);
   hazards.push({x,y,baseY:y,w:54,h:34,type:'drone',phase:i*.63,baseX:x,oldX:x,oldY:y});
  }
  // Currents and pockets are broad environmental lanes, not collision obstacles.
- for(let i=0;i<8;i++){
+ for(let i=0;i<10;i++){
   const r=route[i*3];
   if(!r)continue;
   currents.push({x:r.x+220,y:clamp(r.y-420,80,WORLD_HEIGHT-480),w:520,h:390,dx:i%2?.075:-.075,dy:i%3===0?-.022:.014,phase:i});
@@ -101,7 +101,7 @@ function buildWorld(){
   const r=route[i];
   for(let n=0;n<2;n++)shards.push({x:r.x+145+n*205,y:r.y-95-(n%2)*24,got:false,phase:shards.length*.31});
   if(i%4===1)relics.push({x:r.x+r.w*.72,y:clamp(r.y-255,100,WORLD_HEIGHT-100),got:false,phase:i});
-  if(i%2===0&&i<24)tideSeeds.push({x:r.x+r.w*.34,y:clamp(r.y-145,100,WORLD_HEIGHT-100),got:false,phase:i*.63});
+  if(i%2===0&&i<30)tideSeeds.push({x:r.x+r.w*.34,y:clamp(r.y-145,100,WORLD_HEIGHT-100),got:false,phase:i*.63});
  }
  sealGate={x:WORLD-80,y:0,w:34,h:WORLD_HEIGHT,kind:'seal'};platforms.push(sealGate);
  // Decoration is seeded deterministically from world position so QA and placement are reproducible.
@@ -159,7 +159,7 @@ function validateWorldLayout(){
  const main=platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=500).sort((a,b)=>a.x-b.x);
  for(let i=1;i<main.length;i++){const gap=main[i].x-(main[i-1].x+main[i-1].w);if(gap>360)issues.push('Critical route gap exceeds 360 WU between x='+main[i-1].x+' and '+main[i].x)}
  if(platforms.some(p=>p.kind==='floor'))issues.push('Continuous floor/floor span is not permitted');
- if(WORLD!==25000||WORLD_HEIGHT!==2400)issues.push('Level dimensions must be 25,000 × 2,400 WU');
+ if(WORLD!==25000||WORLD_HEIGHT!==4800)issues.push('Level dimensions must be 25,000 × 4,800 WU');
  if(checkpoints.length<5)issues.push('Insufficient supported checkpoint cadence');
  const report={ok:issues.length===0,issues,counts:{platforms:platforms.length,movingPlatforms:moving.length,hazards:hazards.length,shards:shards.length,relics:relics.length,tideSeeds:tideSeeds.length,flowGates:flowRings.length,checkpoints:checkpoints.length}};
  if(issues.length)console.error('TIDEBREAK placement validation failed',report);
@@ -416,25 +416,25 @@ function drawSky(){
  ctx.restore();
  // Layered distant reef silhouettes; each layer moves at a different parallax rate.
  const layers=[
-  {base:360,amp:56,step:10,rate:.055,color:'#315c56',peaks:150},
-  {base:455,amp:66,step:12,rate:.095,color:'#244943',peaks:205},
-  {base:560,amp:48,step:9,rate:.15,color:'#1b3c38',peaks:260},
-  {base:665,amp:34,step:8,rate:.21,color:'#142f2e',peaks:315}
+  {base:330,amp:52,rate:.055,color:'#315c56',size:1},
+  {base:470,amp:66,rate:.095,color:'#244943',size:1.2},
+  {base:590,amp:48,rate:.15,color:'#1b3c38',size:1.45},
+  {base:690,amp:34,rate:.21,color:'#142f2e',size:1.7}
  ];
+ // Discrete distant reef outcrops leave open water visible between and beneath them.
  for(let li=0;li<layers.length;li++){
-  const L=layers[li],shift=cam*L.rate,points=[];
-  // Floating reef shelves, not a solid foreground band: the lower world must read as open water.
-  for(let x=-20;x<=VW+20;x+=L.step){
-   const wx=x+shift,undulation=Math.sin(wx*.003+li*1.7)*L.amp+Math.sin(wx*.008-li)*L.amp*.28;
-   const ridge=Math.pow(Math.max(0,Math.sin(wx*.0017+li*2.1)),5)*L.peaks;
-   const y=L.base+undulation-ridge-camY*(.08+li*.035);
-   points.push([x,y]);
-  }
-  if(points.length){
-   ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
-   for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
-   for(let i=points.length-1;i>=0;i--){const [x,y]=points[i];ctx.lineTo(x,y+92+Math.sin(x*.009+li)*24)}
-   ctx.closePath();ctx.fillStyle=L.color;ctx.fill();
+  const L=layers[li],shift=cam*L.rate;
+  for(let i=0;i<34;i++){
+   const wx=i*760+li*245+((i*37)%130),sx=wx-shift;
+   if(sx<-180||sx>VW+180)continue;
+   const y=L.base+Math.sin(i*1.73+li)*L.amp-camY*(.075+li*.025);
+   const w=(90+(i%5)*28)*L.size,h=(38+(i%4)*16)*L.size;
+   ctx.save();ctx.globalAlpha=.72-(li*.09);ctx.fillStyle=L.color;ctx.beginPath();
+   ctx.moveTo(sx-w*.55,y+h*.2);ctx.lineTo(sx-w*.36,y-h*.22);ctx.lineTo(sx-w*.12,y-h*.52);
+   ctx.lineTo(sx+w*.08,y-h*.24);ctx.lineTo(sx+w*.34,y-h*.4);ctx.lineTo(sx+w*.55,y+h*.08);
+   ctx.lineTo(sx+w*.4,y+h*.48);ctx.lineTo(sx-w*.38,y+h*.52);ctx.closePath();ctx.fill();
+   ctx.globalAlpha*=.45;ctx.strokeStyle='#a9c39a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx-w*.2,y);ctx.lineTo(sx+w*.18,y+h*.15);ctx.stroke();
+   ctx.restore();
   }
  }
  // Tiny distant window lights make the ruins feel inhabited by history.
