@@ -100,6 +100,8 @@ function buildWorld(){
   for(let n=0;n<4;n++){const t=n/4;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
  }
  [[735,235],[2065,245],[3430,225],[4555,230]].forEach(([x,y],i)=>relics.push({x,y,got:false,phase:i}));
+ // Vertical route shelves: each cluster is a climb with safe intermediate landings, not decorative platforms.
+ [[300,520,145],[480,370,135],[720,220,150],[1010,520,145],[1190,370,140],[1390,220,150],[1650,520,150],[1840,365,140],[2040,215,150],[2350,520,150],[2530,370,140],[2720,220,150],[3050,520,150],[3240,365,145],[3440,215,150],[3850,520,150],[4030,365,145],[4230,215,150],[4480,520,150],[4660,365,140]].forEach(([x,y,w])=>platform(x,y,w,20,'reef'));
  [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,520],[1950,330],[2240,410],[2580,285],[3000,470],[3860,315],[4430,400]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
  sealGate={x:4780,y:0,w:34,h:810,kind:'seal'};platforms.push(sealGate);
  // Randomness is restricted to decorative background dressing, never gameplay geometry.
@@ -328,7 +330,7 @@ function physics(){
   if(h.type==='drone'){h.x=h.baseX+Math.sin(tick*.012+h.phase)*38;h.y=h.baseY+Math.sin(tick*.032+h.phase)*65}
   if(p.invuln<=0&&sweptHazard(h)){respawn();break}
  }
- p.x=clamp(p.x,0,WORLD-p.w);
+ p.x=clamp(p.x,0,WORLD-p.w);if(p.y<0){p.y=0;p.vy=Math.max(0,p.vy)}
  if(p.y>VH+330)respawn();
  if(p.invuln>0)p.invuln--;
  // Collectibles are close-range checked; cheap axis rejection precedes squared distance.
@@ -351,7 +353,7 @@ function update(){
  if(toastTimer>0){toastTimer--;if(!toastTimer)ui.toast.style.opacity=0}
  shake=Math.max(0,shake-.55);player.squash*=.78;
  cam=lerp(cam,clamp(player.x-VW*.39,0,WORLD-VW),.075);
- camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.035);
+ camY=lerp(camY,clamp(player.y-VH*.55,-180,160),.065);
  ui.flow.textContent=(Math.abs(player.vx)*.55).toFixed(1);const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / '+String(LEVELS_PER_REGION).padStart(2,'0');ui.progress.style.width=(clamp(player.x/WORLD,0,1)*100).toFixed(2)+'%';
 }
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
