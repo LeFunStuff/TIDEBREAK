@@ -6,7 +6,7 @@ assert.match(source, /CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000/);
 
 const names = [
   'platforms','moving','springs','hazards','currents','waterPockets','shards',
-  'relics','flowRings','checkpoints','particles','bubbles','decor','flora','ruins','zones'
+  'relics','flowRings','tideSeeds','checkpoints','particles','bubbles','decor','flora','ruins','zones'
 ];
 const world = Object.fromEntries(names.map(name => [name, []]));
 const platform = (x, y, w, h = 22, kind = 'rock') => world.platforms.push({ x, y, w, h, kind });
@@ -21,8 +21,8 @@ function extract(startMarker, endMarker) {
 
 const buildSource = extract('function buildWorld(){', '\nbuildWorld();');
 const validateSource = extract('function validateWorldLayout(){', '\nconst placementReport');
-const buildWorld = new Function(...names, 'WORLD', 'platform', `return (${buildSource});`)(
-  ...names.map(name => world[name]), 5000, platform
+const buildWorld = new Function(...names, 'WORLD', 'platform', 'sealGate', `return (${buildSource});`)(
+  ...names.map(name => world[name]), 5000, platform, null
 );
 buildWorld();
 
@@ -32,11 +32,12 @@ const validateWorldLayout = new Function(
 const report = validateWorldLayout();
 
 assert.equal(report.ok, true, report.issues.join('\n'));
-assert.equal(report.counts.platforms, 28);
+assert.equal(report.counts.platforms, 53);
 assert.equal(report.counts.movingPlatforms, 6);
 assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
+assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
 
