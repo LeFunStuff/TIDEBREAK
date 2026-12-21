@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 @media(max-width:650px){.panel{padding:29px 24px}.panel p{font-size:12px}.actions button{padding:8px 9px;font-size:8px}.panel h1{font-size:56px}}
 </style></head><body><main id="frame">
 <canvas id="world" width="1440" height="810" aria-label="Tidebreak game canvas"></canvas>
-<header id="hud"><div class="logo">TIDEBREAK <small>THE LOST CURRENT // V0.0.0.0</small></div><div id="zoneTag">01 / THE BLUE BELOW</div><div class="readouts"><div class="readout">SHARDS <b id="shards">000</b></div><div class="readout">RELICS <b id="relics">0/7</b></div><div class="readout">BEST <b id="best">0</b></div></div></header>
+<header id="hud"><div class="logo">TIDEBREAK <small>THE LOST CURRENT // V0.0.0.0</small></div><div id="zoneTag">REGION 01 // THE DRIFT · LEVEL 01 / 10</div><div class="readouts"><div class="readout">SHARDS <b id="shards">000</b></div><div class="readout">RELICS <b id="relics">0/7</b></div><div class="readout">BEST <b id="best">0</b></div></div></header>
 <div id="toast"></div>
 <footer id="foot"><div id="controlsHint">A D / ← → MOVE · SPACE JUMP · SHIFT DASH · S DROP · R RESET · ESC PAUSE · M AUDIO</div><div class="actions"><button id="audioBtn">♫ AUDIO ON</button><button id="resetBtn">↺ RESTART</button><button id="pauseBtn">Ⅱ PAUSE</button></div></footer>
 <div id="mobile"><div class="pad"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button></div><div class="pad"><button data-key="Space">↑</button><button data-key="ShiftLeft">✦</button></div></div>
@@ -36,7 +36,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 (()=>{'use strict';
 const C=document.querySelector('#world'),ctx=C.getContext('2d'),$=id=>document.getElementById(id),VW=1440,VH=810;
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn')};
-const WORLD=18500,GRAV=.58,MAX_FALL=16;
+const REGION_COUNT=5,LEVELS_PER_REGION=10,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
+const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5;
 let mode='title',tick=0,cam=0,camY=0,shake=0,muted=false,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=+(localStorage.tidebreakBest||0);
 ui.best.textContent=best;
 const keys=Object.create(null),tap=Object.create(null);
@@ -44,11 +45,11 @@ const player={x:100,y:570,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:
 const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],checkpoints=[],particles=[],bubbles=[],decor=[],zones=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const palette=[['#061522','#0b3445','#1b5964','#79f4df'],['#101a30','#25334d','#536b7a','#9ee7e7'],['#071b2c','#0b4960','#197e88','#8bfff0'],['#17182d','#44345c','#93658b','#ffb9d5'],['#061a27','#17465a','#2b8990','#a4fff0']];
-const zoneData=[['THE BLUE BELOW',0],['THE SUNKEN GARDEN',1],['THE GLASS TRENCH',2],['THE SLEEPING ENGINE',3],['THE OPEN CURRENT',4]];
+const zoneData=[['THE DRIFT',0]];
 const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
  // A deliberately authored spine with branching shelves, vertical climbs and safe recovery ledges.
- const spans=[[0,650],[760,520],[1410,560],[2110,560],[2820,570],[3540,560],[4240,620],[5000,600],[5740,600],[6500,610],[7250,620],[8010,610],[8760,620],[9520,610],[10280,620],[11040,620],[11800,620],[12560,620],[13320,620],[14080,620],[14840,620],[15600,620],[16360,620],[17120,1380]];
+ const spans=[[0,650],[760,520],[1410,560],[2110,560],[2820,570],[3540,560],[4240,620],[5000,600],[5740,600],[6500,610],[7250,620],[8010,610],[8760,620],[9520,610],[10280,620],[11040,620],[11800,620],[12560,620],[13320,620],[14080,620],[14840,620],[15600,620],[16360,620],[17120,1380],[18580,900],[19580,900],[20580,900],[21580,900],[22580,900],[23580,1420]];
  spans.forEach(([x,w])=>platform(x,710,w,100,'floor'));
  // varied upper ledges: deliberately changing rhythm rather than a repetitive staircase
  const ledges=[
@@ -63,13 +64,13 @@ function buildWorld(){
  ];
  ledges.forEach((a,i)=>platform(a[0],a[1],a[2],18,i%5===0?'glass':'rock'));
  // high secret shelves and connective ceilings
- for(let i=0;i<22;i++){let x=500+i*810;platform(x,230+(i%4)*48,105+(i%3)*25,15,'float')}
+ for(let i=0;i<30;i++){let x=500+i*810;platform(x,230+(i%4)*48,105+(i%3)*25,15,'float')}
  // moving platforms, including horizontal and vertical movers
- for(let i=0;i<21;i++){let x=620+i*835;moving.push({x,y:490+(i%3)*38,baseX:x,baseY:490+(i%3)*38,w:115,h:18,ampX:65+(i%3)*20,ampY:75+(i%4)*13,phase:i*.91,speed:.012+(i%3)*.002,oldX:x,oldY:490+(i%3)*38,vx:0,vy:0})}
- for(let i=0;i<26;i++){let x=520+i*690;springs.push({x,y:685,w:42,h:25,pulse:0})}
+ for(let i=0;i<29;i++){let x=620+i*835;moving.push({x,y:490+(i%3)*38,baseX:x,baseY:490+(i%3)*38,w:115,h:18,ampX:65+(i%3)*20,ampY:75+(i%4)*13,phase:i*.91,speed:.012+(i%3)*.002,oldX:x,oldY:490+(i%3)*38,vx:0,vy:0})}
+ for(let i=0;i<36;i++){let x=520+i*690;springs.push({x,y:685,w:42,h:25,pulse:0})}
  // spikes leave broad safe lanes; drone paths are telegraphed by glow
- for(let i=0;i<36;i++){let x=700+i*485;hazards.push({x,y:690,w:55+(i%3)*12,h:20,type:'spike'})}
- for(let i=0;i<16;i++){let x=1200+i*1050;hazards.push({x,y:380+(i%3)*30,baseY:380+(i%3)*30,w:60,h:34,type:'drone',phase:i*.8,baseX:x})}
+ for(let i=0;i<50;i++){let x=700+i*485;hazards.push({x,y:690,w:55+(i%3)*12,h:20,type:'spike'})}
+ for(let i=0;i<22;i++){let x=1200+i*1050;hazards.push({x,y:380+(i%3)*30,baseY:380+(i%3)*30,w:60,h:34,type:'drone',phase:i*.8,baseX:x})}
  currents.push(
  {x:900,y:220,w:640,h:400,dx:.08,dy:-.018,phase:0},{x:2900,y:170,w:620,h:420,dx:-.075,dy:-.025,phase:1},
  {x:4800,y:180,w:700,h:440,dx:.1,dy:-.022,phase:2},{x:6800,y:170,w:650,h:430,dx:-.08,dy:-.02,phase:3},
@@ -77,14 +78,14 @@ function buildWorld(){
  {x:12800,y:180,w:700,h:450,dx:.08,dy:-.02,phase:6},{x:14900,y:170,w:700,h:450,dx:-.1,dy:-.02,phase:7},
  {x:16800,y:180,w:800,h:430,dx:.09,dy:-.025,phase:8});
  waterPockets.push({x:3650,y:520,w:430,h:180,drag:.94,lift:-.13},{x:7900,y:480,w:500,h:220,drag:.93,lift:-.16},{x:12100,y:490,w:460,h:210,drag:.94,lift:-.14},{x:15800,y:480,w:480,h:220,drag:.94,lift:-.15});
- for(let i=0;i<20;i++){let x=140+i*900;checkpoints.push({x,y:650,active:i===0})}
+ for(let i=0;i<28;i++){let x=140+i*900;checkpoints.push({x,y:650,active:i===0})}
  for(let x=150;x<WORLD-250;x+=115){let y=605-Math.sin(x*.0028)*62+Math.sin(x*.011)*23;shards.push({x,y,got:false,phase:x*.03})}
  // intentionally placed treasure lines and seven secret relics
  for(let i=0;i<75;i++){let x=300+i*242,y=390+Math.sin(i*1.7)*170;shards.push({x,y,got:false,phase:i})}
- [1150,3550,5900,8350,10800,13550,17000].forEach((x,i)=>relics.push({x,y:[180,130,165,120,150,115,155][i],got:false,phase:i}));
+ [1150,3550,5900,8350,10800,13550,22500].forEach((x,i)=>relics.push({x,y:[180,130,165,120,150,115,155][i],got:false,phase:i}));
  for(let i=0;i<280;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
  for(let i=0;i<120;i++)bubbles.push({x:Math.random()*WORLD,y:Math.random()*760,r:1+Math.random()*4,speed:.3+Math.random()*.8,phase:Math.random()*7});
- zones.push({x:0,name:zoneData[0][0],idx:0},{x:3000,name:zoneData[1][0],idx:1},{x:6700,name:zoneData[2][0],idx:2},{x:10500,name:zoneData[3][0],idx:3},{x:14500,name:zoneData[4][0],idx:4});
+ zones.push({x:0,name:REGION_NAME,idx:0});
 }
 buildWorld();
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
@@ -125,6 +126,7 @@ function input(){
  if(player.dashFrames>0){player.dashFrames--;player.vy*=.92;if(player.dashFrames===0)player.vx*=.83}
  if(player.dashCooldown>0)player.dashCooldown--;
  if(down&&!player.ground)player.vy+=.25;
+ if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&player.vy< -5)player.vy+=.38;
 }
 function physics(){
  const p=player,oldX=p.x,oldY=p.y,wasGround=p.ground,oldBottom=p.y+p.h;
@@ -137,16 +139,19 @@ function physics(){
  if(inWater){p.vx*=inWater.drag;p.vy=p.vy*inWater.drag+inWater.lift}
  if(inCurrent){p.vx+=inCurrent.dx*(.75+Math.sin(tick*.02+inCurrent.phase)*.25);p.vy+=inCurrent.dy}
  if(p.dashFrames===0)p.vy=Math.min(MAX_FALL,p.vy+GRAV*(inWater?.48:1));
- // horizontal sweep + resolve side contacts
- p.x+=p.vx;
- const all=platforms.concat(moving);
- for(const s of all){if(!overlap(p,s))continue;if(p.vx>0&&oldX+p.w<=s.x+Math.abs(p.vx)+2){p.x=s.x-p.w;p.vx=0;p.wall=1}else if(p.vx<0&&oldX>=s.x+s.w-Math.abs(p.vx)-2){p.x=s.x+s.w;p.vx=0;p.wall=-1}}
- // vertical sweep, with explicit previous-bottom checks to avoid tunnelling
- p.y+=p.vy;
- for(const s of all){if(!overlap(p,s))continue;
-  if(p.vy>=0&&oldBottom<=s.y+Math.max(12,p.vy+3)){p.y=s.y-p.h;p.vy=0;p.ground=true;p.jumps=0;p.coyote=8;p.platform=moving.includes(s)?s:null;p.squash=Math.min(1,p.squash+.45)}
-  else if(p.vy<0&&oldY>=s.y+s.h-2){p.y=s.y+s.h;p.vy=1}
- }
+ // Swept axis-separated collision: resolve crossed faces, not only final overlap.
+ const all=platforms.concat(moving),startX=p.x,targetX=p.x+p.vx;
+ if(p.vx!==0){for(const s of all){if(p.y+p.h<=s.y+1||p.y>=s.y+s.h-1)continue;
+  if(p.vx>0&&startX+p.w<=s.x+1&&targetX+p.w>=s.x){p.x=s.x-p.w;p.vx=0;p.wall=1}
+  else if(p.vx<0&&startX>=s.x+s.w-1&&targetX<=s.x+s.w){p.x=s.x+s.w;p.vx=0;p.wall=-1}
+ }}
+ if(p.vx!==0)p.x+=p.vx;
+ const startY=p.y,targetY=p.y+p.vy;
+ if(p.vy!==0){for(const s of all){if(p.x+p.w<=s.x+1||p.x>=s.x+s.w-1)continue;
+  if(p.vy>0&&startY+p.h<=s.y+1&&targetY+p.h>=s.y){p.y=s.y-p.h;p.vy=0;p.ground=true;p.jumps=0;p.coyote=8;p.platform=moving.includes(s)?s:null;p.squash=Math.min(1,p.squash+.45)}
+  else if(p.vy<0&&startY>=s.y+s.h-1&&targetY<=s.y+s.h){p.y=s.y+s.h;p.vy=0}
+ }}
+ if(!p.ground)p.y+=p.vy;
  if(!p.ground){p.platform=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}else p.coyote=8;
  // springs are independent launch surfaces
  for(const s of springs){s.pulse=Math.max(0,s.pulse-1);if(overlap(p,s)&&p.vy>=0&&oldBottom<=s.y+15){p.y=s.y-p.h;p.vy=-18.5;p.ground=false;p.platform=null;p.jumps=0;s.pulse=12;tone(245,.22,'triangle');burst(s.x+20,s.y,'#ffdc8c',18,5)}}
@@ -171,7 +176,7 @@ function update(){
  shake=Math.max(0,shake-.55);player.squash*=.78;
  cam=lerp(cam,clamp(player.x-VW*.39,0,WORLD-VW),.075);
  camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.035);
- const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent=String(z.idx+1).padStart(2,'0')+' / '+z.name;
+ const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / 10';
 }
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function drawSky(){
@@ -182,16 +187,16 @@ function drawSky(){
  for(const b of bubbles){let x=b.x-cam;if(x<0||x>VW)continue;ctx.globalAlpha=.15;ctx.strokeStyle='#b4fff3';ctx.beginPath();ctx.arc(x,b.y,b.r,0,7);ctx.stroke()}ctx.globalAlpha=1;
 }
 function drawWorld(){
- const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]),pal=palette[z.idx];ctx.save();ctx.translate(-cam,-camY);
+ const z=zones[0],pal=palette[0];ctx.save();ctx.translate(-cam,-camY);
  // flowing ribbons are subtle, spatial, and animated
  for(const f of currents){ctx.fillStyle=pal[3]+'0b';ctx.fillRect(f.x,f.y,f.w,f.h);for(let row=0;row<5;row++){ctx.beginPath();for(let x=f.x;x<f.x+f.w;x+=24){let y=f.y+35+row*70+Math.sin(x*.014+tick*.035+f.phase)*15;x===f.x?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.strokeStyle=pal[3]+'26';ctx.lineWidth=2;ctx.stroke()}}
- for(const s of platforms){let gr=ctx.createLinearGradient(0,s.y,0,s.y+s.h);gr.addColorStop(0,s.kind==='glass'?'#6db7b8':s.kind==='float'?'#478a9b':'#28677a');gr.addColorStop(.28,'#17445b');gr.addColorStop(1,'#0a2035');ctx.fillStyle=gr;pathRound(s.x,s.y,s.w,s.h,5);ctx.fill();ctx.fillStyle=pal[3]+'88';ctx.fillRect(s.x+5,s.y,s.w-10,3);ctx.fillStyle='#05182799';for(let x=s.x+13;x<s.x+s.w-8;x+=31)ctx.fillRect(x,s.y+8,3,4);if(s.kind==='glass'){ctx.strokeStyle='#c4fff044';ctx.beginPath();ctx.moveTo(s.x+12,s.y+5);ctx.lineTo(s.x+s.w-15,s.y+5);ctx.stroke()}}
- for(const m of moving){ctx.shadowColor=pal[3];ctx.shadowBlur=14;ctx.fillStyle='#347f8b';pathRound(m.x,m.y,m.w,m.h,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b5fff0';ctx.fillRect(m.x+9,m.y,m.w-18,3)}
+ for(const s of platforms){if(s.x+s.w<cam-80||s.x>cam+VW+80)continue;let gr=ctx.createLinearGradient(0,s.y,0,s.y+s.h);gr.addColorStop(0,s.kind==='glass'?'#6db7b8':s.kind==='float'?'#478a9b':'#28677a');gr.addColorStop(.28,'#17445b');gr.addColorStop(1,'#0a2035');ctx.fillStyle=gr;pathRound(s.x,s.y,s.w,s.h,5);ctx.fill();ctx.fillStyle=pal[3]+'88';ctx.fillRect(s.x+5,s.y,s.w-10,3);ctx.fillStyle='#05182799';for(let x=s.x+13;x<s.x+s.w-8;x+=31)ctx.fillRect(x,s.y+8,3,4);if(s.kind==='glass'){ctx.strokeStyle='#c4fff044';ctx.beginPath();ctx.moveTo(s.x+12,s.y+5);ctx.lineTo(s.x+s.w-15,s.y+5);ctx.stroke()}}
+ for(const m of moving){if(m.x+m.w<cam-80||m.x>cam+VW+80)continue;ctx.shadowColor=pal[3];ctx.shadowBlur=14;ctx.fillStyle='#347f8b';pathRound(m.x,m.y,m.w,m.h,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b5fff0';ctx.fillRect(m.x+9,m.y,m.w-18,3)}
  for(const s of springs){ctx.fillStyle=s.pulse?'#fff0b3':'#e3a967';pathRound(s.x,s.y+(s.pulse?8:0),s.w,s.h-(s.pulse?8:0),6);ctx.fill();ctx.fillStyle='#fff1bd';ctx.fillRect(s.x+7,s.y+4,s.w-14,3)}
- for(const h of hazards){if(h.type==='spike'){ctx.fillStyle='#d96f8e';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.fill()}}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=22;ctx.fillStyle='#c95c89';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.restore()}}
+ for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.fillStyle='#d96f8e';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.fill()}}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=22;ctx.fillStyle='#c95c89';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.restore()}}
  for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,710);ctx.lineTo(cp.x,635);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,632,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
- for(const s of shards)if(!s.got){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
- for(const r of relics)if(!r.got){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
+ for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
+ for(const r of relics)if(!r.got&&r.x>cam-40&&r.x<cam+VW+40){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
  // far-shore marker
  ctx.strokeStyle=pal[3];ctx.lineWidth=3;ctx.shadowColor=pal[3];ctx.shadowBlur=26;ctx.beginPath();ctx.moveTo(WORLD-160,360);ctx.lineTo(WORLD-160,710);ctx.stroke();ctx.fillStyle=pal[3];ctx.beginPath();ctx.arc(WORLD-160,360+Math.sin(tick*.04)*8,19,0,7);ctx.fill();ctx.shadowBlur=0;
  ctx.restore();
