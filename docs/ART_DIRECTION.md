@@ -28,7 +28,7 @@ Do not reproduce their characters, art, maps, music, animations, names, UI compo
 
 ## Player animation states
 
-The traveller should eventually have distinct authored states for idle, locomotion, acceleration, jump takeoff, ascent, apex, fall, landing, double jump, wall movement, dash, swimming, damage, checkpoint activation and respawn. Each state needs a readable silhouette and proportionate feedback.
+The 0.0.2.0 runtime now has initial procedural silhouettes for idle, running, ascent, apex, falling, wall movement, swimming and dash. Further authored states are still needed for acceleration, jump takeoff, landing, double jump, damage, checkpoint activation and respawn. Each state needs a readable silhouette and proportionate feedback.
 
 ## Region identity
 
