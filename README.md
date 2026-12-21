@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.3 — The Expanded Driftng Current  
+**Development build:** 0.0.3.5 — Production Replay & Overhaul  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -130,3 +130,12 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Added a beam-search route exploration prototype that searches action sequences against platforms, hazards and Flow Gate dash restoration, then draws the candidate trajectory on the world map.
 - The route solver and physics sandbox are explicitly marked as a calibrated development mirror, not yet a byte-for-byte reuse of the production physics loop. Candidate paths must be replay-verified before being treated as playable routes.
 - The Lab is intentionally separate from gameplay and keeps edits local until explicitly saved/exported.
+
+
+## 0.0.3.5 — Production Replay & Development Lab Completion
+
+- Added a bounded deterministic frame-trace runner that calls the production `update()` and `physics()` functions directly. Replay resets the opening checkpoint, simulation tick, moving-platform phases, hazard positions, Flow Gate cooldowns and transient particles before running.
+- Route-search candidates retain their per-frame action trace. The Development Lab can replay a candidate through the production engine and only reports a verified goal when the real runtime reaches the requested landing tolerance. Mirror candidates remain explicitly provisional until that replay passes.
+- Replay results include sampled player telemetry, frames executed, respawn count, final progression and final player state. Replays are capped at 3,600 frames and accept only bounded movement actions.
+- The Lab's version and exported layout filename now identify 0.0.3.5. Production replay is available from the Routes panel.
+- Automated browser and integration tests must cover replay API bounds, action trace handling, deterministic reset and a known safe short route before merge. Physical Android testing remains required for final device sign-off.
