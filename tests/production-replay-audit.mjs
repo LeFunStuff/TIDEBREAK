@@ -6,6 +6,7 @@ const lab=readFileSync(new URL('../tools/dev-lab.html',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 assert.match(game,/runProductionReplay\(frames,options=\{\}\)/,'Production replay API must exist');
+assert.match(game,/p\.dashBuffer=8/,'Dash input must buffer briefly for precise movement chains');
 assert.match(game,/frames\.length>3600/,'Production replay must enforce a hard frame cap');
 assert.match(game,/engine:'production-update\/physics'/,'Replay results must identify the real production engine');
 assert.match(game,/update\(\);framesRun\+\+/,'Replay must step the real production update loop');
