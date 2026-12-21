@@ -8,7 +8,7 @@ const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.
 const propSheet=new Image();propSheet.src='assets/reef-props.svg';
 const environmentSheet=new Image();environmentSheet.src='assets/drift-environment-atlas.svg';
 window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=768,width:spriteSheet.naturalWidth},hazards:{loaded:hazardSheet.complete&&hazardSheet.naturalWidth>=256,width:hazardSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth},environment:{loaded:environmentSheet.complete&&environmentSheet.naturalWidth>=1024,width:environmentSheet.naturalWidth,height:environmentSheet.naturalHeight}});
-window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.3',world:{width:WORLD,height:WORLD_HEIGHT},viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),moving:moving.map(p=>({x:p.baseX,y:p.baseY,w:p.w,h:p.h,ampX:p.ampX,ampY:p.ampY})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),springs:springs.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),currents:currents.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),waterPockets:waterPockets.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),flowRings:flowRings.map(o=>({x:o.x,y:o.y,r:o.r})),shards:shards.map(o=>({x:o.x,y:o.y})),relics:relics.map(o=>({x:o.x,y:o.y})),tideSeeds:tideSeeds.map(o=>({x:o.x,y:o.y})),checkpoints:checkpoints.map(o=>({x:o.x,y:o.y,w:o.surface?.w||0}))});
+window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.5',world:{width:WORLD,height:WORLD_HEIGHT},viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),moving:moving.map(p=>({x:p.baseX,y:p.baseY,w:p.w,h:p.h,ampX:p.ampX,ampY:p.ampY})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),springs:springs.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),currents:currents.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),waterPockets:waterPockets.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),flowRings:flowRings.map(o=>({x:o.x,y:o.y,r:o.r})),shards:shards.map(o=>({x:o.x,y:o.y})),relics:relics.map(o=>({x:o.x,y:o.y})),tideSeeds:tideSeeds.map(o=>({x:o.x,y:o.y})),checkpoints:checkpoints.map(o=>({x:o.x,y:o.y,w:o.surface?.w||0}))});
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
@@ -172,7 +172,7 @@ function validateWorldLayout(){
 }
 
 const placementReport=validateWorldLayout();
-window.TIDEBREAK_DIAGNOSTICS={version:'0.0.3.3',worldUnit:'WU',levelLength:WORLD,worldHeight:WORLD_HEIGHT,floorless:!platforms.some(p=>p.kind==='floor'),cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
+window.TIDEBREAK_DIAGNOSTICS={version:'0.0.3.5',worldUnit:'WU',levelLength:WORLD,worldHeight:WORLD_HEIGHT,floorless:!platforms.some(p=>p.kind==='floor'),cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -194,7 +194,7 @@ function queryCollisionCandidates(left,top,right,bottom){
 buildCollisionIndex();
 window.TIDEBREAK_EDITOR={
  getLayout(){const copy=a=>a.map(o=>{const out={};for(const k of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(o[k]))out[k]=o[k];if(Number.isFinite(o.baseX))out.x=o.baseX;if(Number.isFinite(o.baseY))out.y=o.baseY;return out});
-  return {version:'0.0.3.3',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
+  return {version:'0.0.3.5',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
  },
  applyLayout(layout,persist=true){
   if(!layout||typeof layout!=='object')throw new Error('Invalid layout document');
@@ -207,7 +207,7 @@ window.TIDEBREAK_EDITOR={
  validate(){return validateWorldLayout()},
  // Development Lab bridge: observe and control the real production simulation.
  getRuntimeState(){
-  return {version:'0.0.3.4',mode,tick,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,invuln:player.invuln},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
+  return {version:'0.0.3.5',mode,tick,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,invuln:player.invuln},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
  },
  startLiveTest(){if(mode!=='play')begin();return this.getRuntimeState()},
  setLabInput(action,pressed){
@@ -217,7 +217,45 @@ window.TIDEBREAK_EDITOR={
   keys[code]=!!pressed;
   return this.getRuntimeState();
  },
- releaseLabInputs(){for(const code of ['ArrowLeft','ArrowRight','Space','ArrowUp','ShiftLeft'])keys[code]=false;return this.getRuntimeState()}
+ releaseLabInputs(){for(const code of ['ArrowLeft','ArrowRight','Space','ArrowUp','ShiftLeft'])keys[code]=false;return this.getRuntimeState()},
+ // Execute a bounded frame-by-frame input trace through the actual production update()/physics() path.
+ // Each frame accepts {left,right,jump,up,dash}; jump/dash are edge-triggered, directions may be held.
+ runProductionReplay(frames,options={}){
+  if(!Array.isArray(frames)||frames.length<1||frames.length>3600)throw new Error('Replay must contain 1–3600 frames');
+  const sampleEvery=Math.max(1,Math.min(120,Math.floor(Number(options.sampleEvery)||6)));
+  const previousMuted=muted,previousMode=mode;
+  const samples=[];let respawns=0,lastX=player.x,lastY=player.y;
+  const codes={left:'ArrowLeft',right:'ArrowRight',jump:'Space',up:'ArrowUp',dash:'ShiftLeft'};
+  try{
+   muted=true;restart();mode='play';ui.veil.style.display='none';clearInputs();
+   for(let i=0;i<frames.length;i++){
+    const frame=frames[i]||{};
+    for(const [action,code] of Object.entries(codes)){
+     const pressed=frame[action]===true;
+     if(pressed&&!keys[code])tap[code]=true;
+     keys[code]=pressed;
+    }
+    const beforeX=player.x,beforeY=player.y;
+    update();
+    for(const code of Object.values(codes))tap[code]=false;
+    if(Math.abs(player.x-beforeX)>Math.max(500,Math.abs(player.vx)*20)||Math.abs(player.y-beforeY)>900)respawns++;
+    if(i%sampleEvery===0||i===frames.length-1){
+     const s=this.getRuntimeState();
+     samples.push({frame:i+1,player:s.player,progress:s.progress,mode:s.mode});
+    }
+    lastX=player.x;lastY=player.y;
+    if(mode==='win')break;
+   }
+   const final=this.getRuntimeState();
+   return {verified:mode==='win'||(options.goal&&Math.abs(player.x-Number(options.goal.x))<=Number(options.goal.tolerance||48)&&Math.abs(player.y-Number(options.goal.y))<=Number(options.goal.tolerance||48)),engine:'production-update/physics',framesRun:Math.min(frames.length,tick),respawns,samples,final,goal:options.goal||null};
+  }finally{
+   clearInputs();muted=previousMuted;
+   if(previousMode==='title'){mode='title';ui.veil.style.display='grid'}
+   else if(previousMode==='pause'){mode='pause';showPanel('pause')}
+   else if(previousMode==='win'){mode='win';showPanel('win')}
+   else{mode='play';ui.veil.style.display='none'}
+  }
+ }
 };
 
 const platformCache=[];
