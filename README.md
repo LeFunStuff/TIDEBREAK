@@ -132,6 +132,14 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - The Lab is intentionally separate from gameplay and keeps edits local until explicitly saved/exported.
 
 
+## 0.0.3.6 — Persistent Anchors & Gameplay Polish
+
+- Checkpoints now survive reloads: the last stabilized anchor, collected shard/seed/relic state, gate state and run totals are restored together.
+- Only checkpoint-committed progress is saved; pickups collected after the last anchor are intentionally rolled back on reload, matching death/respawn behavior.
+- Restart clears the saved anchor and returns the run to the opening checkpoint.
+- Development Lab telemetry now reports active checkpoint index, spawn coordinates and whether an anchor was restored from storage.
+- Updated runtime, shell, Lab and QA release identity to 0.0.3.6.
+
 ## 0.0.3.5 — Production Replay & Development Lab Completion
 
 - Added a short dash-input buffer so a dash pressed just before a Flow Gate or other dash restoration can be accepted cleanly, improving chained movement timing without changing dash range or speed.\n- Added a bounded deterministic frame-trace runner that calls the production `update()` and `physics()` functions directly. Replay resets the opening checkpoint, simulation tick, moving-platform phases, hazard positions, Flow Gate cooldowns and transient particles before running.
