@@ -34,7 +34,7 @@ footer{padding:7px 12px;border-top:1px solid var(--line);background:#0d2426;colo
 </head>
 <body>
 <header>
- <h1>TIDEBREAK · LEVEL WORKSHOP <small>0.0.3.1 / REGION 01 — THE DRIFT / 25,000 × 2,400 WU</small></h1>
+ <h1>TIDEBREAK · LEVEL WORKSHOP <small>0.0.3.1 / REGION 01 — THE DRIFT / 25,000 × 4,800 WU</small></h1>
  <nav>
   <a class="link" href="../index.html">BACK TO GAME</a>
   <button id="fit">FIT WORLD</button><button id="save">SAVE DEVICE</button><button id="export">EXPORT JSON</button><button id="import">IMPORT JSON</button><button id="reset">RESET LOCAL</button>
@@ -115,7 +115,7 @@ $('fit').addEventListener('click',()=>{viewX=0;viewY=1200;zoom=1;draw()});
 $('save').addEventListener('click',()=>{api.applyLayout(layout,true);status('SAVED TO THIS DEVICE · '+new Date().toLocaleTimeString());refresh()});
 $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(layout,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tidebreak-level-01-layout-0.0.3.1.json';a.click();URL.revokeObjectURL(url);status('EXPORTED JSON LAYOUT')});
 $('import').addEventListener('click',()=>$('file').click());
-$('file').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.world?.width!==25000||data.world?.height!==2400||!types.every(t=>Array.isArray(data[t])))throw Error('Layout file must contain the 25,000 × 2,400 WU world and every object array');layout=data;api.applyLayout(layout,false);buildSelectors();refresh();draw();status('IMPORTED · REVIEW VALIDATION BEFORE SAVING')}catch(err){status('IMPORT FAILED: '+err.message)}};reader.readAsText(file)});
+$('file').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.world?.width!==25000||data.world?.height!==4800||!types.every(t=>Array.isArray(data[t])))throw Error('Layout file must contain the 25,000 × 4,800 WU world and every object array');layout=data;api.applyLayout(layout,false);buildSelectors();refresh();draw();status('IMPORTED · REVIEW VALIDATION BEFORE SAVING')}catch(err){status('IMPORT FAILED: '+err.message)}};reader.readAsText(file)});
 $('reset').addEventListener('click',()=>{if(!confirm('Clear this device’s saved layout and reload the original authored world?'))return;api.clearSavedLayout()});
 })();
 </script>
