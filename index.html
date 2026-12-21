@@ -75,8 +75,9 @@ function buildWorld(){
  // moving platforms, including horizontal and vertical movers
  for(let i=0;i<29;i++){let x=620+i*835;moving.push({isMoving:true,x,y:490+(i%3)*38,baseX:x,baseY:490+(i%3)*38,w:115,h:18,ampX:65+(i%3)*20,ampY:75+(i%4)*13,phase:i*.91,speed:.012+(i%3)*.002,oldX:x,oldY:490+(i%3)*38,vx:0,vy:0})}
  for(let i=0;i<36;i++){let x=520+i*690;springs.push({x,y:685,w:42,h:25,pulse:0})}
- // spikes leave broad safe lanes; drone paths are telegraphed by glow
- for(let i=0;i<50;i++){let x=700+i*485;hazards.push({x,y:690,w:55+(i%3)*12,h:20,type:'spike'})}
+ // Spikes are anchored to real ledge surfaces, with a clear landing margin on either side.
+ const hazardSurfaces=platforms.filter(p=>p.kind!=='floor'&&p.w>=120);
+ for(let i=0;i<50;i++){const surface=hazardSurfaces[Math.floor(i*(hazardSurfaces.length-1)/49)],w=48+(i%3)*8,x=surface.x+surface.w*.58;hazards.push({x:clamp(x, surface.x+18,surface.x+surface.w-w-18),y:surface.y-20,w,h:20,type:'spike'})}
  for(let i=0;i<22;i++){let x=1200+i*1050;hazards.push({x,y:380+(i%3)*30,baseY:380+(i%3)*30,w:60,h:34,type:'drone',phase:i*.8,baseX:x})}
  currents.push(
  {x:900,y:220,w:640,h:400,dx:.08,dy:-.018,phase:0},{x:2900,y:170,w:620,h:420,dx:-.075,dy:-.025,phase:1},
@@ -85,7 +86,8 @@ function buildWorld(){
  {x:12800,y:180,w:700,h:450,dx:.08,dy:-.02,phase:6},{x:14900,y:170,w:700,h:450,dx:-.1,dy:-.02,phase:7},
  {x:16800,y:180,w:800,h:430,dx:.09,dy:-.025,phase:8});
  waterPockets.push({x:3650,y:520,w:430,h:180,drag:.94,lift:-.13},{x:7900,y:480,w:500,h:220,drag:.93,lift:-.16},{x:12100,y:490,w:460,h:210,drag:.94,lift:-.14},{x:15800,y:480,w:480,h:220,drag:.94,lift:-.15});
- for(let i=0;i<28;i++){let x=140+i*900;checkpoints.push({x,y:650,active:i===0})}
+ const floorSpans=platforms.filter(p=>p.kind==='floor'&&p.w>=500);
+ for(let i=0;i<Math.min(28,floorSpans.length);i++){const surface=floorSpans[Math.floor(i*(floorSpans.length-1)/Math.max(1,Math.min(28,floorSpans.length)-1))];checkpoints.push({x:surface.x+surface.w*.5,y:surface.y,active:i===0,surface})}
  for(let x=150;x<WORLD-250;x+=115){let y=605-Math.sin(x*.0028)*62+Math.sin(x*.011)*23;shards.push({x,y,got:false,phase:x*.03})}
  // intentionally placed treasure lines and seven secret relics
  for(let i=0;i<75;i++){let x=300+i*242,y=390+Math.sin(i*1.7)*170;shards.push({x,y,got:false,phase:i})}
@@ -129,93 +131,138 @@ function startAudio(){
 }
 function tone(freq=440,dur=.1,wave='sine',vol=.055){if(muted)return;try{startAudio();let o=ac.createOscillator(),v=ac.createGain();o.type=wave;o.frequency.setValueAtTime(freq,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.72),ac.currentTime+dur);v.gain.setValueAtTime(vol,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
 function burst(x,y,color,n=12,power=4){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=(.5+Math.random())*power;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:28+Math.random()*20,max:48,r:1.5+Math.random()*3,color})}}
-function setCheckpoint(cp){if(cp.active)return;checkpoints.forEach(c=>c.active=false);cp.active=true;player.spawnX=cp.x;player.spawnY=cp.y-52;notify('ANCHOR STABILIZED // CHECKPOINT SAVED');tone(560,.25,'sine',.07);tone(840,.32,'sine',.04);burst(cp.x,cp.y-20,'#9affec',28,5)}
+function setCheckpoint(cp){if(cp.active)return;checkpoints.forEach(c=>c.active=false);cp.active=true;player.spawnX=cp.x;player.spawnY=cp.y-player.h;notify('ANCHOR STABILIZED // CHECKPOINT SAVED');tone(560,.25,'sine',.07);tone(840,.32,'sine',.04);burst(cp.x,cp.y-20,'#9affec',28,5)}
 player.spawnX=100;player.spawnY=570;
-function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#ff91ae',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
-function restart(){runShards=0;shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=570;player.x=100;player.y=570;player.vx=player.vy=0;player.jumps=0;cam=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
+function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.ground=false;player.platform=null;player.jumps=0;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#ff91ae',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
+function restart(){runShards=0;shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=570;player.x=100;player.y=570;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=0;lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
 function begin(){if(mode==='win')restart();mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';startAudio();tone(320,.35,'sine',.06);notify('LET THE CURRENT CARRY YOU')}
 function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // A WORLD WITHOUT WORDS';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='A quiet ocean. A long way down. A current that seems to know where it is going. Find your flow through a vast, broken seascape — run, leap, dive, drift, and discover what the water has kept.';ui.start.textContent='DIVE IN ↗'}}
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
 function input(){
- const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,down=keys.ArrowDown||keys.KeyS;
- const wasDash=player.dashFrames>0;
- if(left){player.vx-=player.ground?.92:.48;player.face=-1}
- if(right){player.vx+=player.ground?.92:.48;player.face=1}
- const max=wasDash?18:player.ground?8.6:7.6;player.vx=clamp(player.vx,-max,max);
- if(!left&&!right)player.vx*=player.ground?.79:.994;
- if(tap.Space||tap.ArrowUp||tap.KeyW)player.jumpBuffer=9;
- if(player.jumpBuffer>0)player.jumpBuffer--;
- if(player.jumpBuffer>0&&(player.ground||player.coyote>0||player.jumps<2||player.wall)){
-  if(player.wall&&!player.ground){player.vx=-player.wall*10.5;player.face=-player.wall;player.vy=-12.5;player.jumps=1}
-  else{player.vy=player.jumps===0||player.ground||player.coyote>0?-14.1:-12.1;player.jumps++}
-  player.ground=false;player.coyote=0;player.jumpBuffer=0;player.squash=-.6;tone(player.jumps===1?420:620,.09,'triangle');burst(player.x+14,player.y+player.h,'#a5fff2',6,2)
+ const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,down=keys.ArrowDown||keys.KeyS;
+ const dashActive=p.dashFrames>0;
+ const accel=p.ground?1.05:.58,maxSpeed=dashActive?19:p.ground?8.2:7.8;
+ if(left&&!right){p.vx-=accel;p.face=-1}
+ else if(right&&!left){p.vx+=accel;p.face=1}
+ else if(p.ground)p.vx*=.78;
+ else p.vx*=.992;
+ p.vx=clamp(p.vx,-maxSpeed,maxSpeed);
+ if(tap.Space||tap.ArrowUp||tap.KeyW)p.jumpBuffer=9;
+ else if(p.jumpBuffer>0)p.jumpBuffer--;
+ if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
+  if(p.wall&&!p.ground){p.vx=-p.wall*10.8;p.face=-p.wall;p.vy=-13.1;p.jumps=1}
+  else{p.vy=p.jumps===0||p.ground||p.coyote>0?-14.4:-12.4;p.jumps++}
+  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.squash=-.6;
+  tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#a5fff2',6,2)
  }
- if((tap.ShiftLeft||tap.ShiftRight)&&player.dashCooldown<=0){player.dashFrames=11;player.dashCooldown=32;player.vx=(left?-1:right?1:player.face)*18.5;player.vy*=.2;player.dashReady=false;tone(145,.17,'sawtooth',.045);burst(player.x+14,player.y+20,'#66f9ef',13,5)}
- if(player.dashFrames>0){player.dashFrames--;player.vy*=.92;if(player.dashFrames===0)player.vx*=.83}
- if(player.dashCooldown>0)player.dashCooldown--;
- if(down&&!player.ground)player.vy+=.25;
- if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&player.vy< -5)player.vy+=.38;
+ // Down + fresh press drops through the supporting surface briefly.
+ if(down&&(tap.ArrowDown||tap.KeyS)&&p.ground){p.drop=11;p.ground=false;p.platform=null;p.y+=3;p.coyote=0}
+ if((tap.ShiftLeft||tap.ShiftRight)&&p.dashCooldown<=0){
+  p.dashFrames=10;p.dashCooldown=30;p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.18;p.dashReady=false;
+  tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#66f9ef',13,5)
+ }
+ if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.84;p.vy=Math.max(p.vy,-2)}}
+ if(p.dashCooldown>0)p.dashCooldown--;
+ if(down&&!p.ground&&p.drop===0)p.vy=Math.min(MAX_FALL,p.vy+.38);
+ // Variable-height jump: releasing jump cuts upward velocity smoothly.
+ if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&p.vy< -5)p.vy+=.42;
 }
 function physics(){
- const p=player,wasGround=p.ground;
- // Advance movers first; a grounded player is carried by the exact platform instance.
- for(const m of moving){m.oldX=m.x;m.oldY=m.y;m.x=m.baseX+Math.sin(tick*m.speed+m.phase)*m.ampX;m.y=m.baseY+Math.sin(tick*m.speed*.73+m.phase*1.7)*m.ampY;m.vx=m.x-m.oldX;m.vy=m.y-m.oldY}
- if(p.platform){p.x+=p.platform.vx;p.y+=p.platform.vy}
- p.wasGround=wasGround;p.ground=false;p.wall=0;
- let inWater=null;for(const w of waterPockets)if(p.x+p.w>w.x&&p.x<w.x+w.w&&p.y+p.h>w.y&&p.y<w.y+w.h){inWater=w;break}
- let inCurrent=null;for(const f of currents)if(p.x+p.w>f.x&&p.x<f.x+f.w&&p.y+p.h>f.y&&p.y<f.y+f.h){inCurrent=f;break}
- if(inWater){p.vx*=inWater.drag;p.vy=p.vy*inWater.drag+inWater.lift}
- if(inCurrent){p.vx+=inCurrent.dx*(.75+Math.sin(tick*.02+inCurrent.phase)*.25);p.vy+=inCurrent.dy}
- if(p.dashFrames===0)p.vy=Math.min(MAX_FALL,p.vy+GRAV*(inWater?.48:1));
- // Query only platforms in the swept player bounds; the static world is spatially indexed.
- const startX=p.x,startY=p.y,dx=p.vx,dy=p.vy;
- const candidates=queryCollisionCandidates(Math.min(startX,startX+dx)-2,Math.min(startY,startY+dy)-2,Math.max(startX+p.w,startX+dx+p.w)+2,Math.max(startY+p.h,startY+dy+p.h)+2);
- // Resolve the shallowest overlap first; repeat to avoid order-dependent corner ejection.
- for(let pass=0;pass<3;pass++){
-  let best=Infinity,penetration=null;
-  for(const s of candidates){
-   if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01||p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
-   const pushL=p.x+p.w-s.x,pushR=s.x+s.w-p.x,pushT=p.y+p.h-s.y,pushB=s.y+s.h-p.y,m=Math.min(pushL,pushR,pushT,pushB);
-   if(m<best){best=m;penetration={s,pushL,pushR,pushT,pushB,m}}
+ const p=player,wasGround=p.ground,wasPlatform=p.platform,oldX=p.x,oldY=p.y;
+ // Move platforms first and retain their previous transforms for carry and relative collision.
+ for(const m of moving){
+  m.oldX=m.x;m.oldY=m.y;
+  m.x=m.baseX+Math.sin(tick*m.speed+m.phase)*m.ampX;
+  m.y=m.baseY+Math.sin(tick*m.speed*.73+m.phase*1.7)*m.ampY;
+  m.vx=m.x-m.oldX;m.vy=m.y-m.oldY;
+ }
+ if(wasGround&&wasPlatform){p.x+=wasPlatform.vx;p.y+=wasPlatform.vy}
+ p.wasGround=wasGround;p.ground=false;p.wall=0;p.platform=null;
+ // Environmental forces are sampled at the player's centre for stable boundary behaviour.
+ const cx=p.x+p.w*.5,cy=p.y+p.h*.5;
+ let water=null,current=null;
+ for(const w of waterPockets)if(cx>=w.x&&cx<=w.x+w.w&&cy>=w.y&&cy<=w.y+w.h){water=w;break}
+ for(const f of currents)if(cx>=f.x&&cx<=f.x+f.w&&cy>=f.y&&cy<=f.y+f.h){current=f;break}
+ if(water){p.vx*=water.drag;p.vy=p.vy*water.drag+water.lift}
+ if(current){p.vx+=current.dx*(.75+Math.sin(tick*.02+current.phase)*.25);p.vy+=current.dy}
+ if(p.dashFrames===0)p.vy=Math.min(MAX_FALL,p.vy+GRAV*(water?.48:1));
+ p.vx=clamp(p.vx,-19,19);p.vy=clamp(p.vy,-19,MAX_FALL);
+ // Adaptive microsteps keep collision displacement below ~5 world units, even during a dash.
+ const totalX=p.vx,totalY=p.vy,steps=clamp(Math.ceil(Math.max(Math.abs(totalX),Math.abs(totalY))/5),1,8);
+ const stepX=totalX/steps,stepY=totalY/steps;
+ const skipPlatforms=p.drop>0;
+ let landedOn=null,wall=0;
+ const isSkipped=s=>skipPlatforms&&s.y>=oldY-2;
+ for(let step=0;step<steps;step++){
+  const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
+  const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
+  const candidates=queryCollisionCandidates(left,top,right,bottom);
+  // Correct any pre-existing overlap by the shallowest separating translation.
+  for(let pass=0;pass<4;pass++){
+   let best=Infinity,hit=null;
+   for(const q of candidates){
+    if(isSkipped(q)||p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
+    const l=p.x+p.w-q.x,rgt=q.x+q.w-p.x,t=p.y+p.h-q.y,b=q.y+q.h-p.y,m=Math.min(l,rgt,t,b);
+    if(m<best){best=m;hit={q,l,rgt,t,b,m}}
+   }
+   if(!hit)break;
+   const {q,l,rgt,t,b,m}=hit;
+   // Prefer a top landing when the player is descending; otherwise eject along the least-penetrating face.
+   if(t===m&&(p.vy>=0||t<=l&&t<=rgt)){p.y=q.y-p.h;p.vy=Math.min(0,p.vy);p.ground=true;landedOn=q;p.jumps=0;p.coyote=8}
+   else if(b===m){p.y=q.y+q.h;p.vy=Math.max(0,p.vy)}
+   else if(l<=rgt){p.x=q.x-p.w;p.vx=Math.min(0,p.vx);wall=1}
+   else{p.x=q.x+q.w;p.vx=Math.max(0,p.vx);wall=-1}
   }
-  if(!penetration)break;
-  const {s,pushL,pushR,pushT,pushB,m}=penetration;
-  if(m===pushT){p.y=s.y-p.h;p.vy=Math.min(0,p.vy);p.ground=true;p.jumps=0;p.coyote=8;p.platform=s.isMoving?s:null}
-  else if(m===pushB){p.y=s.y+s.h;p.vy=Math.max(0,p.vy)}
-  else if(m===pushL){p.x=s.x-p.w;p.vx=Math.min(0,p.vx);p.wall=1}
-  else{p.x=s.x+s.w;p.vx=Math.max(0,p.vx);p.wall=-1}
+  // Horizontal sweep, selecting the nearest crossed face.
+  const dx=stepX,fromX=p.x,toX=fromX+dx;
+  if(dx!==0){let nearest=Infinity,contact=null;
+   for(const q of candidates){if(isSkipped(q)||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
+    if(dx>0&&fromX+p.w<=q.x+.001&&toX+p.w>=q.x){const d=q.x-(fromX+p.w);if(d<nearest){nearest=d;contact={x:q.x-p.w,side:1}}}
+    else if(dx<0&&fromX>=q.x+q.w-.001&&toX<=q.x+q.w){const d=fromX-(q.x+q.w);if(d<nearest){nearest=d;contact={x:q.x+q.w,side:-1}}}
+   }
+   if(contact){p.x=contact.x;p.vx=0;wall=contact.side}else p.x=toX;
+  }
+  // Vertical sweep after horizontal resolution. This prevents corner tunnelling.
+  const dy=stepY,fromY=p.y,toY=fromY+dy;
+  if(dy!==0){let nearest=Infinity,contact=null;
+   for(const q of candidates){if(isSkipped(q)||p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001)continue;
+    if(dy>0&&fromY+p.h<=q.y+.001&&toY+p.h>=q.y){const d=q.y-(fromY+p.h);if(d<nearest){nearest=d;contact={y:q.y-p.h,ground:true,surface:q}}}
+    else if(dy<0&&fromY>=q.y+q.h-.001&&toY<=q.y+q.h){const d=fromY-(q.y+q.h);if(d<nearest){nearest=d;contact={y:q.y+q.h,ground:false}}}
+   }
+   if(contact){p.y=contact.y;p.vy=0;if(contact.ground){p.ground=true;landedOn=contact.surface;p.jumps=0;p.coyote=8}}
+   else p.y=toY;
+  }
+  // Ground probes preserve contact when vertical velocity is exactly zero.
+  if(!p.ground&&p.vy>=0){for(const q of candidates)if(!isSkipped(q)&&p.x+p.w>q.x+.01&&p.x<q.x+q.w-.01&&p.y+p.h<=q.y+.75&&p.y+p.h>=q.y-.75){p.y=q.y-p.h;p.vy=0;p.ground=true;landedOn=q;p.jumps=0;p.coyote=8;break}}
  }
- // Horizontal sweep: stop at the first crossed solid face, independent of array order.
- const moveX=p.vx,fromX=p.x,toX=fromX+moveX;
- if(moveX!==0){let best=Infinity,hit=null;for(const s of candidates){
-  if(p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
-  if(moveX>0&&fromX+p.w<=s.x+0.01&&toX+p.w>=s.x){const d=s.x-(fromX+p.w);if(d<best){best=d;hit={x:s.x-p.w,wall:1}}}
-  else if(moveX<0&&fromX>=s.x+s.w-0.01&&toX<=s.x+s.w){const d=fromX-(s.x+s.w);if(d<best){best=d;hit={x:s.x+s.w,wall:-1}}}
- }if(hit){p.x=hit.x;p.vx=0;p.wall=hit.wall}else p.x=toX}
- // Vertical sweep uses the horizontally resolved position and the nearest crossed top/bottom.
- const fromY=p.y,moveY=p.vy,toY=fromY+moveY;
- if(moveY!==0){let best=Infinity,hit=null;for(const s of candidates){
-  if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01)continue;
-  if(moveY>0&&fromY+p.h<=s.y+2&&toY+p.h>=s.y){const d=s.y-(fromY+p.h);if(d<best){best=d;hit={y:s.y-p.h,ground:true,surface:s}}}
-  else if(moveY<0&&fromY>=s.y+s.h-1&&toY<=s.y+s.h){const d=fromY-(s.y+s.h);if(d<best){best=d;hit={y:s.y+s.h,ground:false}}}
- }if(hit){p.y=hit.y;p.vy=0;if(hit.ground){p.ground=true;p.jumps=0;p.coyote=8;p.platform=hit.surface.isMoving?hit.surface:null;p.squash=Math.min(1,p.squash+.35)}}else p.y=toY}
- // Preserve grounded contact during zero-vertical-speed dashes and exact resting frames.
- if(!p.ground&&Math.abs(p.vy)<0.001){for(const s of candidates)if(p.x+p.w>s.x+0.01&&p.x<s.x+s.w-0.01&&Math.abs(p.y+p.h-s.y)<=2){p.ground=true;p.jumps=0;p.coyote=8;p.platform=s.isMoving?s:null;break}}
- if(!p.ground){p.platform=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}else p.coyote=8;
- // Springs only trigger when crossed from above, preventing side/underside false launches.
- for(const s of springs){s.pulse=Math.max(0,s.pulse-1);if(p.vy>=0&&startY+p.h<=s.y+2&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=-18.5;p.ground=false;p.platform=null;p.jumps=0;s.pulse=12;tone(245,.22,'triangle');burst(s.x+20,s.y,'#ffdc8c',18,5)}}
- // Update moving hazards and use swept bounds so a dash cannot tunnel through one.
- for(const h of hazards){if(h.type==='drone'){h.x=h.baseX+Math.sin(tick*.012+h.phase)*38;h.y=h.baseY+Math.sin(tick*.032+h.phase)*65}
-  const left=Math.min(startX,p.x),top=Math.min(startY,p.y),right=Math.max(startX+p.w,p.x+p.w),bottom=Math.max(startY+p.h,p.y+p.h);
-  if(p.invuln<=0&&right>h.x&&left<h.x+h.w&&bottom>h.y&&top<h.y+h.h){respawn();break}
+ p.wall=wall;
+ if(p.ground){p.platform=landedOn&&landedOn.isMoving?landedOn:null;p.coyote=8;p.jumps=0}
+ else{p.platform=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}
+ if(p.drop>0)p.drop--;
+ // Springs activate only on a downward crossing of their top face.
+ for(const spring of springs){spring.pulse=Math.max(0,spring.pulse-1);if(p.vy>=0&&oldY+p.h<=spring.y+2&&p.y+p.h>=spring.y&&p.x+p.w>spring.x&&p.x<spring.x+spring.w){p.y=spring.y-p.h;p.vy=-19.2;p.ground=false;p.platform=null;p.jumps=0;p.coyote=0;spring.pulse=12;tone(245,.22,'triangle');burst(spring.x+spring.w/2,spring.y,'#ffdc8c',18,5)}}
+ // Swept AABB hazard test: tests the actual path rather than its overly broad diagonal bounding box.
+ const sweptHazard=(h)=>{
+  const dx=p.x-oldX-(h.x-h.oldX),dy=p.y-oldY-(h.y-h.oldY);
+  const minX=h.oldX-p.w,maxX=h.oldX+h.w,minY=h.oldY-p.h,maxY=h.oldY+h.h;
+  let enterX=-Infinity,exitX=Infinity,enterY=-Infinity,exitY=Infinity;
+  if(Math.abs(dx)<1e-9){if(oldX<minX||oldX>maxX)return false}else{const a=(minX-oldX)/dx,b=(maxX-oldX)/dx;enterX=Math.min(a,b);exitX=Math.max(a,b)}
+  if(Math.abs(dy)<1e-9){if(oldY<minY||oldY>maxY)return false}else{const a=(minY-oldY)/dy,b=(maxY-oldY)/dy;enterY=Math.min(a,b);exitY=Math.max(a,b)}
+  const enter=Math.max(enterX,enterY),exit=Math.min(exitX,exitY);return enter<=exit&&exit>=0&&enter<=1;
+ };
+ for(const h of hazards){
+  h.oldX=h.x;h.oldY=h.y;
+  if(h.type==='drone'){h.x=h.baseX+Math.sin(tick*.012+h.phase)*38;h.y=h.baseY+Math.sin(tick*.032+h.phase)*65}
+  if(p.invuln<=0&&sweptHazard(h)){respawn();break}
  }
- p.x=clamp(p.x,0,WORLD-p.w);if(p.y>VH+330)respawn();
+ p.x=clamp(p.x,0,WORLD-p.w);
+ if(p.y>VH+330)respawn();
  if(p.invuln>0)p.invuln--;
- // Squared-distance pickup tests avoid a square root for every collectible every frame.
+ // Collectibles are close-range checked; cheap axis rejection precedes squared distance.
  const pcx=p.x+p.w*.5,pcy=p.y+p.h*.5;
- for(const s of shards)if(!s.got&&Math.abs(s.x-pcx)<28&&Math.abs(s.y-pcy)<28&&(s.x-pcx)**2+(s.y-pcy)**2<729){s.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(s.x,s.y,'#9bfff0',7,2);syncHud()}
- for(const r of relics)if(!r.got&&Math.abs(r.x-pcx)<35&&Math.abs(r.y-pcy)<35&&(r.x-pcx)**2+(r.y-pcy)**2<1156){r.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(r.x,r.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
- for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55)setCheckpoint(cp);
+ for(const item of shards)if(!item.got&&Math.abs(item.x-pcx)<27&&Math.abs(item.y-pcy)<27&&(item.x-pcx)**2+(item.y-pcy)**2<729){item.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(item.x,item.y,'#9bfff0',7,2);syncHud()}
+ for(const item of relics)if(!item.got&&Math.abs(item.x-pcx)<35&&Math.abs(item.y-pcy)<35&&(item.x-pcx)**2+(item.y-pcy)**2<1225){item.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(item.x,item.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
+ for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55&&Math.abs(p.y+ p.h-cp.y)<90)setCheckpoint(cp);
  if(p.x>WORLD-210&&mode==='play'){mode='win';showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
 }
 function update(){
@@ -256,7 +303,7 @@ function drawWorld(){
  for(const m of moving){if(m.x+m.w<cam-80||m.x>cam+VW+80)continue;ctx.save();ctx.shadowColor=pal[3];ctx.shadowBlur=LOW_EFFECTS?5:18;ctx.fillStyle='#347f8b';pathRound(m.x,m.y,m.w,m.h,5);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b5fff0';ctx.fillRect(m.x+9,m.y,m.w-18,2);ctx.fillStyle='#061b2b';ctx.fillRect(m.x+14,m.y+7,m.w-28,4);ctx.restore()}
  for(const s of springs){ctx.fillStyle=s.pulse?'#fff0b3':'#e3a967';pathRound(s.x,s.y+(s.pulse?8:0),s.w,s.h-(s.pulse?8:0),6);ctx.fill();ctx.fillStyle='#fff1bd';ctx.fillRect(s.x+7,s.y+4,s.w-14,3)}
  for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.save();ctx.shadowColor='#ff7da1';ctx.shadowBlur=10;ctx.fillStyle='#c96b88';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.closePath();ctx.fill()}ctx.restore()}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=LOW_EFFECTS?7:24;ctx.fillStyle='#b64e7c';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.strokeStyle='#ffb5c8';ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.strokeStyle='#ff8eae';ctx.beginPath();ctx.moveTo(h.x+12,h.y+27);ctx.lineTo(h.x+h.w-12,h.y+27);ctx.stroke();ctx.restore()}}
- for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,710);ctx.lineTo(cp.x,635);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,632,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
+ for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,cp.y);ctx.lineTo(cp.x,cp.y-75);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,cp.y-78,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
  for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
  for(const r of relics)if(!r.got&&r.x>cam-40&&r.x<cam+VW+40){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
  // far-shore marker
