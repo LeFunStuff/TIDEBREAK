@@ -7,7 +7,7 @@ const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.
 const propSheet=new Image();propSheet.src='assets/reef-props.svg';
 const environmentSheet=new Image();environmentSheet.src='assets/drift-environment-atlas.svg';
 window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=704,width:spriteSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth},environment:{loaded:environmentSheet.complete&&environmentSheet.naturalWidth>=1024,width:environmentSheet.naturalWidth,height:environmentSheet.naturalHeight}});
-window.TIDEBREAK_LAYOUT=()=>({viewport:{width:VW,height:VH},worldHeight:WORLD_HEIGHT,platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),collectibles:[...shards,...relics,...tideSeeds].map(o=>({x:o.x,y:o.y,w:o.w||14,h:o.h||18,kind:shards.includes(o)?'shard':relics.includes(o)?'relic':'seed'})),checkpoints:checkpoints.map(c=>({x:c.x,y:c.y}))});
+window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.1',world:{width:WORLD,height:WORLD_HEIGHT},viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),moving:moving.map(p=>({x:p.baseX,y:p.baseY,w:p.w,h:p.h,ampX:p.ampX,ampY:p.ampY})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),springs:springs.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),currents:currents.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),waterPockets:waterPockets.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),flowRings:flowRings.map(o=>({x:o.x,y:o.y,r:o.r})),shards:shards.map(o=>({x:o.x,y:o.y})),relics:relics.map(o=>({x:o.x,y:o.y})),tideSeeds:tideSeeds.map(o=>({x:o.x,y:o.y})),checkpoints:checkpoints.map(o=>({x:o.x,y:o.y,w:o.surface?.w||0}))});
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
@@ -119,6 +119,22 @@ function buildWorld(){
   {x:20100,name:'THE FAR SHORE',idx:4}
  );
 }
+
+const EDIT_LAYOUT_KEY='tidebreak.level01.layout.v1';
+function applySavedLayout(layout){
+ const data=layout||(()=>{try{return JSON.parse(localStorage.getItem(EDIT_LAYOUT_KEY)||'null')}catch(_){return null}})();
+ if(!data)return;
+ const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints};
+ for(const [name,items] of Object.entries(groups)){
+  const saved=data[name];if(!Array.isArray(saved))continue;
+  saved.forEach((patch,i)=>{const o=items[i];if(!o||!patch)return;
+   for(const key of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(patch[key]))o[key]=patch[key];
+   if(name==='moving'){if(Number.isFinite(patch.x))o.baseX=o.x=patch.x;if(Number.isFinite(patch.y))o.baseY=o.y=patch.y}
+   if(name==='checkpoints'&&o.surface){o.surface.x=o.x-(o.surface.w||0)/2;o.surface.y=o.y}
+  });
+ }
+}
+applySavedLayout();
 buildWorld();
 // The opening anchor is a real rollback point before the first provisional pickup.
 checkpoints[0].snapshot={shards:shards.map(o=>o.got),seeds:tideSeeds.map(o=>o.got),relics:relics.map(o=>o.got),runShards,runSeeds,gateUnlocked};
@@ -170,7 +186,22 @@ function queryCollisionCandidates(left,top,right,bottom){
  for(const p of moving)if(p._queryStamp!==stamp&&p.x<=right&&p.x+p.w>=left&&p.y<=bottom&&p.y+p.h>=top){p._queryStamp=stamp;collisionCandidates.push(p)}
  return collisionCandidates;
 }
+
 buildCollisionIndex();
+window.TIDEBREAK_EDITOR={
+ getLayout(){const copy=a=>a.map(o=>{const out={};for(const k of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(o[k]))out[k]=o[k];if(Number.isFinite(o.baseX))out.x=o.baseX;if(Number.isFinite(o.baseY))out.y=o.baseY;return out});
+  return {version:'0.0.3.1',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
+ },
+ applyLayout(layout,persist=true){
+  if(!layout||typeof layout!=='object')throw new Error('Invalid layout document');
+  applySavedLayout(layout);buildCollisionIndex();buildPlatformCache();
+  if(persist)localStorage.setItem(EDIT_LAYOUT_KEY,JSON.stringify(this.getLayout()));
+  window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout();
+  return this.getLayout();
+ },
+ clearSavedLayout(){localStorage.removeItem(EDIT_LAYOUT_KEY);location.reload()},
+ validate(){return validateWorldLayout()}
+};
 
 const platformCache=[];
 function buildPlatformCache(){
