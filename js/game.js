@@ -4,6 +4,7 @@ const C=document.querySelector('#world'),ctx=C.getContext('2d',{alpha:false,desy
 let VW=1440,VH=810;
 const spriteSheet=new Image();spriteSheet.src='assets/tide-spirit-sheet.svg';
 const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.src='assets/reef-tiles.svg';
+const propSheet=new Image();propSheet.src='assets/reef-props.svg';
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
@@ -403,7 +404,11 @@ function drawWorld(){
  // Distant monumental architecture: arches, broken towers and carved lintels.
  for(const r of ruins){
   if(r.x+r.w<cam-150||r.x>cam+VW+150)continue;
-  ctx.save();ctx.globalAlpha=.78;
+  ctx.save();ctx.globalAlpha=.86;
+  if(propSheet.complete&&propSheet.naturalWidth>=512){
+   ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x-20,r.y-r.h-10,r.w+40,r.h+10);
+   ctx.restore();continue;
+  }
   const base=r.y,top=base-r.h,mid=r.x+r.w*.5;
   ctx.fillStyle='#203d38';ctx.beginPath();ctx.moveTo(r.x,base);ctx.lineTo(r.x+5,top+18);ctx.lineTo(r.x+r.w*.25,top);ctx.lineTo(r.x+r.w*.75,top+7);ctx.lineTo(r.x+r.w-4,top+25);ctx.lineTo(r.x+r.w,base);ctx.closePath();ctx.fill();
   ctx.fillStyle='#47665a';ctx.fillRect(r.x+7,top+24,r.w-14,base-top-24);
