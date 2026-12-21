@@ -6,7 +6,7 @@ assert.match(source, /CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000/);
 
 const names = [
   'platforms','moving','springs','hazards','currents','waterPockets','shards',
-  'relics','flowRings','checkpoints','particles','bubbles','decor','flora','ruins','zones'
+  'relics','flowRings','tideSeeds','checkpoints','particles','bubbles','decor','flora','ruins','zones'
 ];
 const world = Object.fromEntries(names.map(name => [name, []]));
 const platform = (x, y, w, h = 22, kind = 'rock') => world.platforms.push({ x, y, w, h, kind });
@@ -21,8 +21,8 @@ function extract(startMarker, endMarker) {
 
 const buildSource = extract('function buildWorld(){', '\nbuildWorld();');
 const validateSource = extract('function validateWorldLayout(){', '\nconst placementReport');
-const buildWorld = new Function(...names, 'WORLD', 'platform', `return (${buildSource});`)(
-  ...names.map(name => world[name]), 5000, platform
+const buildWorld = new Function(...names, 'WORLD', 'platform', 'sealGate', `return (${buildSource});`)(
+  ...names.map(name => world[name]), 5000, platform, null
 );
 buildWorld();
 
@@ -32,11 +32,12 @@ const validateWorldLayout = new Function(
 const report = validateWorldLayout();
 
 assert.equal(report.ok, true, report.issues.join('\n'));
-assert.equal(report.counts.platforms, 28);
+assert.equal(report.counts.platforms, 29);
 assert.equal(report.counts.movingPlatforms, 6);
 assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
+assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
 
@@ -45,4 +46,10 @@ const gaps = floors.slice(1).map((floor, i) => floor.x - (floors[i].x + floors[i
 assert.ok(Math.max(...gaps) <= 110, 'Main route contains an oversized floor gap');
 assert.equal(floors.at(-1).x + floors.at(-1).w, 5000, 'Floor route must reach the level boundary');
 
-console.log('TIDEBREAK Level 01 placement audit passed.', report);
+assert.match(source, /VW=1440;VH=810/);
+assert.match(source, /p\\.dashReady&&p\\.dashCooldown<=0/);
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
+assert.match(html, /orientationNotice/);
+assert.match(css, /aspect-ratio:16\\/9/);
+console.log('TIDEBREAK Level 01 placement and viewport audit passed.', report);
