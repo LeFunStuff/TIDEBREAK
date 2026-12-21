@@ -77,6 +77,8 @@ assert.ok(source.includes('sweptHazard(h)'),'Hazards must use swept collision, i
 console.log('TIDEBREAK 25,000 × 4,800 WU placement audit passed.',report);
 
 const lab=readFileSync(new URL('../tools/dev-lab.html',import.meta.url),'utf8');
+const labScript=lab.split('<script>').pop().split('</script>')[0];
+new Function(labScript); // Parse the complete inline Lab controller before browser launch.
 assert.match(lab,/TIDEBREAK_EDITOR/,'Development Lab must connect to the real runtime editor API');
 assert.match(lab,/getLayout\(\)/,'Development Lab must read the runtime world arrays');
 assert.match(lab,/applyLayout\(layout,false\)/,'Development Lab must apply edits to the runtime');
