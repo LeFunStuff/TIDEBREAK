@@ -12,7 +12,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 
 ## Current development status
 
-- Level 01 is being rebuilt as a 25,000 WU × 2,400 WU floorless course, with 25 major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
+- Level 01 is being rebuilt as a 25,000 WU × 2,400 WU floorless course, with 30 narrower major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
 - Placement validation checks the 25,000 WU boundary, 360 WU maximum critical-route gaps, spike anchoring, checkpoint support, floorlessness and authored route cadence.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
