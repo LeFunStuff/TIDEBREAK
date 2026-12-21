@@ -1,11 +1,20 @@
 
 (()=>{'use strict';
-const C=document.querySelector('#world'),ctx=C.getContext('2d',{alpha:false,desynchronized:true}),$=id=>document.getElementById(id),VW=1440,VH=810;
+const C=document.querySelector('#world'),ctx=C.getContext('2d',{alpha:false,desynchronized:true}),$=id=>document.getElementById(id);
+let VW=1440,VH=810;
+const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
 let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
-function resizeCanvas(){const scale=Math.min(1,window.devicePixelRatio||1,LOW_EFFECTS?.78:1);C.width=Math.round(VW*scale);C.height=Math.round(VH*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=true}
-resizeCanvas();window.addEventListener('resize',resizeCanvas,{passive:true});
+function resizeCanvas(){
+ const rect=frameElement.getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);
+ if(aspect<16/9){VH=810;VW=Math.max(360,Math.round(VH*aspect))}
+ else{VW=1440;VH=Math.max(450,Math.round(VW/aspect))}
+ const scale=Math.min(1,window.devicePixelRatio||1,LOW_EFFECTS?.78:1);
+ C.width=Math.round(VW*scale);C.height=Math.round(VH*scale);
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=true
+}
+resizeCanvas();
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000,REGION_NAME='THE DRIFT';
 // WU are abstract simulation coordinates, never physical pixels or metres. At zoom 1 the logical camera sees 1440 x 810 WU.
@@ -178,6 +187,7 @@ function buildPlatformCache(){
 }
 
 buildPlatformCache();
+window.addEventListener('resize',()=>{resizeCanvas();buildPlatformCache()},{passive:true});
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
 function syncHud(){if(runShards>best){best=runShards;persistSave()}ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/'+relics.length;ui.best.textContent=String(best)}
 function startAudio(){
@@ -346,7 +356,7 @@ function update(){
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function drawSky(){
  const grad=ctx.createLinearGradient(0,0,0,VH);grad.addColorStop(0,'#04101d');grad.addColorStop(.3,'#0b2b40');grad.addColorStop(.68,'#0b3042');grad.addColorStop(1,'#020b17');ctx.fillStyle=grad;ctx.fillRect(0,0,VW,VH);
- const sx=1050-cam*.07,sy=112-camY*.12;ctx.save();let halo=ctx.createRadialGradient(sx,sy,5,sx,sy,245);halo.addColorStop(0,'#bafff17a');halo.addColorStop(.22,'#68e7d638');halo.addColorStop(1,'#42c6d000');ctx.fillStyle=halo;ctx.fillRect(sx-245,sy-245,490,490);ctx.restore();
+ const sx=VW*.72-cam*.07,sy=112-camY*.12;ctx.save();let halo=ctx.createRadialGradient(sx,sy,5,sx,sy,245);halo.addColorStop(0,'#bafff17a');halo.addColorStop(.22,'#68e7d638');halo.addColorStop(1,'#42c6d000');ctx.fillStyle=halo;ctx.fillRect(sx-245,sy-245,490,490);ctx.restore();
  ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<9;i++){let x=70+i*175-cam*.105+Math.sin(tick*.002+i)*16;ctx.globalAlpha=.025+Math.sin(tick*.004+i*1.4)*.009;ctx.fillStyle=i%2?'#78dcd6':'#b5fff0';ctx.beginPath();ctx.moveTo(x,-40);ctx.lineTo(x+25,-40);ctx.lineTo(x+230,VH);ctx.lineTo(x-100,VH);ctx.closePath();ctx.fill()}ctx.restore();
  ctx.save();ctx.globalAlpha=.105;ctx.strokeStyle='#b7fff0';ctx.lineWidth=1;for(let row=0;row<8;row++){ctx.beginPath();for(let x=-20;x<VW+30;x+=14){let y=92+row*45+Math.sin(x*.012+tick*.012+row)*8+Math.sin(x*.025-tick*.008)*4;if(x===-20)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}ctx.restore();
  for(let layer=0;layer<4;layer++){ctx.beginPath();ctx.moveTo(0,VH);for(let x=0;x<=VW+20;x+=12){let wx=x+cam*(.065+layer*.055),y=370+layer*86+Math.sin(wx*.00135+layer*1.8)*54+Math.sin(wx*.0037+tick*.0014)*18-camY*(.12+layer*.08);ctx.lineTo(x,y)}ctx.lineTo(VW,VH);ctx.closePath();ctx.fillStyle=['#124354b8','#0a3042','#082437','#031321'][layer];ctx.fill()}
