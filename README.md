@@ -134,7 +134,7 @@ The work remains on the feature branch and the draft PR; main has not been chang
 
 ## 0.0.3.5 — Production Replay & Development Lab Completion
 
-- Added a bounded deterministic frame-trace runner that calls the production `update()` and `physics()` functions directly. Replay resets the opening checkpoint, simulation tick, moving-platform phases, hazard positions, Flow Gate cooldowns and transient particles before running.
+- Added a short dash-input buffer so a dash pressed just before a Flow Gate or other dash restoration can be accepted cleanly, improving chained movement timing without changing dash range or speed.\n- Added a bounded deterministic frame-trace runner that calls the production `update()` and `physics()` functions directly. Replay resets the opening checkpoint, simulation tick, moving-platform phases, hazard positions, Flow Gate cooldowns and transient particles before running.
 - Route-search candidates retain their per-frame action trace. The Development Lab can replay a candidate through the production engine and only reports a verified goal when the real runtime reaches the requested landing tolerance. Mirror candidates remain explicitly provisional until that replay passes.
 - Replay results include sampled player telemetry, frames executed, respawn count, final progression and final player state. Replays are capped at 3,600 frames and accept only bounded movement actions.
 - The Lab's version and exported layout filename now identify 0.0.3.5. Production replay is available from the Routes panel.
