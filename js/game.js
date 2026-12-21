@@ -119,8 +119,8 @@ function buildWorld(){
  // Randomness is restricted to decorative background dressing, never gameplay geometry.
  for(let i=0;i<90;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
  for(let i=0;i<48;i++)bubbles.push({x:Math.random()*WORLD,y:Math.random()*760,r:1+Math.random()*4,speed:.3+Math.random()*.8,phase:Math.random()*7});
- for(const [start,width] of floorSpans)for(let n=0;n<7;n++){
-  const x=start+28+(width-56)*n/6;
+ for(const [start,width] of floorSpans)for(let n=0;n<4;n++){
+  const x=start+45+(width-90)*n/3;
   flora.push({x,y:710,height:46+(n%4)*17,width:8+(n%3)*2,lean:Math.sin(x*.013)*18,kind:(n+Math.floor(start/700))%5,phase:x*.007});
  }
  // Landmark silhouettes are intentionally placed behind the traversable route.
