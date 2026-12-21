@@ -1,6 +1,8 @@
 name: TIDEBREAK Development Lab QA
 
 on:
+  push:
+    branches: [main, 'feature/0.0.3.5-*']
   pull_request:
     branches: [main]
     paths:
