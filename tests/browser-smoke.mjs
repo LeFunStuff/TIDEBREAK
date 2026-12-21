@@ -12,7 +12,18 @@ try {
   page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
   page.on('requestfailed', request => errors.push('requestfailed: '+request.url()+' '+request.failure()?.errorText));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => typeof window.TIDEBREAK_ASSET_STATUS === 'function', null, { timeout: 8000 });
+  try {
+    await page.waitForFunction(() => typeof window.TIDEBREAK_ASSET_STATUS === 'function', null, { timeout: 8000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      readyState: document.readyState,
+      scripts: [...document.scripts].map(script => script.src),
+      runtimeHook: typeof window.TIDEBREAK_ASSET_STATUS,
+      runtimeDiagnostics: window.TIDEBREAK_DIAGNOSTICS ?? null,
+      title: document.title
+    }));
+    throw new Error('Game runtime did not initialize: '+JSON.stringify({diagnostics,errors}));
+  }
   try {
     await page.waitForFunction(() => {
       const a = window.TIDEBREAK_ASSET_STATUS();
