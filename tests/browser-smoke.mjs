@@ -138,7 +138,7 @@ try {
     };
   });
   assert.equal(editorState.version, '0.0.3.1');
-  assert.deepEqual(editorState.world, { width: 25000, height: 2400 });
+  assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
   assert.equal(editorState.dragEditRoundTrip, 7, 'Editor edits must reach the game runtime');
