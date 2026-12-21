@@ -328,7 +328,8 @@ function input(){
   if(p.jumps===1){p.dashReady=true;p.dashCooldown=0}
   p.squash=-.22;sfx('jump');burst(p.x+p.w/2,p.y+p.h,'#d6c08e',6,2)
  }
- if(tap.ShiftLeft||tap.ShiftRight)p.dashBuffer=8;else if(p.dashBuffer>0)p.dashBuffer--;\n if(p.dashBuffer>0&&p.dashReady&&p.dashCooldown<=0){
+ if(tap.ShiftLeft||tap.ShiftRight)p.dashBuffer=8;else if(p.dashBuffer>0)p.dashBuffer--;
+ if(p.dashBuffer>0&&p.dashReady&&p.dashCooldown<=0){
   p.dashFrames=8;p.dashCooldown=36;p.dashBuffer=0;
   if(up){p.vy=-14.5;p.vx*=.12}else{p.vx=(direction||p.face)*14.8;p.vy*=.12}
   p.dashReady=false;sfx('dash');burst(p.x+p.w/2,p.y+p.h/2,'#d6b477',13,5)
