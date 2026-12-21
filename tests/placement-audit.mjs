@@ -51,6 +51,7 @@ assert.ok(source.includes('GRAV=.48,MAX_FALL=12.5'), 'Movement tuning must use t
 assert.ok(source.includes('p.dashFrames=8;p.dashCooldown=36'), 'Dash duration and cooldown must use the revised tuning');
 assert.ok(source.includes('spriteSheet.src=\'assets/tide-spirit-sheet.svg\''), 'Original player sprite sheet must be loaded');
 assert.ok(source.includes('tileSheet.src=\'assets/reef-tiles.svg\''), 'Original platform tile atlas must be loaded');
+assert.ok(source.includes('propSheet.src=\'assets/reef-props.svg\''), 'Original environmental prop atlas must be loaded');
 assert.ok(source.includes('p.dashReady&&p.dashCooldown<=0'), 'Dash must respect its charge state');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
@@ -59,6 +60,8 @@ assert.ok(css.includes('width:100vw!important;height:100dvh!important'), 'Landsc
 assert.ok(css.includes('aspect-ratio:16/9'), 'Reference 16:9 layout remains documented in base styles');
 const sprite = readFileSync(new URL('../assets/tide-spirit-sheet.svg', import.meta.url), 'utf8');
 const tiles = readFileSync(new URL('../assets/reef-tiles.svg', import.meta.url), 'utf8');
+const props = readFileSync(new URL('../assets/reef-props.svg', import.meta.url), 'utf8');
 assert.match(sprite, /width=\"640\" height=\"64\"/);
 assert.match(tiles, /width=\"512\" height=\"64\"/);
+assert.match(props, /width=\"512\" height=\"160\"/);
 console.log('TIDEBREAK Level 01 placement and viewport audit passed.', report);
