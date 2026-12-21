@@ -3,7 +3,7 @@
 **Development build:** 0.0.3.1 — The Expanded Driftng Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
-**Current Level 01 dimensions:** 25,000 × 2,400 World Units (WU)  
+**Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
 **Campaign target:** 5 regions × 10 levels; approximately 25,000 WU per level
 
 TIDEBREAK is an original underwater adventure built around expressive movement, a deep and playful physics system, deliberate platforming, exploration, environmental storytelling and a cohesive visual identity.
@@ -18,7 +18,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
 - The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy. A responsive composition pass gives brand, chapter and stats separate layout columns and adds a compact short-landscape phone arrangement.
-- The world is 25,000 × 2,400 WU. The camera retains an 810 WU vertical view at the reference scale and adapts its horizontal span to the viewport; it follows the player vertically through the taller level. Device resizing never changes world geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
+- The world is 25,000 × 4,800 WU. The camera retains an 810 WU vertical view at the reference scale and adapts its horizontal span to the viewport; it follows the player vertically through the taller level. Device resizing never changes world geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
 - Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
 - The traveller is now rendered from an original 11-frame SVG sprite sheet, with all pose transforms corrected and centred (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
 - The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
