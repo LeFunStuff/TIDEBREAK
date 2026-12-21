@@ -84,15 +84,18 @@ try {
   await phonePage.waitForTimeout(700);
   const phoneLayout = await phonePage.evaluate(() => {
     const rect = selector => { const r=document.querySelector(selector).getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}; };
-    return { viewport:{width:innerWidth,height:innerHeight}, frame:rect('#frame'), hud:rect('#hud'), logo:rect('.logo'), stats:rect('.readouts'), progress:rect('#progressTrack'), actions:rect('#foot'), controls:rect('#mobile'), touchButton:rect('#mobile .pad button'), worldViewport:window.TIDEBREAK_LAYOUT().viewport, left:rect('#mobile .pad:first-child'), right:rect('#mobile .pad:last-child'), coarse:matchMedia('(pointer:coarse)').matches, landscape:matchMedia('(orientation:landscape)').matches };
+    return { viewport:{width:innerWidth,height:innerHeight}, frame:rect('#frame'), hud:rect('#hud'), logo:rect('.logo'), stats:rect('.readouts'), progress:rect('#progressTrack'), actions:rect('#foot'), controls:rect('#mobile'), joystick:rect('#joystick'), jump:rect('.jump-action'), dash:rect('.dash-action'), fullscreen:rect('#fullscreenBtn'), worldViewport:window.TIDEBREAK_LAYOUT().viewport, coarse:matchMedia('(pointer:coarse)').matches, landscape:matchMedia('(orientation:landscape)').matches };
   });
   assert.equal(phoneLayout.coarse,true,'Landscape phone context must expose coarse pointer');
   assert.equal(phoneLayout.landscape,true,'Landscape phone viewport must be landscape');
   assert.ok(Math.abs(phoneLayout.frame.width/phoneLayout.frame.height-915/412)<.03,'Landscape phone frame must fill the actual viewport ratio');
   assert.ok(phoneLayout.controls.height>=50,'Landscape phone touch controls must be visible');
-  assert.ok(phoneLayout.touchButton.width>=50 && phoneLayout.touchButton.height>=50,'Short-landscape touch targets must remain thumb-friendly');
+  assert.ok(phoneLayout.jump.width>=74 && phoneLayout.jump.height>=74,'Jump button must be enlarged for thumb use');
+  assert.ok(phoneLayout.dash.width>=58 && phoneLayout.dash.height>=58,'Dash button must be larger than the previous touch pad');
+  assert.ok(phoneLayout.joystick.width>=96 && phoneLayout.joystick.height>=96,'Analogue joystick must be visible on the left');
+  assert.ok(phoneLayout.fullscreen.y>phoneLayout.actions.y-8 || phoneLayout.fullscreen.right<=phoneLayout.dash.x,'Fullscreen utility must not overlap the dash button');
   assert.ok(phoneLayout.worldViewport.height>=540 && phoneLayout.worldViewport.height<=570,'Short landscape phones must zoom the camera so the player stays readable');
-  assert.ok(phoneLayout.left.x>=0 && phoneLayout.right.right<=915,'Touch controls must remain inside the viewport');
+  assert.ok(phoneLayout.joystick.x>=0 && phoneLayout.dash.right<=915,'Touch controls must remain inside the viewport');
   assert.ok(phoneLayout.stats.x>=phoneLayout.logo.right,'HUD brand and stats must not overlap');
   assert.ok(phoneLayout.progress.y<phoneLayout.actions.y,'Progress and action controls must have separate rows');
   await phonePage.screenshot({ path: 'artifacts/tidebreak-phone-landscape.png' });
@@ -138,7 +141,7 @@ try {
       dragEditRoundTrip: after - before
     };
   });
-  assert.equal(editorState.version, '0.0.3.1');
+  assert.equal(editorState.version, '0.0.3.2');
   assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
