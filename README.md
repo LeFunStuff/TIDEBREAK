@@ -46,7 +46,6 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 | Jump / second air impulse | Space, W or ↑ | Jump |
 | Dash | Shift | Dash |
 | Vertical dash | Hold ↑ + Shift | Hold jump + dash |
-| Vertical dash | Hold ↑ + Shift | Hold jump + dash |
 | Pause | Esc or Pause | Pause |
 | Restart | R or Restart | Restart |
 | Audio | M or Audio | Audio |
