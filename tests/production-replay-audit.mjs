@@ -17,6 +17,6 @@ assert.match(game,/ctx\.fillRect\(0,0,VW,VH\);if\(shake\)/,'Shake must not expos
 assert.match(lab,/window\.__TIDEBREAK_ROUTE_ACTIONS=best\.s\.actions\.slice\(\)/,'Route candidates must retain the complete action trace');
 assert.match(lab,/runProductionReplay\(frames/,'Lab must verify candidates through production replay');
 assert.match(lab,/PRODUCTION REPLAY: VERIFIED GOAL REACHED/,'Lab must distinguish production-verified routes');
-assert.match(lab,/s\\.actions\\.push\\(action\\|\\|''\\)/,'Mirror search must preserve per-frame action choices');
+assert.match(lab,/s\.actions\.push\(action\|\|''\)/,'Mirror search must preserve per-frame action choices');
 assert.match(html,/0\.0\.3\.5/,'Game shell version must match the release');
 console.log('TIDEBREAK production replay and render stability audit passed.');
