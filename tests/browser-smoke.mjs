@@ -40,8 +40,8 @@ try {
   const assets = await page.evaluate(() => window.TIDEBREAK_ASSET_STATUS());
   assert.deepEqual(
     [assets.sprite.width, assets.tiles.width, assets.props.width, assets.environment.width],
-    [704, 512, 512, 1024],
-    'All original SVG game assets must load at their expected dimensions'
+    [768, 512, 512, 1024],
+    'All local SVG game assets must load at their expected dimensions'
   );
   const layout = await page.evaluate(() => {
     const frame = document.querySelector('#frame').getBoundingClientRect();
