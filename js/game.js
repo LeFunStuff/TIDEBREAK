@@ -17,7 +17,7 @@ function resizeCanvas(){
  const viewport=window.visualViewport,screenWidth=Math.max(1,viewport?.width||window.innerWidth||1440),screenHeight=Math.max(1,viewport?.height||window.innerHeight||810);
  const aspect=Math.max(.9,Math.min(2.45,screenWidth/screenHeight));
  // Short landscape screens zoom in instead of shrinking the traveller to fit an 810-WU vertical view.
- VH=Math.round(Math.max(540,Math.min(WORLD_HEIGHT,screenHeight*1.36)));
+ VH=Math.round(Math.max(540,Math.min(810,screenHeight*1.36)));
  VW=VH*aspect;
  const scale=Math.min(1.5,window.devicePixelRatio||1)*(LOW_EFFECTS?.78:1);
  const width=Math.round(VW*scale),height=Math.round(VH*scale);
@@ -586,6 +586,7 @@ let orientationPaused=false,resumeAfterOrientation='title';
 function syncOrientation(){
  const portrait=matchMedia('(pointer: coarse)').matches&&matchMedia('(orientation: portrait)').matches&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<900;
  const notice=$('orientationNotice');if(!notice)return;
+ if(!portrait)camY=clamp(player.y-VH*.55,0,WORLD_HEIGHT-VH);
  if(portrait){
   if(!orientationPaused){orientationPaused=true;resumeAfterOrientation=mode;if(mode==='play')mode='orientation';clearInputs()}
   notice.hidden=false;
