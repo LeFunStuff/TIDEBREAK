@@ -186,6 +186,11 @@ function buildPlatformCache(){
    else if(p.kind==='seal'){gr.addColorStop(0,'#e1c28b');gr.addColorStop(.18,'#826b4b');gr.addColorStop(1,'#3d4134')}
    else{gr.addColorStop(0,'#789477');gr.addColorStop(.16,'#526f5d');gr.addColorStop(.55,'#314e44');gr.addColorStop(1,'#1b342f')}
    g.fillStyle=gr;g.beginPath();g.roundRect(p.x,p.y,p.w,p.h,6);g.fill();g.restore();
+   if(tileSheet.complete&&tileSheet.naturalWidth>=512){
+    const variant=p.kind==='glass'?2:p.kind==='float'?1:p.kind==='seal'?3:0;
+    g.save();g.beginPath();g.roundRect(p.x,p.y-3,p.w,p.h+6,6);g.clip();g.globalAlpha=.82;
+    g.drawImage(tileSheet,variant*128,0,128,64,p.x,p.y-3,p.w,p.h+6);g.restore();
+   }
    // Layered bevel, moss lips and hand-cut stone joints.
    g.fillStyle=p.kind==='seal'?'#e6c88d':'#c0b58a';g.globalAlpha=.78;g.fillRect(p.x+5,top,p.w-10,3);g.globalAlpha=1;
    g.fillStyle='#203a31';g.fillRect(p.x+7,top+5,p.w-14,2);
