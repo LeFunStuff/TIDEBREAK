@@ -41,6 +41,13 @@ assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
 for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
+  const box={x:item.x-7,y:item.y-9,w:14,h:18};
+  for(const solid of world.platforms){
+    const overlaps=box.x<solid.x+solid.w&&box.x+box.w>solid.x&&box.y<solid.y+solid.h&&box.y+box.h>solid.y;
+    assert.equal(overlaps,false,'Collectible must not be embedded in a solid platform');
+  }
+}
+for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
  const box={x:item.x-7,y:item.y-9,w:14,h:18};
  for(const solid of world.platforms){
   const overlaps=box.x<solid.x+solid.w&&box.x+box.w>solid.x&&box.y<solid.y+solid.h&&box.y+box.h>solid.y;
