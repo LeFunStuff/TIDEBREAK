@@ -27,7 +27,7 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
 #progressTrack{position:absolute;z-index:10;left:24px;right:24px;bottom:53px;height:3px;background:#d8d0a333;pointer-events:none}
 #progressTrack:before,#progressTrack:after{position:absolute;bottom:7px;font:7px 'DM Mono',monospace;letter-spacing:.16em;color:#d2c9a7}
 #progressTrack:before{content:'LEVEL DISTANCE';left:0}
-#progressTrack:after{content:'5,000 WU';right:0}
+#progressTrack:after{content:'25,000 WU';right:0}
 #progressFill{height:100%;width:0;background:linear-gradient(90deg,#8ca77c,#e3c58a);box-shadow:0 0 10px #e3c58a66;transition:width .12s}
 #foot{position:absolute;z-index:11;left:20px;right:20px;bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
 #controlsHint{max-width:65vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 11px;border:1px solid #d9c59644;background:#102724bd;color:#d5d2b6;font:8px 'DM Mono',monospace;letter-spacing:.04em;backdrop-filter:blur(9px)}
