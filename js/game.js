@@ -100,11 +100,11 @@ function buildWorld(){
  // Collectible trails trace authored arcs through the critical route and optional upper lines.
  const trails=[
   [[145,555],[280,455],[510,390],[690,470],[820,555]],
-  [[940,520],[1100,460],[1290,430],[1450,385],[1540,535]],
+  [[940,520],[1100,460],[1290,430],[1450,400],[1540,370]],
   [[1640,470],[1810,400],[2010,335],[2150,340],[2260,535]],
   [[2350,515],[2520,450],[2700,410],[2860,260],[3000,485]],
   [[3060,520],[3230,390],[3420,310],[3590,320],[3690,535]],
-  [[3790,515],[3960,385],[4140,300],[4310,300],[4410,535]],
+  [[3790,515],[3960,385],[4140,300],[4310,300],[4410,350]],
   [[4500,515],[4680,380],[4850,370],[4950,430]]
  ];
  for(const route of trails)for(let seg=0;seg<route.length-1;seg++){
@@ -112,7 +112,7 @@ function buildWorld(){
   for(let n=0;n<2;n++){const t=n/2;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
  }
  [[735,235],[2065,245],[3430,225],[4555,230]].forEach(([x,y],i)=>relics.push({x,y,got:false,phase:i}));
- [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,470],[1950,330],[2240,410],[2580,420],[3000,470],[3790,390],[4430,400]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
+ [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,470],[1950,330],[2240,410],[2580,420],[3000,470],[3790,390],[4480,380]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
  sealGate={x:4780,y:0,w:34,h:810,kind:'seal'};platforms.push(sealGate);
  // Randomness is restricted to decorative background dressing, never gameplay geometry.
  for(let i=0;i<90;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
