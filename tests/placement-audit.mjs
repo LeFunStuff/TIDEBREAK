@@ -40,6 +40,7 @@ assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
+assert.equal(world.flora.length, 28, 'Foreground kelp dressing must leave clear sightlines');
 for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
   const box={x:item.x-7,y:item.y-9,w:14,h:18};
   for(const solid of world.platforms){
@@ -73,6 +74,8 @@ assert.ok(Math.max(...gaps) <= 110, 'Main route contains an oversized floor gap'
 assert.equal(floors.at(-1).x + floors.at(-1).w, 5000, 'Floor route must reach the level boundary');
 
 assert.ok(source.includes('VW=VH*aspect'), 'Camera must adapt horizontally while retaining fixed vertical span');
+assert.ok(source.includes('VH=Math.round(Math.max(540,Math.min(810,screenHeight*1.36)))'), 'Short landscape devices must zoom into a smaller vertical world view');
+assert.ok(source.includes('surface.height=WORLD_HEIGHT'), 'Platform cache must retain full world-height geometry when zoomed');
 assert.ok(source.includes('GRAV=.48,MAX_FALL=12.5'), 'Movement tuning must use the revised gravity and fall cap');
 assert.ok(source.includes('p.dashFrames=8;p.dashCooldown=36'), 'Dash duration and cooldown must use the revised tuning');
 assert.ok(source.includes('spriteSheet.src=\'assets/tide-spirit-sheet.svg\''), 'Original player sprite sheet must be loaded');
