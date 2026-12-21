@@ -134,8 +134,8 @@ function applySavedLayout(layout){
   });
  }
 }
-applySavedLayout();
 buildWorld();
+applySavedLayout();
 // The opening anchor is a real rollback point before the first provisional pickup.
 checkpoints[0].snapshot={shards:shards.map(o=>o.got),seeds:tideSeeds.map(o=>o.got),relics:relics.map(o=>o.got),runShards,runSeeds,gateUnlocked};
 
