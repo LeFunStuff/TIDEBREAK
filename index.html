@@ -36,7 +36,10 @@ button{touch-action:manipulation;min-height:38px;-webkit-tap-highlight-color:tra
 </main>
 <script>
 (()=>{'use strict';
-const C=document.querySelector('#world'),ctx=C.getContext('2d'),$=id=>document.getElementById(id),VW=1440,VH=810;
+const C=document.querySelector('#world'),ctx=C.getContext('2d',{alpha:false,desynchronized:true}),$=id=>document.getElementById(id),VW=1440,VH=810;
+const LOW_EFFECTS=matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4;
+function resizeCanvas(){const scale=Math.min(1,window.devicePixelRatio||1,LOW_EFFECTS?.78:1);C.width=Math.round(VW*scale);C.height=Math.round(VH*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=true}
+resizeCanvas();window.addEventListener('resize',resizeCanvas,{passive:true});
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
 const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5;
@@ -70,7 +73,7 @@ function buildWorld(){
  // high secret shelves and connective ceilings
  for(let i=0;i<30;i++){let x=500+i*810;platform(x,230+(i%4)*48,105+(i%3)*25,15,'float')}
  // moving platforms, including horizontal and vertical movers
- for(let i=0;i<29;i++){let x=620+i*835;moving.push({x,y:490+(i%3)*38,baseX:x,baseY:490+(i%3)*38,w:115,h:18,ampX:65+(i%3)*20,ampY:75+(i%4)*13,phase:i*.91,speed:.012+(i%3)*.002,oldX:x,oldY:490+(i%3)*38,vx:0,vy:0})}
+ for(let i=0;i<29;i++){let x=620+i*835;moving.push({isMoving:true,x,y:490+(i%3)*38,baseX:x,baseY:490+(i%3)*38,w:115,h:18,ampX:65+(i%3)*20,ampY:75+(i%4)*13,phase:i*.91,speed:.012+(i%3)*.002,oldX:x,oldY:490+(i%3)*38,vx:0,vy:0})}
  for(let i=0;i<36;i++){let x=520+i*690;springs.push({x,y:685,w:42,h:25,pulse:0})}
  // spikes leave broad safe lanes; drone paths are telegraphed by glow
  for(let i=0;i<50;i++){let x=700+i*485;hazards.push({x,y:690,w:55+(i%3)*12,h:20,type:'spike'})}
@@ -95,6 +98,24 @@ function buildWorld(){
  zones.push({x:0,name:REGION_NAME,idx:0});
 }
 buildWorld();
+// Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
+const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
+let collisionQueryId=0;
+function buildCollisionIndex(){
+ collisionBuckets.clear();
+ for(const p of platforms){
+  const x0=Math.floor(p.x/COLLISION_CELL),x1=Math.floor((p.x+p.w)/COLLISION_CELL),y0=Math.floor(p.y/COLLISION_CELL),y1=Math.floor((p.y+p.h)/COLLISION_CELL);
+  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){const key=cx+','+cy;let bucket=collisionBuckets.get(key);if(!bucket)collisionBuckets.set(key,bucket=[]);bucket.push(p)}
+ }
+}
+function queryCollisionCandidates(left,top,right,bottom){
+ collisionCandidates.length=0;const stamp=++collisionQueryId;
+ const x0=Math.floor(left/COLLISION_CELL),x1=Math.floor(right/COLLISION_CELL),y0=Math.floor(top/COLLISION_CELL),y1=Math.floor(bottom/COLLISION_CELL);
+ for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){const bucket=collisionBuckets.get(cx+','+cy);if(bucket)for(const p of bucket)if(p._queryStamp!==stamp){p._queryStamp=stamp;collisionCandidates.push(p)}}
+ for(const p of moving)if(p._queryStamp!==stamp&&p.x<=right&&p.x+p.w>=left&&p.y<=bottom&&p.y+p.h>=top){p._queryStamp=stamp;collisionCandidates.push(p)}
+ return collisionCandidates;
+}
+buildCollisionIndex();
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
 function syncHud(){ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/7';}
 function startAudio(){
@@ -136,8 +157,8 @@ function input(){
  if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&player.vy< -5)player.vy+=.38;
 }
 function physics(){
- const p=player,oldX=p.x,oldY=p.y,wasGround=p.ground,oldBottom=p.y+p.h;
- // moving platform transforms are evaluated before player movement; carry only if previously standing on one.
+ const p=player,wasGround=p.ground;
+ // Advance movers first; a grounded player is carried by the exact platform instance.
  for(const m of moving){m.oldX=m.x;m.oldY=m.y;m.x=m.baseX+Math.sin(tick*m.speed+m.phase)*m.ampX;m.y=m.baseY+Math.sin(tick*m.speed*.73+m.phase*1.7)*m.ampY;m.vx=m.x-m.oldX;m.vy=m.y-m.oldY}
  if(p.platform){p.x+=p.platform.vx;p.y+=p.platform.vy}
  p.wasGround=wasGround;p.ground=false;p.wall=0;
@@ -146,38 +167,47 @@ function physics(){
  if(inWater){p.vx*=inWater.drag;p.vy=p.vy*inWater.drag+inWater.lift}
  if(inCurrent){p.vx+=inCurrent.dx*(.75+Math.sin(tick*.02+inCurrent.phase)*.25);p.vy+=inCurrent.dy}
  if(p.dashFrames===0)p.vy=Math.min(MAX_FALL,p.vy+GRAV*(inWater?.48:1));
-  // Swept axis-separated collision. Choose the nearest crossed face so array order
-  // cannot make the player snap to a farther platform.
-  const all=platforms.concat(moving),startX=p.x,targetX=p.x+p.vx;
-  if(p.vx!==0){
-   let hit=null,nearest=Infinity;
-   for(const s of all){
-    if(p.y+p.h<=s.y+1||p.y>=s.y+s.h-1)continue;
-    if(p.vx>0&&startX+p.w<=s.x+1&&targetX+p.w>=s.x){const d=s.x-(startX+p.w);if(d<nearest){nearest=d;hit={x:s.x-p.w,wall:1}}}
-    else if(p.vx<0&&startX>=s.x+s.w-1&&targetX<=s.x+s.w){const d=startX-(s.x+s.w);if(d<nearest){nearest=d;hit={x:s.x+s.w,wall:-1}}}
-   }
-   if(hit){p.x=hit.x;p.vx=0;p.wall=hit.wall}else p.x=targetX;
-  }
-  const startY=p.y,targetY=p.y+p.vy;
-  if(p.vy!==0){
-   let hit=null,nearest=Infinity;
-   for(const s of all){
-    if(p.x+p.w<=s.x+1||p.x>=s.x+s.w-1)continue;
-    if(p.vy>0&&startY+p.h<=s.y+2&&targetY+p.h>=s.y){const d=s.y-(startY+p.h);if(d<nearest){nearest=d;hit={y:s.y-p.h,platform:moving.includes(s),surface:s,ground:true}}}
-    else if(p.vy<0&&startY>=s.y+s.h-1&&targetY<=s.y+s.h){const d=startY-(s.y+s.h);if(d<nearest){nearest=d;hit={y:s.y+s.h,ground:false}}}
-   }
-   if(hit){p.y=hit.y;p.vy=0;if(hit.ground){p.ground=true;p.jumps=0;p.coyote=8;p.platform=hit.platform?hit.surface:null;p.squash=Math.min(1,p.squash+.45)}}
-   else p.y=targetY;
-  }
+ // Query only platforms in the swept player bounds; the static world is spatially indexed.
+ const startX=p.x,startY=p.y,dx=p.vx,dy=p.vy;
+ const candidates=queryCollisionCandidates(Math.min(startX,startX+dx)-2,Math.min(startY,startY+dy)-2,Math.max(startX+p.w,startX+dx+p.w)+2,Math.max(startY+p.h,startY+dy+p.h)+2);
+ // Resolve pre-existing penetrations (typically caused by a moving surface) before sweeping.
+ for(const s of candidates){
+  if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01||p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
+  const pushL=p.x+p.w-s.x,pushR=s.x+s.w-p.x,pushT=p.y+p.h-s.y,pushB=s.y+s.h-p.y;
+  const m=Math.min(pushL,pushR,pushT,pushB);
+  if(m===pushT){p.y=s.y-p.h;p.vy=Math.min(0,p.vy);p.ground=true;p.jumps=0;p.coyote=8;p.platform=s.isMoving?s:null}
+  else if(m===pushB){p.y=s.y+s.h;p.vy=Math.max(0,p.vy)}
+  else if(m===pushL){p.x=s.x-p.w;p.vx=Math.min(0,p.vx);p.wall=1}
+  else{p.x=s.x+s.w;p.vx=Math.max(0,p.vx);p.wall=-1}
+ }
+ // Horizontal sweep: stop at the first crossed solid face, independent of array order.
+ const moveX=p.vx,fromX=p.x,toX=fromX+moveX;
+ if(moveX!==0){let best=Infinity,hit=null;for(const s of candidates){
+  if(p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
+  if(moveX>0&&fromX+p.w<=s.x+0.01&&toX+p.w>=s.x){const d=s.x-(fromX+p.w);if(d<best){best=d;hit={x:s.x-p.w,wall:1}}}
+  else if(moveX<0&&fromX>=s.x+s.w-0.01&&toX<=s.x+s.w){const d=fromX-(s.x+s.w);if(d<best){best=d;hit={x:s.x+s.w,wall:-1}}}
+ }if(hit){p.x=hit.x;p.vx=0;p.wall=hit.wall}else p.x=toX}
+ // Vertical sweep uses the horizontally resolved position and the nearest crossed top/bottom.
+ const fromY=p.y,moveY=p.vy,toY=fromY+moveY;
+ if(moveY!==0){let best=Infinity,hit=null;for(const s of candidates){
+  if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01)continue;
+  if(moveY>0&&fromY+p.h<=s.y+2&&toY+p.h>=s.y){const d=s.y-(fromY+p.h);if(d<best){best=d;hit={y:s.y-p.h,ground:true,surface:s}}}
+  else if(moveY<0&&fromY>=s.y+s.h-1&&toY<=s.y+s.h){const d=fromY-(s.y+s.h);if(d<best){best=d;hit={y:s.y+s.h,ground:false}}}
+ }if(hit){p.y=hit.y;p.vy=0;if(hit.ground){p.ground=true;p.jumps=0;p.coyote=8;p.platform=hit.surface.isMoving?hit.surface:null;p.squash=Math.min(1,p.squash+.35)}}else p.y=toY}
  if(!p.ground){p.platform=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}else p.coyote=8;
- // springs are independent launch surfaces
- for(const s of springs){s.pulse=Math.max(0,s.pulse-1);if(overlap(p,s)&&p.vy>=0&&oldBottom<=s.y+15){p.y=s.y-p.h;p.vy=-18.5;p.ground=false;p.platform=null;p.jumps=0;s.pulse=12;tone(245,.22,'triangle');burst(s.x+20,s.y,'#ffdc8c',18,5)}}
- for(const h of hazards){if(h.type==='drone'){h.x=h.baseX+Math.sin(tick*.012+h.phase)*38;h.y=h.baseY+Math.sin(tick*.032+h.phase)*65}if(overlap(p,h)&&p.invuln<=0){respawn();break}}
+ // Springs only trigger when crossed from above, preventing side/underside false launches.
+ for(const s of springs){s.pulse=Math.max(0,s.pulse-1);if(p.vy>=0&&startY+p.h<=s.y+2&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=-18.5;p.ground=false;p.platform=null;p.jumps=0;s.pulse=12;tone(245,.22,'triangle');burst(s.x+20,s.y,'#ffdc8c',18,5)}}
+ // Update moving hazards and use swept bounds so a dash cannot tunnel through one.
+ for(const h of hazards){if(h.type==='drone'){h.x=h.baseX+Math.sin(tick*.012+h.phase)*38;h.y=h.baseY+Math.sin(tick*.032+h.phase)*65}
+  const left=Math.min(startX,p.x),top=Math.min(startY,p.y),right=Math.max(startX+p.w,p.x+p.w),bottom=Math.max(startY+p.h,p.y+p.h);
+  if(p.invuln<=0&&right>h.x&&left<h.x+h.w&&bottom>h.y&&top<h.y+h.h){respawn();break}
+ }
  p.x=clamp(p.x,0,WORLD-p.w);if(p.y>VH+330)respawn();
  if(p.invuln>0)p.invuln--;
- // pickups and anchor activation
- for(const s of shards)if(!s.got&&Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<27){s.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(s.x,s.y,'#9bfff0',7,2);syncHud()}
- for(const r of relics)if(!r.got&&Math.hypot(p.x+p.w/2-r.x,p.y+p.h/2-r.y)<34){r.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(r.x,r.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
+ // Squared-distance pickup tests avoid a square root for every collectible every frame.
+ const pcx=p.x+p.w*.5,pcy=p.y+p.h*.5;
+ for(const s of shards)if(!s.got&&Math.abs(s.x-pcx)<28&&Math.abs(s.y-pcy)<28&&(s.x-pcx)**2+(s.y-pcy)**2<729){s.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(s.x,s.y,'#9bfff0',7,2);syncHud()}
+ for(const r of relics)if(!r.got&&Math.abs(r.x-pcx)<35&&Math.abs(r.y-pcy)<35&&(r.x-pcx)**2+(r.y-pcy)**2<1156){r.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(r.x,r.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
  for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55)setCheckpoint(cp);
  if(p.x>WORLD-210&&mode==='play'){mode='win';showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
 }
@@ -215,10 +245,10 @@ function drawWorld(){
  for(const w of waterPockets){if(w.x+w.w<cam-30||w.x>cam+VW+30)continue;ctx.save();ctx.fillStyle=pal[3]+'12';ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle=pal[3]+'55';ctx.lineWidth=2;ctx.beginPath();for(let x=w.x;x<=w.x+w.w;x+=18){let y=w.y+Math.sin(x*.025+tick*.035)*4;x===w.x?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}
  // flowing ribbons are subtle, spatial, and animated
  for(const f of currents){ctx.fillStyle=pal[3]+'0b';ctx.fillRect(f.x,f.y,f.w,f.h);for(let row=0;row<5;row++){ctx.beginPath();for(let x=f.x;x<f.x+f.w;x+=24){let y=f.y+35+row*70+Math.sin(x*.014+tick*.035+f.phase)*15;x===f.x?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.strokeStyle=pal[3]+'26';ctx.lineWidth=2;ctx.stroke()}}
- for(const s of platforms){if(s.x+s.w<cam-80||s.x>cam+VW+80)continue;let gr=ctx.createLinearGradient(0,s.y,0,s.y+s.h);gr.addColorStop(0,s.kind==='glass'?'#8ac9c0':s.kind==='float'?'#5a9da5':'#39788a');gr.addColorStop(.16,'#20566a');gr.addColorStop(.55,'#12364d');gr.addColorStop(1,'#071b2d');ctx.shadowColor='#020b14';ctx.shadowBlur=12;ctx.shadowOffsetY=7;ctx.fillStyle=gr;pathRound(s.x,s.y,s.w,s.h,5);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle=pal[3]+'9c';ctx.fillRect(s.x+5,s.y,s.w-10,2);ctx.fillStyle='#a7e8dc22';ctx.fillRect(s.x+8,s.y+5,Math.max(10,s.w*.23),1);ctx.fillStyle='#05182799';for(let x=s.x+13;x<s.x+s.w-8;x+=31){ctx.fillRect(x,s.y+8,3,4);ctx.fillRect(x+8,s.y+13,8,1)}if(s.kind==='glass'){ctx.strokeStyle='#c4fff077';ctx.beginPath();ctx.moveTo(s.x+12,s.y+5);ctx.lineTo(s.x+s.w-15,s.y+5);ctx.stroke();ctx.fillStyle='#c4fff02a';ctx.fillRect(s.x+16,s.y+8,s.w*.18,2)}}
- for(const m of moving){if(m.x+m.w<cam-80||m.x>cam+VW+80)continue;ctx.save();ctx.shadowColor=pal[3];ctx.shadowBlur=18;ctx.fillStyle='#347f8b';pathRound(m.x,m.y,m.w,m.h,5);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b5fff0';ctx.fillRect(m.x+9,m.y,m.w-18,2);ctx.fillStyle='#061b2b';ctx.fillRect(m.x+14,m.y+7,m.w-28,4);ctx.restore()}
+ for(const s of platforms){if(s.x+s.w<cam-80||s.x>cam+VW+80)continue;let gr=ctx.createLinearGradient(0,s.y,0,s.y+s.h);gr.addColorStop(0,s.kind==='glass'?'#8ac9c0':s.kind==='float'?'#5a9da5':'#39788a');gr.addColorStop(.16,'#20566a');gr.addColorStop(.55,'#12364d');gr.addColorStop(1,'#071b2d');ctx.shadowColor='#020b14';ctx.shadowBlur=LOW_EFFECTS?2:12;ctx.shadowOffsetY=LOW_EFFECTS?2:7;ctx.fillStyle=gr;pathRound(s.x,s.y,s.w,s.h,5);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle=pal[3]+'9c';ctx.fillRect(s.x+5,s.y,s.w-10,2);ctx.fillStyle='#a7e8dc22';ctx.fillRect(s.x+8,s.y+5,Math.max(10,s.w*.23),1);ctx.fillStyle='#05182799';for(let x=s.x+13;x<s.x+s.w-8;x+=31){ctx.fillRect(x,s.y+8,3,4);ctx.fillRect(x+8,s.y+13,8,1)}if(s.kind==='glass'){ctx.strokeStyle='#c4fff077';ctx.beginPath();ctx.moveTo(s.x+12,s.y+5);ctx.lineTo(s.x+s.w-15,s.y+5);ctx.stroke();ctx.fillStyle='#c4fff02a';ctx.fillRect(s.x+16,s.y+8,s.w*.18,2)}}
+ for(const m of moving){if(m.x+m.w<cam-80||m.x>cam+VW+80)continue;ctx.save();ctx.shadowColor=pal[3];ctx.shadowBlur=LOW_EFFECTS?5:18;ctx.fillStyle='#347f8b';pathRound(m.x,m.y,m.w,m.h,5);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#b5fff0';ctx.fillRect(m.x+9,m.y,m.w-18,2);ctx.fillStyle='#061b2b';ctx.fillRect(m.x+14,m.y+7,m.w-28,4);ctx.restore()}
  for(const s of springs){ctx.fillStyle=s.pulse?'#fff0b3':'#e3a967';pathRound(s.x,s.y+(s.pulse?8:0),s.w,s.h-(s.pulse?8:0),6);ctx.fill();ctx.fillStyle='#fff1bd';ctx.fillRect(s.x+7,s.y+4,s.w-14,3)}
- for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.save();ctx.shadowColor='#ff7da1';ctx.shadowBlur=10;ctx.fillStyle='#c96b88';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.closePath();ctx.fill()}ctx.restore()}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=24;ctx.fillStyle='#b64e7c';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.strokeStyle='#ffb5c8';ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.strokeStyle='#ff8eae';ctx.beginPath();ctx.moveTo(h.x+12,h.y+27);ctx.lineTo(h.x+h.w-12,h.y+27);ctx.stroke();ctx.restore()}}
+ for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.save();ctx.shadowColor='#ff7da1';ctx.shadowBlur=10;ctx.fillStyle='#c96b88';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.closePath();ctx.fill()}ctx.restore()}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=LOW_EFFECTS?7:24;ctx.fillStyle='#b64e7c';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.strokeStyle='#ffb5c8';ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.strokeStyle='#ff8eae';ctx.beginPath();ctx.moveTo(h.x+12,h.y+27);ctx.lineTo(h.x+h.w-12,h.y+27);ctx.stroke();ctx.restore()}}
  for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,710);ctx.lineTo(cp.x,635);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,632,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
  for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
  for(const r of relics)if(!r.got&&r.x>cam-40&&r.x<cam+VW+40){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
@@ -242,7 +272,7 @@ function drawPlayer(){
 }
 function drawParticles(){ctx.save();ctx.translate(-cam,-camY);for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.restore()}
 function render(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawSky();drawWorld();drawParticles();drawPlayer();ctx.restore()}
-function frame(now){if(!lastFrame)lastFrame=now;accumulator=Math.min(100,accumulator+now-lastFrame);lastFrame=now;while(accumulator>=FIXED_STEP){update();for(const k in tap)tap[k]=false;accumulator-=FIXED_STEP}render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(now){if(!lastFrame)lastFrame=now;accumulator=Math.min(50,accumulator+Math.min(50,now-lastFrame));lastFrame=now;while(accumulator>=FIXED_STEP){update();for(const k in tap)tap[k]=false;accumulator-=FIXED_STEP}render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(!keys[e.code])tap[e.code]=true;keys[e.code]=true;if(e.code==='Escape')pause();if(e.code==='KeyR'&&mode==='play')restart();if(e.code==='KeyM')toggleAudio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 function clearInputs(){for(const k in keys)keys[k]=false;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
