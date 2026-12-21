@@ -1,5 +1,14 @@
 # TIDEBREAK QA and Verification
 
+## 0.0.2.1 visual and viewport checks
+
+- The game uses a fixed 1,440 × 810 WU logical camera at zoom 1.
+- Canvas backing dimensions scale with device pixel ratio; camera dimensions and world coordinates remain unchanged.
+- The 16:9 game frame uniformly scales and letterboxes in other viewport ratios; it is never independently stretched.
+- Small touch devices in portrait show a rotate-to-landscape notice. If the player was in-game, simulation pauses and resumes in the same state after rotation.
+- JavaScript source parses after the rendering and viewport changes.
+- Visual rendering now includes layered reef parallax, sunbeams, caustic haze, carved ruins, broad kelp, textured platforms, a procedural tide-spirit player and a coordinated storybook HUD.
+
 ## 0.0.2.0 automated/source checks
 
 - JavaScript source parses successfully using the JavaScript Function parser.
@@ -17,7 +26,7 @@
 - Full browser gameplay from start to finish.
 - Whether every intended jump, optional route, moving-platform transfer and collectible is reachable and enjoyable.
 - Android physical-device touch usability.
-- Portrait and landscape behaviour on a range of phone/tablet aspect ratios.
+- Real-device landscape scaling and portrait pause/resume behaviour on a range of phones and tablets.
 - Measured frame rate, memory use and thermal behaviour.
 - Audio playback and muting on all target browsers.
 - Save behaviour under private browsing, quota limits and corrupted data.
