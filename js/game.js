@@ -417,7 +417,8 @@ function drawWorld(){
   if(r.x+r.w<cam-150||r.x>cam+VW+150)continue;
   ctx.save();ctx.globalAlpha=.86;
   if(propSheet.complete&&propSheet.naturalWidth>=512){
-   const propHeight=Math.max(112,r.h+38),propWidth=propHeight*.8;\n   ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x+r.w*.5-propWidth*.5,r.y-propHeight,propWidth,propHeight);
+   const propHeight=Math.max(112,r.h+38),propWidth=propHeight*.8;
+   ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x+r.w*.5-propWidth*.5,r.y-propHeight,propWidth,propHeight);
    ctx.restore();continue;
   }
   const base=r.y,top=base-r.h,mid=r.x+r.w*.5;
