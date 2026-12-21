@@ -39,7 +39,8 @@ const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtit
 const REGION_COUNT=5,LEVELS_PER_REGION=10,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
 const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:LEVEL_LENGTH}))}));
-let mode='title',tick=0,cam=0,camY=0,shake=0,muted=false,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=+(localStorage.tidebreakBest||0);
+let mode='title',tick=0,cam=0,camY=0,shake=0,muted=false,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=+(localStorage.tidebreakBest||0),lastFrame=0,accumulator=0;
+const FIXED_STEP=1000/60;
 ui.best.textContent=best;
 const keys=Object.create(null),tap=Object.create(null);
 const player={x:100,y:570,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,trail:[],squash:0,invuln:0};
@@ -215,7 +216,7 @@ function drawPlayer(){
 }
 function drawParticles(){ctx.save();ctx.translate(-cam,-camY);for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.restore()}
 function render(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawSky();drawWorld();drawParticles();drawPlayer();ctx.restore()}
-function frame(){update();render();for(const k in tap)tap[k]=false;requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function frame(now){if(!lastFrame)lastFrame=now;accumulator=Math.min(100,accumulator+now-lastFrame);lastFrame=now;while(accumulator>=FIXED_STEP){update();for(const k in tap)tap[k]=false;accumulator-=FIXED_STEP}render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(!keys[e.code])tap[e.code]=true;keys[e.code]=true;if(e.code==='Escape')pause();if(e.code==='KeyR'&&mode==='play')restart();if(e.code==='KeyM')toggleAudio()});
 window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(!keys[k])tap[k]=true;keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
