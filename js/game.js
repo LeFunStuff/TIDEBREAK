@@ -2,29 +2,33 @@
 (()=>{'use strict';
 const C=document.querySelector('#world'),ctx=C.getContext('2d',{alpha:false,desynchronized:true}),$=id=>document.getElementById(id);
 let VW=1440,VH=810;
+const spriteSheet=new Image();spriteSheet.src='assets/tide-spirit-sheet.svg';
+const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.src='assets/reef-tiles.svg';
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
 let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
 function resizeCanvas(){
+ // Fixed vertical span, adaptive horizontal view: fill landscape screens without bars.
+ const aspect=Math.max(.9,Math.min(2.45,(window.innerWidth||1440)/(window.innerHeight||810)));
+ VW=VH*aspect;
  const scale=Math.min(1.5,window.devicePixelRatio||1)*(LOW_EFFECTS?.78:1);
- const width=Math.round(1440*scale),height=Math.round(810*scale);
+ const width=Math.round(VW*scale),height=Math.round(VH*scale);
  if(C.width!==width||C.height!==height){C.width=width;C.height=height}
  ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingEnabled=true;
- VW=1440;VH=810;
 }
 resizeCanvas();
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000,REGION_NAME='THE DRIFT';
 // WU are abstract simulation coordinates, never physical pixels or metres. At zoom 1 the 16:9 landscape reference camera sees 1440 x 810 WU; portrait and landscape viewports adapt without changing world geometry.
-const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
+const WORLD=LEVEL_LENGTH,GRAV=.48,MAX_FALL=12.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:CAMPAIGN_LEVEL_LENGTH}))}));
 let mode='title',tick=0,cam=0,camY=0,shake=0,muted=!!saveData.settings?.muted,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=Math.max(0,Number(saveData.best)||0),lastFrame=0,accumulator=0;
 const FIXED_STEP=1000/60;
 function persistSave(){try{saveData.best=best;saveData.settings={...(saveData.settings||{}),muted,reducedEffects:LOW_EFFECTS};localStorage.setItem(STORAGE_KEY,JSON.stringify(saveData))}catch(e){}}
 ui.best.textContent=best;
 const keys=Object.create(null),tap=Object.create(null);
-const player={x:100,y:668,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,groundSurface:null,dropSurface:null,trail:[],squash:0,invuln:0};
+const player={x:100,y:668,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,groundSurface:null,dropSurface:null,trail:[],squash:0,landFrames:0,invuln:0};
 const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],flowRings=[],tideSeeds=[],checkpoints=[],particles=[],bubbles=[],decor=[],flora=[],ruins=[],zones=[];let sealGate=null,gateUnlocked=false,runSeeds=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const palette=[['#102a2c','#244943','#66866b','#d6b477'],['#172f32','#34534a','#80916e','#e6c88d'],['#183a37','#42664f','#91a17a','#e5c58a'],['#263b36','#5a6650','#a68b65','#d98b77'],['#102b2b','#36584a','#77916c','#e7d5ac']];
@@ -76,8 +80,8 @@ function buildWorld(){
   {x:4550,y:175,w:420,h:420,dx:-.07,dy:-.018,phase:3}
  );
  waterPockets.push(
-  {x:1060,y:455,w:350,h:235,drag:.94,lift:-.13},
-  {x:3370,y:445,w:390,h:245,drag:.93,lift:-.15}
+  {x:1060,y:455,w:350,h:235,drag:.985,lift:-.055},
+  {x:3370,y:445,w:390,h:245,drag:.982,lift:-.065}
  );
  const anchors=[
   {x:100,surface:floorSpans[0]},{x:1120,surface:floorSpans[1]},
@@ -222,29 +226,27 @@ function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.titl
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
 function input(){
  const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW;
- const dashActive=p.dashFrames>0;
- const accel=p.ground?1.05:.58,maxSpeed=dashActive?19:p.ground?8.2:7.8;
- if(left&&!right){p.vx-=accel;p.face=-1}
- else if(right&&!left){p.vx+=accel;p.face=1}
- else if(p.ground){const surface=p.groundSurface,grip=surface?.kind==='glass'?.91:surface?.kind==='float'?.86:surface?.kind==='floor'?.72:.79;p.vx*=grip;}
- else p.vx*=.992;
- p.vx=clamp(p.vx,-maxSpeed,maxSpeed);
- if(tap.Space||tap.ArrowUp||tap.KeyW)p.jumpBuffer=9;
- else if(p.jumpBuffer>0)p.jumpBuffer--;
+ const direction=left===right?0:left?-1:1;
+ if(p.dashFrames<=0){
+  if(direction){const reversing=p.vx!==0&&Math.sign(p.vx)!==direction;p.vx+=direction*(p.ground?(reversing?.72:.48):.28);p.face=direction}
+  else{const grip=p.ground?(p.groundSurface?.kind==='glass'?.94:p.groundSurface?.kind==='float'?.92:.90):.997;p.vx*=grip;if(Math.abs(p.vx)<.035)p.vx=0}
+  p.vx=clamp(p.vx,-7.2,7.2);
+ }
+ if(tap.Space||tap.ArrowUp||tap.KeyW)p.jumpBuffer=10;else if(p.jumpBuffer>0)p.jumpBuffer--;
  if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
-  if(p.wall&&!p.ground){p.vx=-p.wall*10.8;p.face=-p.wall;p.vy=-13.1;p.jumps=1}
-  else{p.vy=p.jumps===0||p.ground||p.coyote>0?-14.4:-12.4;p.jumps++}
-  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;if(p.jumps===1){p.dashReady=true;p.dashCooldown=0}p.squash=-.6;
-  tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#d6c08e',6,2)
+  if(p.wall&&!p.ground){p.vx=-p.wall*8.8;p.face=-p.wall;p.vy=-11.8;p.jumps=1}
+  else{p.vy=p.jumps===0||p.ground||p.coyote>0?-12.2:-10.8;p.jumps++}
+  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.landFrames=0;
+  if(p.jumps===1){p.dashReady=true;p.dashCooldown=0}
+  p.squash=-.22;tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#d6c08e',6,2)
  }
- // Directional dash: horizontal by default; hold up to dash vertically.
- if((tap.ShiftLeft||tap.ShiftRight)&&p.dashReady&&p.dashCooldown<=0){p.dashFrames=9;p.dashCooldown=42;if(up){p.vy=-18.5;p.vx*=.22}else{p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.22}p.dashReady=false;
-  tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#d6b477',13,5)
+ if((tap.ShiftLeft||tap.ShiftRight)&&p.dashReady&&p.dashCooldown<=0){
+  p.dashFrames=8;p.dashCooldown=36;
+  if(up){p.vy=-14.5;p.vx*=.12}else{p.vx=(direction||p.face)*15.5;p.vy*=.12}
+  p.dashReady=false;tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#d6b477',13,5)
  }
- if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.84;p.vy=Math.max(p.vy,-2)}}
+ if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.88;p.vy*=.75}}
  if(p.dashCooldown>0)p.dashCooldown--;
- // Variable-height jump: releasing jump cuts upward velocity smoothly.
- if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&p.vy< -5)p.vy+=.42;
 }
 function physics(){
  const p=player,wasGround=p.ground,wasPlatform=p.platform,oldX=p.x,oldY=p.y;
@@ -264,7 +266,7 @@ function physics(){
  for(const f of currents)if(cx>=f.x&&cx<=f.x+f.w&&cy>=f.y&&cy<=f.y+f.h){current=f;break}
  if(water&&submersion>0){const drag=lerp(1,water.drag,submersion);p.vx*=drag;p.vy=p.vy*drag+water.lift*submersion}
  if(current){p.vx+=current.dx*(.75+Math.sin(tick*.02+current.phase)*.25);p.vy+=current.dy}
- if(p.dashFrames===0)p.vy=Math.min(MAX_FALL,p.vy+GRAV*(1-submersion*.52));
+ if(p.dashFrames===0){const jumpHeld=keys.Space||keys.ArrowUp||keys.KeyW;const gravityScale=p.vy<0&&jumpHeld?.58:1;p.vy=Math.min(MAX_FALL,p.vy+GRAV*gravityScale*(1-submersion*.42))}
  const incomingVy=p.vy;
  p.vx=clamp(p.vx,-19,19);p.vy=clamp(p.vy,-19,MAX_FALL);
  // Adaptive microsteps keep collision displacement below ~5 world units, even during a dash.
@@ -277,22 +279,7 @@ function physics(){
   const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
   const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
   const candidates=queryCollisionCandidates(left,top,right,bottom);
-  // Correct any pre-existing overlap by the shallowest separating translation.
-  for(let pass=0;pass<4;pass++){
-   let best=Infinity,hit=null;
-   for(const q of candidates){
-    if(isSkipped(q)||p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
-    const l=p.x+p.w-q.x,rgt=q.x+q.w-p.x,t=p.y+p.h-q.y,b=q.y+q.h-p.y,m=Math.min(l,rgt,t,b);
-    if(m<best){best=m;hit={q,l,rgt,t,b,m}}
-   }
-   if(!hit)break;
-   const {q,l,rgt,t,b,m}=hit;
-   // Prefer a top landing when the player is descending; otherwise eject along the least-penetrating face.
-   if(t===m&&(p.vy>=0||t<=l&&t<=rgt)){p.y=q.y-p.h;p.vy=Math.min(0,p.vy);p.ground=true;landedOn=q;p.jumps=0;p.coyote=8}
-   else if(b===m){p.y=q.y+q.h;p.vy=Math.max(0,p.vy)}
-   else if(l<=rgt){p.x=q.x-p.w;p.vx=Math.min(0,p.vx);wall=1}
-   else{p.x=q.x+q.w;p.vx=Math.max(0,p.vx);wall=-1}
-  }
+  // Swept axis resolution handles new contacts. Repeated overlap ejection caused sticky corners.
   // Horizontal sweep, selecting the nearest crossed face.
   const dx=stepX,fromX=p.x,toX=fromX+dx;
   if(dx!==0){let nearest=Infinity,contact=null;
@@ -317,12 +304,12 @@ function physics(){
  }
  p.wall=wall;
  if(p.ground){p.platform=landedOn&&landedOn.isMoving?landedOn:null;p.groundSurface=landedOn;p.coyote=8;p.jumps=0;
-  if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*1.15,3,13);p.squash=.28;burst(p.x+p.w*.5,p.y+p.h,'#d6c08e',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
+  if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*.8,2,8);p.landFrames=8;p.squash=.18;burst(p.x+p.w*.5,p.y+p.h,'#d6c08e',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
  }
- else{p.platform=null;p.groundSurface=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}
+ else{p.platform=null;p.groundSurface=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,2.6)}
  
  // Springs activate only on a downward crossing of their top face.
- for(const spring of springs){spring.pulse=Math.max(0,spring.pulse-1);if(p.vy>=0&&oldY+p.h<=spring.y+2&&p.y+p.h>=spring.y&&p.x+p.w>spring.x&&p.x<spring.x+spring.w){p.y=spring.y-p.h;p.vy=-19.2;p.ground=false;p.platform=null;p.jumps=0;p.coyote=0;spring.pulse=12;tone(245,.22,'triangle');burst(spring.x+spring.w/2,spring.y,'#e5c58a',18,5)}}
+ for(const spring of springs){spring.pulse=Math.max(0,spring.pulse-1);if(p.vy>=0&&oldY+p.h<=spring.y+2&&p.y+p.h>=spring.y&&p.x+p.w>spring.x&&p.x<spring.x+spring.w){p.y=spring.y-p.h;p.vy=-16.5;p.ground=false;p.platform=null;p.jumps=0;p.coyote=0;spring.pulse=12;tone(245,.22,'triangle');burst(spring.x+spring.w/2,spring.y,'#e5c58a',18,5)}}
  // Swept AABB hazard test: tests the actual path rather than its overly broad diagonal bounding box.
  const sweptHazard=(h)=>{
   const dx=p.x-oldX-(h.x-h.oldX),dy=p.y-oldY-(h.y-h.oldY);
@@ -355,12 +342,12 @@ function update(){
  for(const q of particles){q.x+=q.vx;q.y+=q.vy;q.vy+=.08;q.vx*=.985;q.life--}
  for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
  for(const b of bubbles){b.y-=b.speed;if(b.y<-10){b.y=VH+20;b.x=(b.x+137)%WORLD}}
- player.trail.unshift({x:player.x+14,y:player.y+21,life:13});if(player.trail.length>14)player.trail.pop();
+ player.trail.unshift({x:player.x+14,y:player.y+21,life:10});if(player.trail.length>10)player.trail.pop();if(player.landFrames>0)player.landFrames--;
  for(const tr of player.trail)tr.life--;
  if(toastTimer>0){toastTimer--;if(!toastTimer)ui.toast.style.opacity=0}
- shake=Math.max(0,shake-.55);player.squash*=.78;
- cam=lerp(cam,clamp(player.x-VW*.39,0,WORLD-VW),.075);
- camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.035);
+ shake=Math.max(0,shake-.42);player.squash*=.88;
+ cam=lerp(cam,clamp(player.x-VW*.39,0,Math.max(0,WORLD-VW)),.085);
+ camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.055);
  ui.flow.textContent=(Math.abs(player.vx)*.55).toFixed(1);const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / '+String(LEVELS_PER_REGION).padStart(2,'0');ui.progress.style.width=(clamp(player.x/WORLD,0,1)*100).toFixed(2)+'%';
 }
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
@@ -510,6 +497,14 @@ function drawPlayer(){
  const speed=Math.min(1,Math.abs(p.vx)/8),submerged=waterPockets.some(w=>p.x+p.w>w.x&&p.x<w.x+w.w&&p.y+p.h>w.y&&p.y<w.y+w.h);
  const state=p.dashFrames>0?'dash':submerged?'swim':p.wall&&!p.ground?'wall':!p.ground?(p.vy< -2?'rise':p.vy>2?'fall':'apex'):speed>.08?'run':'idle';
  const stride=Math.sin(tick*.24)*speed+(state==='idle'?Math.sin(tick*.055)*.12:0);
+ if(spriteSheet.complete&&spriteSheet.naturalWidth>=640){
+  let frame=0;
+  if(state==='run')frame=2+(Math.floor(tick/6)%4);else if(state==='rise')frame=6;else if(state==='fall'||state==='wall')frame=7;else if(state==='dash')frame=8;else if(p.landFrames>0)frame=9;else if(state==='idle'&&tick%210>202)frame=1;
+  ctx.save();ctx.translate(lerp(p.prevX??p.x,p.x,renderAlpha)+p.w/2,lerp(p.prevY??p.y,p.y,renderAlpha)+p.h/2);
+  const bob=state==='idle'?Math.sin(tick*.045)*1.2:state==='run'?Math.abs(Math.sin(tick*.24))*1.2:0;
+  ctx.translate(0,bob);ctx.scale(p.face,1);ctx.globalAlpha=p.invuln>0&&Math.floor(tick/4)%2===0?.35:1;
+  ctx.drawImage(spriteSheet,frame*64,0,64,64,-27,-31,54,62);ctx.restore();ctx.restore();return;
+ }
  const bob=state==='idle'?Math.sin(tick*.055)*1.4:state==='swim'?Math.sin(tick*.09)*2:Math.abs(stride)*1.2;
  const lean=state==='dash'?0:state==='wall'?-p.face*.12:state==='rise'?-0.09:state==='fall'?.1:clamp(p.vx*.008,-.08,.08);
  const dx=lerp(p.prevX??p.x,p.x,renderAlpha),dy=lerp(p.prevY??p.y,p.y,renderAlpha);
