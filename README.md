@@ -20,7 +20,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy.
 - The game uses a fixed 810 WU vertical camera span with an adaptive horizontal view. Landscape screens are filled edge-to-edge without letterbox side panels; wider screens simply reveal more of the same world. Device resizing never changes the 5,000 WU level geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
 - Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
-- The traveller is now rendered from an original 10-frame SVG sprite sheet (idle, blink, four run frames, jump, fall, dash and landing). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
+- The traveller is now rendered from an original 11-frame SVG sprite sheet (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
 - The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
 - Only Level 01 is playable. The other 49 campaign levels are planned, not implemented.
 - Browser playthrough, physical Android testing and measured performance profiling remain outstanding.
