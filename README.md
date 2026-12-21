@@ -13,7 +13,12 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 ## Current development status
 
 - Level 01 has been re-authored as a 5,000 WU course.
-- Gameplay placements are authored against real surfaces and route beats; a runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
+- Level 01 now includes 20 additional elevated reef shelves, creating authored vertical climbs alongside the horizontal route.
+- Twelve Tideglass Seeds form the primary progression objective; eight are required to open the exit seal. Four Ancient Relics remain optional collection secrets.
+- The exit is physically sealed until the Tideglass requirement is met; simply reaching the far-right edge cannot complete the level.
+- Dash is a limited traversal resource that refreshes on a new jump or a Flow Gate. Holding Up while dashing performs a vertical burst.
+- Drop-through controls have been removed; there is no Down button or intentional platform-clipping action.
+- Gameplay placements are authored against real surfaces and route beats; a runtime placement validator checks level bounds, spike anchoring, checkpoint support, main-route gaps and seed bounds.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The interface now has a title flow, a one-level campaign selector, settings for audio/reduced effects, aspect-correct responsive viewport for portrait and landscape and local settings/best-score/completion storage.
@@ -24,7 +29,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 
 World Units (WU) are abstract game-space coordinates, not metres and not device pixels. At camera zoom 1, the 16:9 landscape reference view is 1,440 WU wide × 810 WU high; portrait layouts narrow the logical camera width while keeping world geometry unchanged. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
 
-- Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths.
+- Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths at the 1,440 WU reference camera width.
 - Future standard level: 25,000 WU ≈ 17.36 logical viewport widths.
 
 ## Run locally
@@ -38,7 +43,7 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 | Move | A/D or ←/→ | Left/right |
 | Jump / second air impulse | Space, W or ↑ | Jump |
 | Dash | Shift | Dash |
-| Dive / drop through | S or ↓ | Down |
+| Vertical dash | Hold ↑ + Shift | Hold jump direction + dash |
 | Pause | Esc or Pause | Pause |
 | Restart | R or Restart | Restart |
 | Audio | M or Audio | Audio |
