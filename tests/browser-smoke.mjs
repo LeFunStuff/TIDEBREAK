@@ -93,7 +93,7 @@ try {
   assert.ok(phoneLayout.jump.width>=74 && phoneLayout.jump.height>=74,'Jump button must be enlarged for thumb use');
   assert.ok(phoneLayout.dash.width>=58 && phoneLayout.dash.height>=58,'Dash button must be larger than the previous touch pad');
   assert.ok(phoneLayout.joystick.width>=96 && phoneLayout.joystick.height>=96,'Analogue joystick must be visible on the left');
-  assert.ok(phoneLayout.fullscreen.y>phoneLayout.actions.y-8 || phoneLayout.fullscreen.right<=phoneLayout.dash.x,'Fullscreen utility must not overlap the dash button');
+  assert.ok(phoneLayout.fullscreen.bottom<=phoneLayout.dash.y || phoneLayout.fullscreen.y>=phoneLayout.dash.bottom || phoneLayout.fullscreen.right<=phoneLayout.dash.x || phoneLayout.fullscreen.x>=phoneLayout.dash.right,'Fullscreen utility must not overlap the dash button');
   assert.ok(phoneLayout.worldViewport.height>=540 && phoneLayout.worldViewport.height<=570,'Short landscape phones must zoom the camera so the player stays readable');
   assert.ok(phoneLayout.joystick.x>=0 && phoneLayout.dash.right<=915,'Touch controls must remain inside the viewport');
   assert.ok(phoneLayout.stats.x>=phoneLayout.logo.right,'HUD brand and stats must not overlap');
