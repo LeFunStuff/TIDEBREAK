@@ -514,9 +514,9 @@ function drawWorld(){
   ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#f4d18d';ctx.shadowBlur=LOW_EFFECTS?8:18;ctx.fillStyle='#f4d18d';ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(7,-7);ctx.lineTo(17,0);ctx.lineTo(7,7);ctx.lineTo(0,18);ctx.lineTo(-7,7);ctx.lineTo(-17,0);ctx.lineTo(-7,-7);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff2d0';ctx.stroke();ctx.restore();
  }
  // The seal is a monumental carved arch; its collision barrier remains invisible to neither eye nor player.
- if(!gateUnlocked){const x=WORLD-220;ctx.save();ctx.fillStyle='#31473c';ctx.fillRect(x,130,18,580);ctx.fillRect(x+104,130,18,580);ctx.fillRect(x,130,122,18);ctx.strokeStyle='#d4b57b';ctx.lineWidth=3;ctx.strokeRect(x+8,142,106,568);for(let k=0;k<4;k++){ctx.fillStyle='#b79c6e';ctx.fillRect(x+27+k*23,160,5,530)}ctx.fillStyle='#e8cb8e';ctx.beginPath();ctx.arc(x+61,220,19,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f5e2b8';ctx.beginPath();ctx.arc(x+61,220,29,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(!gateUnlocked){const x=WORLD-220,gateTop=650,gateBottom=1230,gateHeight=gateBottom-gateTop;ctx.save();ctx.fillStyle='#31473c';ctx.fillRect(x,gateTop,18,gateHeight);ctx.fillRect(x+104,gateTop,18,gateHeight);ctx.fillRect(x,gateTop,122,18);ctx.strokeStyle='#d4b57b';ctx.lineWidth=3;ctx.strokeRect(x+8,gateTop+12,106,gateHeight-12);for(let k=0;k<4;k++){ctx.fillStyle='#b79c6e';ctx.fillRect(x+27+k*23,gateTop+30,5,gateHeight-30)}ctx.fillStyle='#e8cb8e';ctx.beginPath();ctx.arc(x+61,gateTop+90,19,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f5e2b8';ctx.beginPath();ctx.arc(x+61,gateTop+90,29,0,Math.PI*2);ctx.stroke();ctx.restore()}
  // Far-shore landmark beyond the sealed passage.
- ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#d8c08c';ctx.beginPath();ctx.arc(WORLD-110,330+Math.sin(tick*.04)*6,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e7d4a5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(WORLD-110,345);ctx.lineTo(WORLD-110,710);ctx.stroke();ctx.restore();
+ ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#d8c08c';ctx.beginPath();ctx.arc(WORLD-110,930+Math.sin(tick*.04)*6,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e7d4a5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(WORLD-110,945);ctx.lineTo(WORLD-110,1230);ctx.stroke();ctx.restore();
  ctx.restore();
 }
 function drawPlayer(){
