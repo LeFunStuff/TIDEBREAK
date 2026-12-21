@@ -40,6 +40,13 @@ assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
+for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
+ const box={x:item.x-7,y:item.y-9,w:14,h:18};
+ for(const solid of world.platforms){
+  const overlaps=box.x<solid.x+solid.w&&box.x+box.w>solid.x&&box.y<solid.y+solid.h&&box.y+box.h>solid.y;
+  assert.equal(overlaps,false,'Collectible must not be embedded in a solid platform');
+ }
+}
 
 const floors = world.platforms.filter(p => p.kind === 'floor').sort((a, b) => a.x - b.x);
 const gaps = floors.slice(1).map((floor, i) => floor.x - (floors[i].x + floors[i].w));
@@ -58,7 +65,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
 assert.match(html, /orientationNotice/);
 assert.ok(css.includes('width:100vw;height:100vh;height:100dvh'), 'Landscape frame must fill the viewport without letterbox bars');
-assert.ok(css.includes('aspect-ratio:16/9'), 'Reference 16:9 layout remains documented in base styles');
+assert.ok(css.includes('#world{position:absolute;inset:0;width:100%;height:100%}'), 'Canvas must occupy the full responsive playfield');
 assert.ok(css.includes('grid-template-columns:minmax(150px,1fr) auto minmax(0,1.5fr)'), 'HUD must reserve independent brand, chapter and stats columns');
 assert.ok(css.includes('orientation:landscape) and (max-height:430px)'), 'Short landscape phones must use the compact layout');
 assert.ok(html.includes('viewport-fit=cover'), 'Viewport must use edge-to-edge safe areas');
