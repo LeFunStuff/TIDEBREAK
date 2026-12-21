@@ -75,3 +75,29 @@ These checks do not replace hands-on gameplay testing. Verify keyboard, touch, m
 ## Automated visual QA
 
 A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. The 0.0.2.3 browser workflow has passed on the current branch, and its landscape/portrait screenshots have been reviewed. This is browser smoke coverage, not a substitute for target-device playtesting.
+
+
+## 0.0.3.0 — The Illustrated Drift Rebuild
+
+This pass replaces the accumulated responsive stylesheet with one coherent layout system and expands the original environmental art.
+
+### Visual and mobile composition
+- Replaced the conflicting sequence of layout overrides with a single responsive stylesheet.
+- The game frame and canvas now fill the actual viewport while the logical camera adapts its horizontal WU span to the viewport aspect ratio.
+- Rebuilt the HUD with independent brand, chapter and statistics regions; the short-height landscape phone layout gives the HUD, progress strip, utility actions and touch controls separate rows/areas.
+- Added safe-area insets and visualViewport resize handling for edge-to-edge phones and browser chrome changes.
+- Landscape touch controls now sit at opposite lower corners, away from the HUD and utility controls. Portrait continues to show the rotate prompt.
+- Added an original eight-piece illustrated Drift environment atlas (broken arch, carved monolith, coral fan, tide lantern, shell garden, kelp cluster, reef bridge and spiral coral tower). Fourteen landmarks and 49 kelp clusters now dress the route behind gameplay geometry.
+
+### Level and movement pass
+- Reduced the upper route to 14 deliberate shelves and ordinary shards to 54, preserving the 5,000 WU level length.
+- Repositioned shard arcs around moving-platform and static-platform surfaces. The placement audit now fails if a collectible is embedded in a solid platform.
+- Increased ground acceleration and braking response, improved air steering and tightened camera follow to make movement feel more immediate. These values still need hands-on playtesting before final sign-off.
+
+### Verification
+- JavaScript syntax parsing passed.
+- An isolated build-world check confirms 22 platforms, 6 moving platforms, 15 hazards, 54 shards, 4 relics, 12 Tideglass Seeds, 4 Flow Gates, 5 checkpoints, 14 environment landmarks and 49 kelp clusters.
+- The latest browser QA run includes a dedicated 915 × 412 touch-landscape viewport, checks for independent HUD/control placement, all four art atlases, desktop landscape and portrait orientation handling. Await its result and inspect the phone-landscape screenshot before declaring the layout verified.
+- Physical Android rotation, actual device performance and hands-on movement feel remain outstanding.
+
+The work remains on the feature branch and the draft PR; main has not been changed.
