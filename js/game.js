@@ -27,7 +27,7 @@ const keys=Object.create(null),tap=Object.create(null);
 const player={x:100,y:668,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,wasGround:false,platform:null,groundSurface:null,trail:[],squash:0,invuln:0};
 const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],flowRings=[],tideSeeds=[],checkpoints=[],particles=[],bubbles=[],decor=[],flora=[],ruins=[],zones=[];let sealGate=null,gateUnlocked=false,runSeeds=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-const palette=[['#061522','#0b3445','#1b5964','#79f4df'],['#101a30','#25334d','#536b7a','#9ee7e7'],['#071b2c','#0b4960','#197e88','#8bfff0'],['#17182d','#44345c','#93658b','#ffb9d5'],['#061a27','#17465a','#2b8990','#a4fff0']];
+const palette=[['#18251f','#344a3c','#64775d','#d3b77b'],['#202b2c','#3b4b43','#7e8770','#e3c58c'],['#1b2b29','#405b4b','#778b68','#e8cf92'],['#302b2b','#66503d','#9a7651','#e6bd7d'],['#182721','#365144','#758368','#d9c18b']];
 const zoneData=[['THE DRIFT',0]];
 const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
@@ -148,7 +148,7 @@ function validateWorldLayout(){
 }
 
 const placementReport=validateWorldLayout();
-window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
+window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,get gateUnlocked(){return gateUnlocked},get seedsFound(){return runSeeds}},placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -211,7 +211,7 @@ player.spawnX=100;player.spawnY=668;
 function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.ground=false;player.platform=null;player.groundSurface=null;player.jumps=0;player.coyote=0;player.jumpBuffer=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#ff91ae',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
 function restart(){runShards=0;runSeeds=0;gateUnlocked=false;if(sealGate&&!platforms.includes(sealGate)){platforms.push(sealGate);buildCollisionIndex();buildPlatformCache()}shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);tideSeeds.forEach(s=>s.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=668;player.x=100;player.y=668;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.coyote=0;player.jumpBuffer=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=0;lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
 function begin(){if(mode==='win')restart();mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';startAudio();tone(320,.35,'sine',.06);notify('LET THE CURRENT CARRY YOU')}
-function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // THE FIRST CURRENT';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='Something has gone quiet beneath the drowned world. Follow the current through broken places, find what the water has kept, and uncover the first fragments of a much older story.';ui.start.textContent='DIVE IN ↗'}}
+function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You gathered enough Tideglass to wake the ancient seal. Beyond it, the current opens into a much larger story. Four Ancient Relics remain hidden for those who want to find everything.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // THE FIRST CURRENT';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='The Drift is sealed. Find eight of the twelve Tideglass Seeds scattered through the reef to open the ancient passage. Climb, swim, ride the currents, and look beyond the obvious path. Four Ancient Relics are hidden for the curious.';ui.start.textContent='DIVE IN ↗'}}
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
 function input(){
  const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW;
@@ -222,17 +222,17 @@ function input(){
  else if(p.ground){const surface=p.groundSurface,grip=surface?.kind==='glass'?.91:surface?.kind==='float'?.86:surface?.kind==='floor'?.72:.79;p.vx*=grip;}
  else p.vx*=.992;
  p.vx=clamp(p.vx,-maxSpeed,maxSpeed);
- if(tap.Space||tap.ArrowUp||tap.KeyW)p.jumpBuffer=9;
+ if((tap.Space||tap.ArrowUp||tap.KeyW)&&!((tap.ShiftLeft||tap.ShiftRight)&&up))p.jumpBuffer=9;
  else if(p.jumpBuffer>0)p.jumpBuffer--;
  if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
   if(p.wall&&!p.ground){p.vx=-p.wall*10.8;p.face=-p.wall;p.vy=-13.1;p.jumps=1}
   else{p.vy=p.jumps===0||p.ground||p.coyote>0?-14.4:-12.4;p.jumps++}
   p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.dashReady=true;p.dashCooldown=0;p.squash=-.6;
-  tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#a5fff2',6,2)
+  tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#e7d9b5',6,2)
  }
  // Directional dash: horizontal by default; hold up to dash vertically.
  if((tap.ShiftLeft||tap.ShiftRight)&&p.dashCooldown<=0){p.dashFrames=9;p.dashCooldown=42;if(up){p.vy=-18.5;p.vx*=.22}else{p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.22}p.dashReady=false;
-  tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#66f9ef',13,5)
+  tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#c9a56a',13,5)
  }
  if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.84;p.vy=Math.max(p.vy,-2)}}
  if(p.dashCooldown>0)p.dashCooldown--;
@@ -263,9 +263,7 @@ function physics(){
  // Adaptive microsteps keep collision displacement below ~5 world units, even during a dash.
  const totalX=p.vx,totalY=p.vy,steps=clamp(Math.ceil(Math.max(Math.abs(totalX),Math.abs(totalY))/5),1,8);
  let stepX=totalX/steps,stepY=totalY/steps;
- const skipPlatforms=false;
  let landedOn=null,wall=0;
- const isSkipped=()=>false;
  for(let step=0;step<steps;step++){
   const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
   const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
@@ -274,7 +272,7 @@ function physics(){
   for(let pass=0;pass<4;pass++){
    let best=Infinity,hit=null;
    for(const q of candidates){
-    if(isSkipped(q)||p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
+    if(p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
     const l=p.x+p.w-q.x,rgt=q.x+q.w-p.x,t=p.y+p.h-q.y,b=q.y+q.h-p.y,m=Math.min(l,rgt,t,b);
     if(m<best){best=m;hit={q,l,rgt,t,b,m}}
    }
@@ -293,7 +291,7 @@ function physics(){
     if(dx>0&&fromX+p.w<=q.x+.001&&toX+p.w>=q.x){const d=q.x-(fromX+p.w);if(d<nearest){nearest=d;contact={x:q.x-p.w,side:1}}}
     else if(dx<0&&fromX>=q.x+q.w-.001&&toX<=q.x+q.w){const d=fromX-(q.x+q.w);if(d<nearest){nearest=d;contact={x:q.x+q.w,side:-1}}}
    }
-   if(contact){p.x=contact.x;p.vx=0;wall=contact.side;stepX=0;if(p.dashFrames>0){p.dashFrames=0;burst(p.x+(contact.side>0?0:p.w),p.y+p.h*.5,'#a5fff2',7,2)}}else p.x=toX;
+   if(contact){p.x=contact.x;p.vx=0;wall=contact.side;stepX=0;if(p.dashFrames>0){p.dashFrames=0;burst(p.x+(contact.side>0?0:p.w),p.y+p.h*.5,'#e7d9b5',7,2)}}else p.x=toX;
   }
   // Vertical sweep after horizontal resolution. This prevents corner tunnelling.
   const dy=stepY,fromY=p.y,toY=fromY+dy;
@@ -306,11 +304,11 @@ function physics(){
    else p.y=toY;
   }
   // Ground probes preserve contact when vertical velocity is exactly zero.
-  if(!p.ground&&p.vy>=0){for(const q of candidates)if(!isSkipped(q)&&p.x+p.w>q.x+.01&&p.x<q.x+q.w-.01&&p.y+p.h<=q.y+.75&&p.y+p.h>=q.y-.75){p.y=q.y-p.h;p.vy=0;p.ground=true;landedOn=q;p.jumps=0;p.coyote=8;break}}
+  if(!p.ground&&p.vy>=0){for(const q of candidates)if(p.x+p.w>q.x+.01&&p.x<q.x+q.w-.01&&p.y+p.h<=q.y+.75&&p.y+p.h>=q.y-.75){p.y=q.y-p.h;p.vy=0;p.ground=true;landedOn=q;p.jumps=0;p.coyote=8;break}}
  }
  p.wall=wall;
  if(p.ground){p.platform=landedOn&&landedOn.isMoving?landedOn:null;p.groundSurface=landedOn;p.coyote=8;p.jumps=0;
-  if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*1.15,3,13);p.squash=.28;burst(p.x+p.w*.5,p.y+p.h,'#a5fff2',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
+  if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*1.15,3,13);p.squash=.28;burst(p.x+p.w*.5,p.y+p.h,'#e7d9b5',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
  }
  else{p.platform=null;p.groundSurface=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}
  
@@ -335,10 +333,10 @@ function physics(){
  if(p.invuln>0)p.invuln--;
  // Collectibles are close-range checked; cheap axis rejection precedes squared distance.
  const pcx=p.x+p.w*.5,pcy=p.y+p.h*.5;
- for(const item of shards)if(!item.got&&Math.abs(item.x-pcx)<27&&Math.abs(item.y-pcy)<27&&(item.x-pcx)**2+(item.y-pcy)**2<729){item.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(item.x,item.y,'#9bfff0',7,2);syncHud()}
+ for(const item of shards)if(!item.got&&Math.abs(item.x-pcx)<27&&Math.abs(item.y-pcy)<27&&(item.x-pcx)**2+(item.y-pcy)**2<729){item.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(item.x,item.y,'#e4c88b',7,2);syncHud()}
  for(const item of tideSeeds)if(!item.got&&Math.abs(item.x-pcx)<32&&Math.abs(item.y-pcy)<32&&(item.x-pcx)**2+(item.y-pcy)**2<1024){item.got=true;runSeeds++;tone(650+(runSeeds%5)*90,.12,'triangle',.05);burst(item.x,item.y,'#f1c77c',18,3);notify('TIDEGLASS SEED // '+runSeeds+'/'+SEEDS_REQUIRED);if(runSeeds>=SEEDS_REQUIRED&&!gateUnlocked){gateUnlocked=true;const i=platforms.indexOf(sealGate);if(i>=0)platforms.splice(i,1);buildCollisionIndex();buildPlatformCache();notify('THE ANCIENT SEAL HAS OPENED');tone(420,.35,'sine',.07);tone(630,.45,'triangle',.05)}syncHud()}
  for(const item of relics)if(!item.got&&Math.abs(item.x-pcx)<35&&Math.abs(item.y-pcy)<35&&(item.x-pcx)**2+(item.y-pcy)**2<1225){item.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(item.x,item.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
- for(const ring of flowRings)if(!ring.got&&(ring.x-pcx)**2+(ring.y-pcy)**2<(ring.r+18)**2){ring.got=true;p.dashCooldown=0;p.dashReady=true;p.vx=clamp(p.vx+p.face*4.2,-19,19);p.vy=Math.min(p.vy,-5.8);p.dashFrames=Math.max(p.dashFrames,3);tone(520,.12,'sine',.06);tone(880,.2,'triangle',.04);burst(ring.x,ring.y,'#75fff0',24,5);notify('FLOW GATE // DASH RESTORED')}
+ for(const ring of flowRings)if(!ring.got&&(ring.x-pcx)**2+(ring.y-pcy)**2<(ring.r+18)**2){ring.got=true;p.dashCooldown=0;p.dashReady=true;p.vx=clamp(p.vx+p.face*4.2,-19,19);p.vy=Math.min(p.vy,-5.8);p.dashFrames=Math.max(p.dashFrames,3);tone(520,.12,'sine',.06);tone(880,.2,'triangle',.04);burst(ring.x,ring.y,'#d9bc7b',24,5);notify('FLOW GATE // DASH RESTORED')}
  for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55&&Math.abs(p.y+ p.h-cp.y)<90)setCheckpoint(cp);
  if(gateUnlocked&&p.x>WORLD-210&&mode==='play'){mode='win';saveData.completedLevels=Array.from(new Set([...(Array.isArray(saveData.completedLevels)?saveData.completedLevels:[]),'01-01']));persistSave();refreshLevelStatus();showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
 }
@@ -382,7 +380,7 @@ function drawWorld(){
  for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.save();ctx.shadowColor='#ff7da1';ctx.shadowBlur=10;ctx.fillStyle='#c96b88';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.closePath();ctx.fill()}ctx.restore()}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=LOW_EFFECTS?7:24;ctx.fillStyle='#b64e7c';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.strokeStyle='#ffb5c8';ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.strokeStyle='#ff8eae';ctx.beginPath();ctx.moveTo(h.x+12,h.y+27);ctx.lineTo(h.x+h.w-12,h.y+27);ctx.stroke();ctx.restore()}}
  for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,cp.y);ctx.lineTo(cp.x,cp.y-75);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,cp.y-78,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
  for(const s of tideSeeds)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){const y=s.y+Math.sin(tick*.045+s.phase)*7;ctx.save();ctx.translate(s.x,y);ctx.rotate(Math.sin(tick*.018+s.phase)*.2);ctx.shadowColor='#e7b76d';ctx.shadowBlur=20;ctx.fillStyle='#e9c47f';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,-3);ctx.lineTo(6,10);ctx.lineTo(-6,10);ctx.lineTo(-9,-3);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0c8';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
- for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
+ for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#e4c88b';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
  for(const ring of flowRings)if(!ring.got&&ring.x>cam-60&&ring.x<cam+VW+60){ctx.save();const pulse=1+Math.sin(tick*.06+ring.phase)*.12;ctx.translate(ring.x,ring.y);ctx.rotate(Math.sin(tick*.018+ring.phase)*.12);ctx.scale(pulse,pulse);ctx.shadowColor='#6effee';ctx.shadowBlur=LOW_EFFECTS?8:22;ctx.strokeStyle='#8efff2';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,ring.r,ring.r*1.28,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#d6fff5';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,ring.r-7,(ring.r-7)*1.28,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  for(const r of relics)if(!r.got&&r.x>cam-40&&r.x<cam+VW+40){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
  // far-shore marker
@@ -391,7 +389,7 @@ function drawWorld(){
 }
 function drawPlayer(){
  const p=player;ctx.save();ctx.translate(-cam,-camY);
- for(let i=p.trail.length-1;i>=0;i--){const tr=p.trail[i],a=Math.max(0,tr.life/13);ctx.globalAlpha=a*.16;ctx.fillStyle='#8efff0';ctx.beginPath();ctx.ellipse(tr.x,tr.y,5+a*4,9+a*5,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ for(let i=p.trail.length-1;i>=0;i--){const tr=p.trail[i],a=Math.max(0,tr.life/13);ctx.globalAlpha=a*.16;ctx.fillStyle='#d7c28e';ctx.beginPath();ctx.ellipse(tr.x,tr.y,5+a*4,9+a*5,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
  if(p.invuln>0&&Math.floor(tick/4)%2===0){ctx.restore();return}
  const movingSpeed=Math.min(1,Math.abs(p.vx)/8);
  const submerged=waterPockets.some(w=>p.x+p.w>w.x&&p.x<w.x+w.w&&p.y+p.h>w.y&&p.y<w.y+w.h);
@@ -411,7 +409,7 @@ function drawPlayer(){
  const stretchX=state==='dash'?1.08:1+p.squash*.1;
  const stretchY=state==='dash'?.92:1-p.squash*.1;
  ctx.scale(p.face*stretchX,stretchY);
- ctx.save();ctx.globalAlpha=state==='dash'?.82:.22;ctx.shadowColor='#70fff0';ctx.shadowBlur=state==='dash'?38:20;ctx.fillStyle='#58e8dc';ctx.beginPath();ctx.ellipse(0,1,state==='dash'?25:state==='swim'?20:17,state==='dash'?19:26,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.globalAlpha=state==='dash'?.82:.22;ctx.shadowColor='#c4ae78';ctx.shadowBlur=state==='dash'?38:20;ctx.fillStyle='#b7a36d';ctx.beginPath();ctx.ellipse(0,1,state==='dash'?25:state==='swim'?20:17,state==='dash'?19:26,0,0,Math.PI*2);ctx.fill();ctx.restore();
  // The trailing mantle changes shape with movement and gives the traveller a readable silhouette.
  ctx.fillStyle='#318f98';ctx.beginPath();ctx.moveTo(-9,-8);ctx.quadraticCurveTo(-23,-15-Math.abs(p.vx)*.4,-24-stride*5,-4);ctx.quadraticCurveTo(-19,3,-12,5);ctx.closePath();ctx.fill();
  if(state==='swim'||state==='dash'){ctx.strokeStyle='#8df0e4';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-bodyW*.35,4);ctx.quadraticCurveTo(-bodyW*.8,10+stride*5,-bodyW*.9,17+stride*7);ctx.moveTo(bodyW*.35,4);ctx.quadraticCurveTo(bodyW*.8,10-stride*5,bodyW*.9,17-stride*7);ctx.stroke()}
