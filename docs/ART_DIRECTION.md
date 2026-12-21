@@ -26,9 +26,9 @@ Do not reproduce their characters, art, maps, music, animations, names, UI compo
 - **Environmental storytelling:** ruins, symbols, abandoned structures and sound motifs should imply history without relying on walls of text.
 - **UI identity:** a coherent typographic system, deliberate spacing, strong hierarchy, legible contrast, responsive layout and accessible touch targets.
 
-## Implemented 0.0.2.1 visual pass
+## Implemented 0.0.2.2 art pass
 
-The current browser build uses original procedural Canvas illustration rather than external sprite sheets:
+The current browser build combines procedural Canvas illustration with authored local SVG game assets:
 
 - A layered storybook seascape with distant reef silhouettes, a warm sun disc, broad soft light shafts, haze, caustic patches and parallax depth.
 - Monumental ruined architecture with carved stone faces, inset windows, worn edges and broken silhouettes.
@@ -39,11 +39,11 @@ The current browser build uses original procedural Canvas illustration rather th
 - An original small tide-spirit traveller with a pear-shaped body, mantle, crest, expressive eyes, fins and state-based motion.
 - A coordinated field-journal HUD, chapter marker, objective readout, framed panels and landscape-only orientation guidance.
 
-The art is deliberately original. The references inform readability, atmosphere and movement feedback, not copied assets or compositions. This is a procedural art foundation; later production can replace selected elements with authored hand-painted sprites while preserving the same palette and shape language.
+The art is deliberately original. The references inform readability, atmosphere and movement feedback, not copied assets or compositions. The environment remains a hybrid of authored sprite/tile assets and procedural atmosphere. Later production can expand the atlas with additional foreground props, enemy animation and region-specific tile families while preserving the same palette and shape language.
 
 ## Player animation states
 
-The 0.0.2.1 runtime now has an original tide-spirit silhouette and initial procedural states for idle, running, ascent, apex, falling, wall movement, swimming and dash. Further authored states are still needed for acceleration, jump takeoff, landing, double jump, damage, checkpoint activation and respawn. Each state needs a readable silhouette and proportionate feedback.
+The 0.0.2.2 sprite sheet provides idle, blink, four-frame run, jump, fall, dash and landing poses. State selection follows the simulation; running cycles at a controlled cadence, idle includes a blink, and landing has its own compressed pose. Wall movement currently reuses the fall pose, while swimming uses the appropriate airborne pose with water particles. Double-jump, damage, checkpoint and respawn-specific animation remain future asset work.
 
 ## Region identity
 
