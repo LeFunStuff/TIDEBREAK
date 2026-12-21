@@ -17,7 +17,7 @@ resizeCanvas();
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000,REGION_NAME='THE DRIFT';
 // WU are abstract simulation coordinates, never physical pixels or metres. At zoom 1 the 16:9 landscape reference camera sees 1440 x 810 WU; portrait and landscape viewports adapt without changing world geometry.
-const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5,WORLD_UNIT=1;
+const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:CAMPAIGN_LEVEL_LENGTH}))}));
 let mode='title',tick=0,cam=0,camY=0,shake=0,muted=!!saveData.settings?.muted,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=Math.max(0,Number(saveData.best)||0),lastFrame=0,accumulator=0;
 const FIXED_STEP=1000/60;
@@ -25,7 +25,7 @@ function persistSave(){try{saveData.best=best;saveData.settings={...(saveData.se
 ui.best.textContent=best;
 const keys=Object.create(null),tap=Object.create(null);
 const player={x:100,y:668,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,groundSurface:null,dropSurface:null,trail:[],squash:0,invuln:0};
-const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],flowRings=[],checkpoints=[],particles=[],bubbles=[],decor=[],flora=[],ruins=[],zones=[];
+const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],flowRings=[],tideSeeds=[],checkpoints=[],particles=[],bubbles=[],decor=[],flora=[],ruins=[],zones=[];let sealGate=null,gateUnlocked=false,runSeeds=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const palette=[['#061522','#0b3445','#1b5964','#79f4df'],['#101a30','#25334d','#536b7a','#9ee7e7'],['#071b2c','#0b4960','#197e88','#8bfff0'],['#17182d','#44345c','#93658b','#ffb9d5'],['#061a27','#17465a','#2b8990','#a4fff0']];
 const zoneData=[['THE DRIFT',0]];
@@ -100,6 +100,8 @@ function buildWorld(){
   for(let n=0;n<4;n++){const t=n/4;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
  }
  [[735,235],[2065,245],[3430,225],[4555,230]].forEach(([x,y],i)=>relics.push({x,y,got:false,phase:i}));
+ [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,520],[1950,330],[2240,410],[2580,285],[3000,470],[3860,315],[4430,400]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
+ sealGate={x:4780,y:0,w:34,h:810,kind:'seal'};platforms.push(sealGate);
  // Randomness is restricted to decorative background dressing, never gameplay geometry.
  for(let i=0;i<90;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
  for(let i=0;i<48;i++)bubbles.push({x:Math.random()*WORLD,y:Math.random()*760,r:1+Math.random()*4,speed:.3+Math.random()*.8,phase:Math.random()*7});
@@ -134,17 +136,17 @@ function validateWorldLayout(){
   const floor=platforms.find(p=>p.kind==='floor'&&cp.x>=p.x&&cp.x<=p.x+p.w&&Math.abs(cp.y-p.y)<.001);
   if(!floor)issues.push('Checkpoint lacks a stable floor support at x='+cp.x);
  }
- for(const group of [shards,relics,flowRings,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
+ for(const group of [shards,relics,flowRings,tideSeeds,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
  const floors=platforms.filter(p=>p.kind==='floor').sort((a,b)=>a.x-b.x);
  for(let i=1;i<floors.length;i++)if(floors[i].x-(floors[i-1].x+floors[i-1].w)>110)issues.push('Main route gap exceeds the authored traversal limit');
- const report={ok:issues.length===0,issues,counts:{platforms:platforms.length,movingPlatforms:moving.length,hazards:hazards.length,shards:shards.length,relics:relics.length,flowGates:flowRings.length,checkpoints:checkpoints.length}};
+ const report={ok:issues.length===0,issues,counts:{platforms:platforms.length,movingPlatforms:moving.length,hazards:hazards.length,shards:shards.length,relics:relics.length,tideSeeds:tideSeeds.length,flowGates:flowRings.length,checkpoints:checkpoints.length}};
  if(issues.length)console.error('TIDEBREAK placement validation failed',report);
  else console.info('TIDEBREAK placement validation passed',report);
  return report;
 }
 
 const placementReport=validateWorldLayout();
-window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,placement:placementReport};
+window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -177,8 +179,8 @@ function buildPlatformCache(){
    gr.addColorStop(0,s.kind==='glass'?'#8ac9c0':s.kind==='float'?'#5a9da5':'#39788a');
    gr.addColorStop(.16,'#20566a');gr.addColorStop(.55,'#12364d');gr.addColorStop(1,'#071b2d');
    g.shadowColor='#020b14';g.shadowBlur=LOW_EFFECTS?2:12;g.shadowOffsetY=LOW_EFFECTS?2:7;
-   g.fillStyle=gr;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,5);g.fill();
-   g.shadowBlur=0;g.shadowOffsetY=0;g.fillStyle='#79f4df9c';g.fillRect(s.x+5,s.y,s.w-10,2);
+   g.fillStyle=s.kind==='seal'?'#76503a':gr;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,5);g.fill();
+   g.shadowBlur=0;g.shadowOffsetY=0;g.fillStyle=s.kind==='seal'?'#e7b76d':'#79f4df9c';g.fillRect(s.x+5,s.y,s.w-10,2);
    g.fillStyle='#a7e8dc22';g.fillRect(s.x+8,s.y+5,Math.max(10,s.w*.23),1);
    g.fillStyle='#05182799';for(let x=s.x+13;x<s.x+s.w-8;x+=31){g.fillRect(x,s.y+8,3,4);g.fillRect(x+8,s.y+13,8,1)}
    if(s.kind==='glass'){g.strokeStyle='#c4fff077';g.beginPath();g.moveTo(s.x+12,s.y+5);g.lineTo(s.x+s.w-15,s.y+5);g.stroke();g.fillStyle='#c4fff02a';g.fillRect(s.x+16,s.y+8,s.w*.18,2)}
@@ -190,7 +192,7 @@ function buildPlatformCache(){
 buildPlatformCache();
 window.addEventListener('resize',()=>{resizeCanvas();buildPlatformCache()},{passive:true});
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
-function syncHud(){if(runShards>best){best=runShards;persistSave()}ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/'+relics.length;ui.best.textContent=String(best)}
+function syncHud(){if(runShards>best){best=runShards;persistSave()}ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/'+relics.length;const seedNode=$('seeds');if(seedNode)seedNode.textContent=runSeeds+'/'+SEEDS_REQUIRED;ui.best.textContent=String(best)}
 function startAudio(){
  if(muted)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
  if(!amb){const master=ac.createGain();master.gain.value=.12;master.connect(ac.destination);
@@ -205,12 +207,12 @@ function burst(x,y,color,n=12,power=4){for(let i=0;i<n;i++){if(particles.length>
 function setCheckpoint(cp){if(cp.active)return;checkpoints.forEach(c=>c.active=false);cp.active=true;player.spawnX=cp.x;player.spawnY=cp.y-player.h;notify('ANCHOR STABILIZED // CHECKPOINT SAVED');tone(560,.25,'sine',.07);tone(840,.32,'sine',.04);burst(cp.x,cp.y-20,'#9affec',28,5)}
 player.spawnX=100;player.spawnY=668;
 function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.jumps=0;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#ff91ae',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
-function restart(){runShards=0;shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=668;player.x=100;player.y=668;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=0;lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
+function restart(){runShards=0;runSeeds=0;gateUnlocked=false;if(sealGate&&!platforms.includes(sealGate)){platforms.push(sealGate);buildCollisionIndex();buildPlatformCache()}shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);tideSeeds.forEach(s=>s.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=668;player.x=100;player.y=668;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=0;lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
 function begin(){if(mode==='win')restart();mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';startAudio();tone(320,.35,'sine',.06);notify('LET THE CURRENT CARRY YOU')}
 function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // THE FIRST CURRENT';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='Something has gone quiet beneath the drowned world. Follow the current through broken places, find what the water has kept, and uncover the first fragments of a much older story.';ui.start.textContent='DIVE IN ↗'}}
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
 function input(){
- const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,down=keys.ArrowDown||keys.KeyS;
+ const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW;
  const dashActive=p.dashFrames>0;
  const accel=p.ground?1.05:.58,maxSpeed=dashActive?19:p.ground?8.2:7.8;
  if(left&&!right){p.vx-=accel;p.face=-1}
@@ -226,15 +228,12 @@ function input(){
   p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.squash=-.6;
   tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#a5fff2',6,2)
  }
- // Down + fresh press drops through the supporting surface briefly.
- if(down&&(tap.ArrowDown||tap.KeyS)&&p.ground){p.drop=12;p.dropSurface=p.groundSurface;p.ground=false;p.platform=null;p.groundSurface=null;p.y+=3;p.coyote=0}
- if((tap.ShiftLeft||tap.ShiftRight)&&p.dashCooldown<=0){
-  p.dashFrames=10;p.dashCooldown=30;p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.18;p.dashReady=false;
+ // Directional dash: horizontal by default; hold up to dash vertically.
+ if((tap.ShiftLeft||tap.ShiftRight)&&p.dashCooldown<=0){p.dashFrames=9;p.dashCooldown=42;if(up){p.vy=-18.5;p.vx*=.22}else{p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.22}p.dashReady=false;
   tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#66f9ef',13,5)
  }
  if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.84;p.vy=Math.max(p.vy,-2)}}
  if(p.dashCooldown>0)p.dashCooldown--;
- if(down&&!p.ground&&p.drop===0)p.vy=Math.min(MAX_FALL,p.vy+.38);
  // Variable-height jump: releasing jump cuts upward velocity smoothly.
  if(!keys.Space&&!keys.ArrowUp&&!keys.KeyW&&p.vy< -5)p.vy+=.42;
 }
@@ -262,9 +261,9 @@ function physics(){
  // Adaptive microsteps keep collision displacement below ~5 world units, even during a dash.
  const totalX=p.vx,totalY=p.vy,steps=clamp(Math.ceil(Math.max(Math.abs(totalX),Math.abs(totalY))/5),1,8);
  let stepX=totalX/steps,stepY=totalY/steps;
- const skipPlatforms=p.drop>0;
+ const skipPlatforms=false;
  let landedOn=null,wall=0;
- const isSkipped=s=>skipPlatforms&&s===p.dropSurface&&p.y<s.y+s.h;
+ const isSkipped=()=>false;
  for(let step=0;step<steps;step++){
   const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
   const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
@@ -312,7 +311,7 @@ function physics(){
   if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*1.15,3,13);p.squash=.28;burst(p.x+p.w*.5,p.y+p.h,'#a5fff2',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
  }
  else{p.platform=null;p.groundSurface=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}
- if(p.drop>0)p.drop--;if(p.drop===0)p.dropSurface=null;
+ 
  // Springs activate only on a downward crossing of their top face.
  for(const spring of springs){spring.pulse=Math.max(0,spring.pulse-1);if(p.vy>=0&&oldY+p.h<=spring.y+2&&p.y+p.h>=spring.y&&p.x+p.w>spring.x&&p.x<spring.x+spring.w){p.y=spring.y-p.h;p.vy=-19.2;p.ground=false;p.platform=null;p.jumps=0;p.coyote=0;spring.pulse=12;tone(245,.22,'triangle');burst(spring.x+spring.w/2,spring.y,'#ffdc8c',18,5)}}
  // Swept AABB hazard test: tests the actual path rather than its overly broad diagonal bounding box.
@@ -335,10 +334,11 @@ function physics(){
  // Collectibles are close-range checked; cheap axis rejection precedes squared distance.
  const pcx=p.x+p.w*.5,pcy=p.y+p.h*.5;
  for(const item of shards)if(!item.got&&Math.abs(item.x-pcx)<27&&Math.abs(item.y-pcy)<27&&(item.x-pcx)**2+(item.y-pcy)**2<729){item.got=true;runShards++;tone(760+(runShards%5)*75,.065,'sine',.035);burst(item.x,item.y,'#9bfff0',7,2);syncHud()}
+ for(const item of tideSeeds)if(!item.got&&Math.abs(item.x-pcx)<32&&Math.abs(item.y-pcy)<32&&(item.x-pcx)**2+(item.y-pcy)**2<1024){item.got=true;runSeeds++;tone(650+(runSeeds%5)*90,.12,'triangle',.05);burst(item.x,item.y,'#f1c77c',18,3);notify('TIDEGLASS SEED // '+runSeeds+'/'+SEEDS_REQUIRED);if(runSeeds>=SEEDS_REQUIRED&&!gateUnlocked){gateUnlocked=true;const i=platforms.indexOf(sealGate);if(i>=0)platforms.splice(i,1);buildCollisionIndex();buildPlatformCache();notify('THE ANCIENT SEAL HAS OPENED');tone(420,.35,'sine',.07);tone(630,.45,'triangle',.05)}syncHud()}
  for(const item of relics)if(!item.got&&Math.abs(item.x-pcx)<35&&Math.abs(item.y-pcy)<35&&(item.x-pcx)**2+(item.y-pcy)**2<1225){item.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(item.x,item.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
  for(const ring of flowRings)if(!ring.got&&(ring.x-pcx)**2+(ring.y-pcy)**2<(ring.r+18)**2){ring.got=true;p.dashCooldown=0;p.dashReady=true;p.vx=clamp(p.vx+p.face*4.2,-19,19);p.vy=Math.min(p.vy,-5.8);p.dashFrames=Math.max(p.dashFrames,3);tone(520,.12,'sine',.06);tone(880,.2,'triangle',.04);burst(ring.x,ring.y,'#75fff0',24,5);notify('FLOW GATE // DASH RESTORED')}
  for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55&&Math.abs(p.y+ p.h-cp.y)<90)setCheckpoint(cp);
- if(p.x>WORLD-210&&mode==='play'){mode='win';saveData.completedLevels=Array.from(new Set([...(Array.isArray(saveData.completedLevels)?saveData.completedLevels:[]),'01-01']));persistSave();refreshLevelStatus();showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
+ if(gateUnlocked&&p.x>WORLD-210&&mode==='play'){mode='win';saveData.completedLevels=Array.from(new Set([...(Array.isArray(saveData.completedLevels)?saveData.completedLevels:[]),'01-01']));persistSave();refreshLevelStatus();showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
 }
 function update(){
  tick++;if(mode!=='play')return;
@@ -379,6 +379,7 @@ function drawWorld(){
  for(const s of springs){ctx.fillStyle=s.pulse?'#fff0b3':'#e3a967';pathRound(s.x,s.y+(s.pulse?8:0),s.w,s.h-(s.pulse?8:0),6);ctx.fill();ctx.fillStyle='#fff1bd';ctx.fillRect(s.x+7,s.y+4,s.w-14,3)}
  for(const h of hazards){if(h.x+h.w<cam-80||h.x>cam+VW+80)continue;if(h.type==='spike'){ctx.save();ctx.shadowColor='#ff7da1';ctx.shadowBlur=10;ctx.fillStyle='#c96b88';for(let x=h.x;x<h.x+h.w;x+=17){ctx.beginPath();ctx.moveTo(x,h.y+h.h);ctx.lineTo(x+8.5,h.y);ctx.lineTo(x+17,h.y+h.h);ctx.closePath();ctx.fill()}ctx.restore()}else{ctx.save();ctx.shadowColor='#ff719f';ctx.shadowBlur=LOW_EFFECTS?7:24;ctx.fillStyle='#b64e7c';pathRound(h.x,h.y,h.w,h.h,12);ctx.fill();ctx.strokeStyle='#ffb5c8';ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#ffe9ed';ctx.beginPath();ctx.arc(h.x+17,h.y+16,4,0,7);ctx.arc(h.x+h.w-17,h.y+16,4,0,7);ctx.fill();ctx.strokeStyle='#ff8eae';ctx.beginPath();ctx.moveTo(h.x+12,h.y+27);ctx.lineTo(h.x+h.w-12,h.y+27);ctx.stroke();ctx.restore()}}
  for(const cp of checkpoints){ctx.strokeStyle=cp.active?pal[3]:'#557d8a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cp.x,cp.y);ctx.lineTo(cp.x,cp.y-75);ctx.stroke();ctx.fillStyle=cp.active?pal[3]:'#668d9b';ctx.shadowColor=pal[3];ctx.shadowBlur=cp.active?25:0;ctx.beginPath();ctx.arc(cp.x,cp.y-78,cp.active?12:7,0,7);ctx.fill();ctx.shadowBlur=0}
+ for(const s of tideSeeds)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){const y=s.y+Math.sin(tick*.045+s.phase)*7;ctx.save();ctx.translate(s.x,y);ctx.rotate(Math.sin(tick*.018+s.phase)*.2);ctx.shadowColor='#e7b76d';ctx.shadowBlur=20;ctx.fillStyle='#e9c47f';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,-3);ctx.lineTo(6,10);ctx.lineTo(-6,10);ctx.lineTo(-9,-3);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0c8';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
  for(const s of shards)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){let y=s.y+Math.sin(tick*.055+s.phase)*5;ctx.save();ctx.translate(s.x,y);ctx.rotate(tick*.018);ctx.shadowColor=pal[3];ctx.shadowBlur=15;ctx.fillStyle='#a4fff1';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
  for(const ring of flowRings)if(!ring.got&&ring.x>cam-60&&ring.x<cam+VW+60){ctx.save();const pulse=1+Math.sin(tick*.06+ring.phase)*.12;ctx.translate(ring.x,ring.y);ctx.rotate(Math.sin(tick*.018+ring.phase)*.12);ctx.scale(pulse,pulse);ctx.shadowColor='#6effee';ctx.shadowBlur=LOW_EFFECTS?8:22;ctx.strokeStyle='#8efff2';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,ring.r,ring.r*1.28,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#d6fff5';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,ring.r-7,(ring.r-7)*1.28,0,0,Math.PI*2);ctx.stroke();ctx.restore()}
  for(const r of relics)if(!r.got&&r.x>cam-40&&r.x<cam+VW+40){ctx.save();ctx.translate(r.x,r.y+Math.sin(tick*.035+r.phase)*8);ctx.rotate(tick*.012);ctx.shadowColor='#ffcc78';ctx.shadowBlur=28;ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,0);ctx.lineTo(0,16);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();ctx.restore()}
