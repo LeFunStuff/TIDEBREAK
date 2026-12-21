@@ -60,7 +60,7 @@ function buildWorld(){
   const y=clamp(r.y+dir*(210+(i%3)*42),260,WORLD_HEIGHT-260);
   const x=r.x+360+(i%3)*35;
   platform(x,y,190+(i%3)*24,18,i%3===0?'glass':'ledge');
-  if(i%4===1)platform(x+250,clamp(y+dir*115,220,WORLD_HEIGHT-220),142,16,'float');
+  if(i%4===1&&x+250+142<=WORLD)platform(x+250,clamp(y+dir*115,220,WORLD_HEIGHT-220),142,16,'float');
  }
  // Moving platforms bridge selected gaps or offer alternate vertical transfers.
  for(let i=0;i<15;i++){
