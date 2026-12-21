@@ -66,3 +66,10 @@ The current authored layout passes these checks. They do not prove that every ju
 - [ ] Confirm every shard/relic can be collected and no critical path requires an optional collectible.
 - [ ] Complete the full level on keyboard.
 - [ ] Complete the full level on Android touch controls.
+
+
+## 0.0.3.0 placement and route-spacing update
+
+The upper route now uses fourteen authored shelves rather than twenty-one, and ordinary shard trails have been reduced to fifty-four pickups. The new placement audit checks that every shard, relic and Tideglass Seed remains outside solid platform rectangles. Shard arcs near the moving platforms at x≈2,860 and x≈4,310 were raised, and the upper trail near x≈1,450 was adjusted to clear the shelf at y=350. Decorative landmarks are drawn behind collision geometry and do not participate in physics.
+
+The route still spans exactly 5,000 WU. This pass improves visual breathing room and collectible clearance; it does not yet prove the full route is balanced or fun. That requires hands-on playtesting.
