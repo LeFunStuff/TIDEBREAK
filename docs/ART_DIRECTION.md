@@ -43,7 +43,7 @@ The art is deliberately original. The references inform readability, atmosphere 
 
 ## Player animation states
 
-The 0.0.2.2 sprite sheet provides idle, blink, four-frame run, jump, fall, dash and landing poses. State selection follows the simulation; running cycles at a controlled cadence, idle includes a blink, and landing has its own compressed pose. Wall movement currently reuses the fall pose, while swimming uses the appropriate airborne pose with water particles. Double-jump, damage, checkpoint and respawn-specific animation remain future asset work.
+The 0.0.2.2 sprite sheet provides idle, blink, four-frame run, jump, fall, dash, landing and dedicated swimming poses. State selection follows the simulation; running cycles at a controlled cadence, idle includes a blink, and landing has its own compressed pose. Wall movement currently reuses the fall pose, while swimming uses the appropriate airborne pose with water particles. Double-jump, damage, checkpoint and respawn-specific animation remain future asset work.
 
 ## Region identity
 
