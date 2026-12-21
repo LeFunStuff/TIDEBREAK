@@ -72,22 +72,22 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
 .orientation-card p:last-child{color:#c4cbb0;font-size:12px;line-height:1.7}
 @media(pointer:coarse) and (orientation:landscape){
  #hud{top:calc(5px + var(--safe-top));left:calc(9px + var(--safe-left));right:calc(9px + var(--safe-right));grid-template-columns:minmax(120px,.8fr) auto minmax(0,1.8fr);gap:6px}
- .logo{font-size:9px;letter-spacing:.12em;gap:6px}
+ .logo{font-size:10px;letter-spacing:.12em;gap:6px}
  .logo-mark{width:22px;height:22px;flex-basis:22px;font-size:14px}
- .logo small{font-size:6px;letter-spacing:.08em;margin-top:2px}
+ .logo small{font-size:7px;letter-spacing:.08em;margin-top:2px}
  #zoneTag{min-width:0;padding:3px 8px}
  #zoneTag strong{font-size:11px}
  .zone-overline,.zone-level{font-size:6px;letter-spacing:.08em}
  .readouts{gap:3px}
- .readout{min-width:48px;padding:4px 5px;gap:2px}
- .readout span{font-size:6px;letter-spacing:.04em}
- .readout b{font-size:9px}
+ .readout{min-width:50px;padding:4px 5px;gap:2px}
+ .readout span{font-size:7px;letter-spacing:.04em}
+ .readout b{font-size:10px}
  #progressTrack{top:45px;bottom:auto;left:10px;right:10px;height:2px}
  #progressTrack:before,#progressTrack:after{display:none}
  #foot{top:54px;right:10px;left:auto;bottom:auto}
  #controlsHint{display:none}
  #foot .actions{gap:4px}
- #foot .actions button{min-height:27px;padding:4px 7px;font-size:7px}
+ #foot .actions button{min-height:30px;padding:5px 8px;font-size:8px}
  #mobile{display:flex;bottom:calc(12px + var(--safe-bottom));left:calc(12px + var(--safe-left));right:calc(12px + var(--safe-right))}
  .pad{gap:7px}
  .pad button{width:clamp(44px,11vh,58px);height:clamp(44px,11vh,58px);min-height:clamp(44px,11vh,58px);border-radius:16px;font-size:19px}
@@ -100,7 +100,7 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
  #progressTrack{top:36px}
  #foot{top:44px}
  #mobile{bottom:calc(8px + var(--safe-bottom))}
- .pad button{width:42px;height:42px;min-height:42px;border-radius:14px;font-size:17px}
+ .pad button{width:50px;height:50px;min-height:50px;border-radius:15px;font-size:20px}
  #toast{top:70px}
 }
 @media(pointer:coarse) and (orientation:portrait){
