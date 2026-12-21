@@ -66,8 +66,8 @@ assert.ok(source.includes('checkpoints[0].snapshot='),'Opening checkpoint must s
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../css/main.css',import.meta.url),'utf8');
 assert.match(html,/orientationNotice/);
-assert.match(html,/id=\"joystick\"/);
-assert.match(html,/id=\"fullscreenBtn\"/);
+assert.match(html,/id="joystick"/);
+assert.match(html,/id="fullscreenBtn"/);
 assert.match(html,/jump-action/);
 assert.match(html,/dash-action/);\nassert.match(html,/id=\"joystick\"/);\nassert.match(html,/id=\"fullscreenBtn\"/);\nassert.match(html,/jump-action/);\nassert.match(html,/dash-action/);
 assert.ok(css.includes('width:100vw;height:100vh;height:100dvh'));
