@@ -46,10 +46,19 @@ const gaps = floors.slice(1).map((floor, i) => floor.x - (floors[i].x + floors[i
 assert.ok(Math.max(...gaps) <= 110, 'Main route contains an oversized floor gap');
 assert.equal(floors.at(-1).x + floors.at(-1).w, 5000, 'Floor route must reach the level boundary');
 
-assert.match(source, /VW=1440;VH=810/);
+assert.ok(source.includes('VW=VH*aspect'), 'Camera must adapt horizontally while retaining fixed vertical span');
+assert.ok(source.includes('GRAV=.48,MAX_FALL=12.5'), 'Movement tuning must use the revised gravity and fall cap');
+assert.ok(source.includes('p.dashFrames=8;p.dashCooldown=36'), 'Dash duration and cooldown must use the revised tuning');
+assert.ok(source.includes('spriteSheet.src=\'assets/tide-spirit-sheet.svg\''), 'Original player sprite sheet must be loaded');
+assert.ok(source.includes('tileSheet.src=\'assets/reef-tiles.svg\''), 'Original platform tile atlas must be loaded');
 assert.ok(source.includes('p.dashReady&&p.dashCooldown<=0'), 'Dash must respect its charge state');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
 assert.match(html, /orientationNotice/);
-assert.ok(css.includes('aspect-ratio:16/9'), 'Game frame must preserve its reference aspect ratio');
+assert.ok(css.includes('width:100vw!important;height:100dvh!important'), 'Landscape frame must fill the viewport without letterbox bars');
+assert.ok(css.includes('aspect-ratio:16/9'), 'Reference 16:9 layout remains documented in base styles');
+const sprite = readFileSync(new URL('../assets/tide-spirit-sheet.svg', import.meta.url), 'utf8');
+const tiles = readFileSync(new URL('../assets/reef-tiles.svg', import.meta.url), 'utf8');
+assert.match(sprite, /width=\"640\" height=\"64\"/);
+assert.match(tiles, /width=\"512\" height=\"64\"/);
 console.log('TIDEBREAK Level 01 placement and viewport audit passed.', report);
