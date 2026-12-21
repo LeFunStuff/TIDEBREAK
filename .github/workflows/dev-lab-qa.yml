@@ -31,7 +31,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run placement and integration audit
         run: node tests/placement-audit.mjs
-      - name: Start local game server
+      - name: Run production replay audit\n        run: node tests/production-replay-audit.mjs\n      - name: Start local game server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-server.log 2>&1 &
           echo $! > /tmp/tidebreak-server.pid
@@ -47,6 +47,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tidebreak-0.0.3.3-development-lab-qa
+          name: tidebreak-0.0.3.5-development-lab-qa
           path: artifacts/
           if-no-files-found: ignore
