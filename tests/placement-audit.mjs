@@ -61,9 +61,9 @@ assert.ok(new Set(main.map(p=>p.y)).size>=20,'Critical route must use meaningful
 assert.ok(source.includes('checkpoints[0].snapshot='),'Opening checkpoint must snapshot the initial collectible state');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../css/main.css',import.meta.url),'utf8');
-assert.match(html,/orientationNotice/);
+assert.match(html,/orientationNotice/);\nassert.match(html,/id=\"joystick\"/);\nassert.match(html,/id=\"fullscreenBtn\"/);\nassert.match(html,/jump-action/);\nassert.match(html,/dash-action/);
 assert.ok(css.includes('width:100vw;height:100vh;height:100dvh'));
 assert.ok(css.includes('#world{position:absolute;inset:0;width:100%;height:100%;'));
 assert.ok(source.includes('VW=VH*aspect'));
 assert.ok(source.includes('sweptHazard(h)'),'Hazards must use swept collision, including dash movement');
-console.log('TIDEBREAK 25,000 × 2,400 WU placement audit passed.',report);
+console.log('TIDEBREAK 25,000 × 4,800 WU placement audit passed.',report);
