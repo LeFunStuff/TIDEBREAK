@@ -199,7 +199,7 @@ function buildPlatformCache(){
 }
 
 buildPlatformCache();
-window.addEventListener('resize',()=>{resizeCanvas();buildPlatformCache()},{passive:true});
+window.addEventListener('resize',()=>{resizeCanvas();syncOrientation()},{passive:true});
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
 function syncHud(){if(runShards>best){best=runShards;persistSave()}ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/'+relics.length;const seedNode=$('seeds');if(seedNode)seedNode.textContent=runSeeds+'/'+SEEDS_REQUIRED;ui.best.textContent=String(best)}
 function startAudio(){
@@ -545,6 +545,20 @@ let lastRender=0,renderAlpha=0;function frame(now){if(!lastFrame)lastFrame=now;a
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(!keys[e.code])tap[e.code]=true;keys[e.code]=true;if(e.code==='Escape')pause();if(e.code==='KeyR'&&mode==='play')restart();if(e.code==='KeyM')toggleAudio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 function clearInputs(){for(const k in keys)keys[k]=false;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
+let orientationPaused=false,resumeAfterOrientation='title';
+function syncOrientation(){
+ const portrait=matchMedia('(pointer: coarse)').matches&&matchMedia('(orientation: portrait)').matches&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<900;
+ const notice=$('orientationNotice');if(!notice)return;
+ if(portrait){
+  if(!orientationPaused){orientationPaused=true;resumeAfterOrientation=mode;if(mode==='play')mode='orientation';clearInputs()}
+  notice.hidden=false;
+ }else{
+  notice.hidden=true;
+  if(orientationPaused){orientationPaused=false;if(resumeAfterOrientation==='play')mode='play';else mode=resumeAfterOrientation}
+ }
+}
+window.addEventListener('orientationchange',syncOrientation,{passive:true});
+
 window.addEventListener('blur',clearInputs);
 document.addEventListener('visibilitychange',()=>{clearInputs();if(document.hidden&&mode==='play')pause()});
 window.addEventListener('pagehide',clearInputs);
@@ -575,5 +589,5 @@ document.getElementById('settingsEffectsToggle').addEventListener('click',()=>{L
 document.getElementById('levelSelectBtn').addEventListener('click',()=>{levelSelect.hidden=false});
 document.getElementById('levelBackBtn').addEventListener('click',()=>{levelSelect.hidden=true});
 document.getElementById('levelStartBtn').addEventListener('click',()=>{levelSelect.hidden=true;begin()});
-updateSettingsLabels();syncHud();
+updateSettingsLabels();syncHud();syncOrientation();
 })();
