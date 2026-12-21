@@ -8,7 +8,7 @@ const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{
 let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
 function resizeCanvas(){
  const rect=frameElement.getBoundingClientRect(),aspect=rect.width/Math.max(1,rect.height);
- if(aspect<16/9){VH=810;VW=Math.max(360,Math.round(VH*aspect))}
+ if(aspect<16/9){VH=810;VW=Math.max(280,Math.round(VH*aspect))}
  else{VW=1440;VH=Math.max(450,Math.round(VW/aspect))}
  const scale=Math.min(1,window.devicePixelRatio||1,LOW_EFFECTS?.78:1);
  C.width=Math.round(VW*scale);C.height=Math.round(VH*scale);
@@ -337,7 +337,7 @@ function physics(){
  for(const item of relics)if(!item.got&&Math.abs(item.x-pcx)<35&&Math.abs(item.y-pcy)<35&&(item.x-pcx)**2+(item.y-pcy)**2<1225){item.got=true;tone(920,.23,'sine',.07);tone(1380,.38,'triangle',.035);burst(item.x,item.y,'#ffd991',34,6);notify('ANCIENT RELIC // FOUND');syncHud()}
  for(const ring of flowRings)if(!ring.got&&(ring.x-pcx)**2+(ring.y-pcy)**2<(ring.r+18)**2){ring.got=true;p.dashCooldown=0;p.dashReady=true;p.vx=clamp(p.vx+p.face*4.2,-19,19);p.vy=Math.min(p.vy,-5.8);p.dashFrames=Math.max(p.dashFrames,3);tone(520,.12,'sine',.06);tone(880,.2,'triangle',.04);burst(ring.x,ring.y,'#75fff0',24,5);notify('FLOW GATE // DASH RESTORED')}
  for(const cp of checkpoints)if(!cp.active&&Math.abs(p.x-cp.x)<55&&Math.abs(p.y+ p.h-cp.y)<90)setCheckpoint(cp);
- if(p.x>WORLD-210&&mode==='play'){mode='win';saveData.completedLevels=Array.from(new Set([...(Array.isArray(saveData.completedLevels)?saveData.completedLevels:[]),'01-01']));persistSave();showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
+ if(p.x>WORLD-210&&mode==='play'){mode='win';saveData.completedLevels=Array.from(new Set([...(Array.isArray(saveData.completedLevels)?saveData.completedLevels:[]),'01-01']));persistSave();refreshLevelStatus();showPanel('win');ui.pause.textContent='Ⅱ PAUSE';tone(520,.3);tone(780,.5);notify('THE FAR SHORE')}
 }
 function update(){
  tick++;if(mode!=='play')return;
@@ -421,6 +421,8 @@ ui.start.addEventListener('click',()=>{if(mode==='pause'){mode='play';ui.veil.st
 ui.pause.addEventListener('click',pause);$('resetBtn').addEventListener('click',()=>{restart();clearInputs();if(mode!=='play'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE'}});
 ui.audio.addEventListener('click',toggleAudio);
 const settingsPanel=document.getElementById('settingsPanel'),levelSelect=document.getElementById('levelSelect');
+function refreshLevelStatus(){const status=document.getElementById('level01Status');if(status)status.textContent=(Array.isArray(saveData.completedLevels)&&saveData.completedLevels.includes('01-01')?'COMPLETED':'AVAILABLE')+' · 5,000 WU';}
+refreshLevelStatus();
 function updateSettingsLabels(){
  document.getElementById('settingsAudioToggle').textContent='AUDIO: '+(muted?'OFF':'ON');
  document.getElementById('settingsEffectsToggle').textContent='REDUCED EFFECTS: '+(LOW_EFFECTS?'ON':'OFF');
