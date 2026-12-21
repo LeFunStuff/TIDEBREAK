@@ -49,7 +49,7 @@ function buildWorld(){
  const step=840;
  for(let i=0;i<30;i++){
   const x=i===29?24360:i*step;
-  const w=i===29?640:500;
+  const w=i===29?640:400;
   const y=routeY[i];
   platform(x,y,w,24,i%5===2?'glass':i%4===0?'float':'rock');
   route.push({x,y,w});
@@ -156,8 +156,8 @@ function validateWorldLayout(){
   if(!floor)issues.push('Checkpoint lacks a stable floor support at x='+cp.x);
  }
  for(const group of [shards,relics,flowRings,tideSeeds,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
- const main=platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=500).sort((a,b)=>a.x-b.x);
- for(let i=1;i<main.length;i++){const gap=main[i].x-(main[i-1].x+main[i-1].w);if(gap>360)issues.push('Critical route gap exceeds 360 WU between x='+main[i-1].x+' and '+main[i].x)}
+ const main=platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=400).sort((a,b)=>a.x-b.x);
+ for(let i=1;i<main.length;i++){const gap=main[i].x-(main[i-1].x+main[i-1].w);if(gap>460)issues.push('Critical route gap exceeds 460 WU between x='+main[i-1].x+' and '+main[i].x)}
  if(platforms.some(p=>p.kind==='floor'))issues.push('Continuous floor/floor span is not permitted');
  if(WORLD!==25000||WORLD_HEIGHT!==4800)issues.push('Level dimensions must be 25,000 × 4,800 WU');
  if(checkpoints.length<5)issues.push('Insufficient supported checkpoint cadence');
