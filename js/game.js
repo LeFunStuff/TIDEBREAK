@@ -44,7 +44,7 @@ const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
  // Level 01: 25,000 WU wide × 4,800 WU high. No continuous floor:
  // the critical route is a sequence of discrete reef shelves with open abyss between.
- const routeY=[1540,1240,940,1240,1540,1840,2140,2440,2740,3040,3340,3640,3940,4240,3940,3640,3340,3040,2740,2440,2140,1840,1540,1240,940,1240,1540,1240,940,1050];
+ const routeY=[1540,1240,940,1140,1440,1740,2040,2340,2640,2940,3240,3540,3840,4140,4240,3940,3640,3340,3040,2740,2440,2140,1840,1540,1240,940,1140,1440,1140,1050];
  const route=[];
  const step=840;
  for(let i=0;i<30;i++){
