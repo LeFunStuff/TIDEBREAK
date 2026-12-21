@@ -37,3 +37,23 @@ canvas{object-fit:fill}
 @media(max-width:650px){.modal-card{padding:24px 20px}.menu-links{gap:6px}.menu-links button{font-size:8px;padding:8px}}
 
 @media(min-width:651px){#frame{width:min(100vw,177.7778dvh,1440px);height:auto;aspect-ratio:16/9}}
+
+
+/* 0.0.2.0 art-direction pass: weathered reef, field-journal typography and antique instrument detailing. */
+#frame{background:#1b2922;border-color:#b49a6c55;box-shadow:0 0 0 1px #101a16,0 0 130px #b78c4b18,0 35px 110px #000b}
+#veil{background:radial-gradient(ellipse at 50% 45%,#394638d9,#111b17f2 78%);backdrop-filter:blur(7px)}
+.panel,.modal-card{background:linear-gradient(145deg,#3a4536f7 0%,#26342bf9 58%,#1a2822fa 100%);border:1px solid #c1a57577;box-shadow:0 26px 100px #050a08c9,inset 0 1px #f0dfb533}
+.panel h1,.modal-card h2{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.055em}
+.panel h1 em{color:#d5b477;text-shadow:0 0 28px #d5b47733}
+.kicker{color:#d8bd85;letter-spacing:.3em}
+.kicker:before{content:'✧';color:#e6c98f}
+.readout{background:linear-gradient(135deg,#2b3b30e8,#1b2922ed);border-color:#c3a87544;border-radius:2px;backdrop-filter:blur(8px)}
+#zoneTag{color:#ddc99b;border-color:#c3a8753d;background:linear-gradient(90deg,transparent,#27362cbb,transparent)}
+button{border-radius:2px;background:linear-gradient(140deg,#4b5a42e8,#27372ce8);border-color:#c4aa7655;color:#f0e4c9}
+button:hover{border-color:#e4cb98;background:#5c684b}
+.primary{background:linear-gradient(100deg,#9a7547,#536b56);border-color:#e2c58c;color:#fff2d5}
+#progressTrack{background:#c8b78a33}
+#progressFill{background:linear-gradient(90deg,#8f9a6d,#d8b778);box-shadow:0 0 12px #d4b477}
+#toast{background:#24332aee;border-color:#c5a56b88;color:#f2e3c2;border-radius:2px}
+.level-row{border-color:#c2aa7533;color:#eee2c7}
+.level-row small{color:#c3b28d}
