@@ -41,13 +41,16 @@ function buildWorld(){
  const floorSpans=[[0,760],[835,610],[1515,620],[2205,635],[2910,635],[3625,650],[4360,640]];
  floorSpans.forEach(([x,w])=>platform(x,710,w,100,'floor'));
  const ledges=[
-  [210,590,145,'rock'],[430,500,150,'rock'],[650,420,130,'glass'],
-  [900,560,170,'rock'],[1130,465,150,'glass'],[1340,365,150,'float'],
-  [1580,560,160,'rock'],[1810,470,170,'rock'],[2040,380,145,'glass'],
-  [2280,560,180,'rock'],[2520,465,160,'glass'],[2740,355,170,'float'],
-  [2990,560,170,'rock'],[3230,465,170,'rock'],[3460,355,160,'glass'],
-  [3720,555,170,'rock'],[3960,455,180,'glass'],[4200,345,170,'float'],
-  [4460,560,180,'rock'],[4700,450,170,'rock'],[4840,330,130,'glass']
+  // Fourteen deliberate landing shelves: seven hazard-bearing route anchors and
+  // seven alternate-height shelves. Removed redundant intermediate ledges to
+  // create longer sightlines, clearer jumps and more negative space.
+  [430,500,150,'rock'],[650,390,150,'glass'],
+  [900,560,170,'rock'],[1340,350,165,'float'],
+  [1580,560,160,'rock'],[2040,380,155,'glass'],
+  [2280,560,180,'rock'],[2740,355,170,'float'],
+  [2990,560,170,'rock'],[3460,355,165,'glass'],
+  [3720,555,170,'rock'],[4200,345,175,'float'],
+  [4460,560,180,'rock'],[4840,330,140,'glass']
  ];
  ledges.forEach(([x,y,w,kind])=>platform(x,y,w,18,kind));
  const movers=[
@@ -103,7 +106,7 @@ function buildWorld(){
  ];
  for(const route of trails)for(let seg=0;seg<route.length-1;seg++){
   const a=route[seg],b=route[seg+1];
-  for(let n=0;n<4;n++){const t=n/4;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
+  for(let n=0;n<2;n++){const t=n/2;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
  }
  [[735,235],[2065,245],[3430,225],[4555,230]].forEach(([x,y],i)=>relics.push({x,y,got:false,phase:i}));
  [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,520],[1950,330],[2240,410],[2580,285],[3000,470],[3860,315],[4430,400]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
