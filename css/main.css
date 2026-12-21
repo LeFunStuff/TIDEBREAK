@@ -136,3 +136,24 @@ button:focus-visible{outline:2px solid #f1d79e;outline-offset:3px}
  #orientationNotice{display:grid}
 }
 [hidden]{display:none!important}
+
+/* 0.0.2.2 — immersive full-screen landscape presentation */
+html,body{background:#071b22!important}
+body{display:block!important;background:radial-gradient(ellipse at 52% 40%,#16434a 0%,#0a2931 52%,#06171e 100%)!important}
+#frame{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;background:#0a2931!important;box-shadow:none!important}
+#frame:before{inset:7px;border-color:#d9c99a20}
+#frame:after{background:linear-gradient(180deg,#061a2140,transparent 20%,transparent 78%,#061a2160);border:0}
+#world{width:100%;height:100%;object-fit:fill}
+@media(max-width:760px) and (orientation:landscape){
+ #hud{padding:9px 12px;gap:6px}
+ #zoneTag{top:9px;min-width:0;padding:4px 9px}
+ #zoneTag strong{font-size:12px}
+ .readout{min-width:48px;padding:5px 6px}
+ .readout b{font-size:10px}
+ #foot{bottom:7px;left:9px;right:9px}
+ #progressTrack{bottom:43px}
+ #mobile{bottom:51px}
+}
+@media(max-width:760px) and (orientation:portrait) and (pointer:coarse){
+ #frame{filter:blur(5px);opacity:.25}
+}
