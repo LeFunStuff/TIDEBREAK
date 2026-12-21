@@ -184,7 +184,7 @@ function physics(){
  // Environmental forces are sampled at the player's centre for stable boundary behaviour.
  const cx=p.x+p.w*.5,cy=p.y+p.h*.5;
  let water=null,current=null,submersion=0;
- for(const w of waterPockets){const horizontal=Math.max(0,Math.min(p.x+p.w,w.x+w.w)-Math.max(p.x,w.x));if(horizontal>0&&p.y+p.h>w.y&&p.y<w.y+w.h){water=w;submersion=clamp((p.y+p.h-w.y)/p.h,0,1);break}}
+ for(const w of waterPockets){const horizontal=Math.max(0,Math.min(p.x+p.w,w.x+w.w)-Math.max(p.x,w.x));const vertical=Math.max(0,Math.min(p.y+p.h,w.y+w.h)-Math.max(p.y,w.y));if(horizontal>0&&vertical>0){water=w;submersion=clamp(horizontal/p.w,0,1)*clamp(vertical/p.h,0,1);break}}
  for(const f of currents)if(cx>=f.x&&cx<=f.x+f.w&&cy>=f.y&&cy<=f.y+f.h){current=f;break}
  if(water&&submersion>0){const drag=lerp(1,water.drag,submersion);p.vx*=drag;p.vy=p.vy*drag+water.lift*submersion}
  if(current){p.vx+=current.dx*(.75+Math.sin(tick*.02+current.phase)*.25);p.vy+=current.dy}
