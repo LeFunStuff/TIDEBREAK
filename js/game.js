@@ -517,9 +517,9 @@ function drawPlayer(){
  const speed=Math.min(1,Math.abs(p.vx)/8),submerged=waterPockets.some(w=>p.x+p.w>w.x&&p.x<w.x+w.w&&p.y+p.h>w.y&&p.y<w.y+w.h);
  const state=p.dashFrames>0?'dash':submerged?'swim':p.wall&&!p.ground?'wall':!p.ground?(p.vy< -2?'rise':p.vy>2?'fall':'apex'):speed>.08?'run':'idle';
  const stride=Math.sin(tick*.24)*speed+(state==='idle'?Math.sin(tick*.055)*.12:0);
- if(spriteSheet.complete&&spriteSheet.naturalWidth>=640){
+ if(spriteSheet.complete&&spriteSheet.naturalWidth>=704){
   let frame=0;
-  if(state==='run')frame=2+(Math.floor(tick/6)%4);else if(state==='rise')frame=6;else if(state==='fall'||state==='wall')frame=7;else if(state==='dash')frame=8;else if(p.landFrames>0)frame=9;else if(state==='idle'&&tick%210>202)frame=1;
+  if(state==='run')frame=2+(Math.floor(tick/6)%4);else if(state==='swim')frame=10;else if(state==='rise')frame=6;else if(state==='fall'||state==='wall')frame=7;else if(state==='dash')frame=8;else if(p.landFrames>0)frame=9;else if(state==='idle'&&tick%210>202)frame=1;
   ctx.save();ctx.translate(lerp(p.prevX??p.x,p.x,renderAlpha)+p.w/2,lerp(p.prevY??p.y,p.y,renderAlpha)+p.h/2);
   const bob=state==='idle'?Math.sin(tick*.045)*1.2:state==='run'?Math.abs(Math.sin(tick*.24))*1.2:0;
   ctx.translate(0,bob);ctx.scale(p.face,1);ctx.globalAlpha=p.invuln>0&&Math.floor(tick/4)%2===0?.35:1;
