@@ -227,11 +227,11 @@ function input(){
  if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
   if(p.wall&&!p.ground){p.vx=-p.wall*10.8;p.face=-p.wall;p.vy=-13.1;p.jumps=1}
   else{p.vy=p.jumps===0||p.ground||p.coyote>0?-14.4:-12.4;p.jumps++}
-  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.dashReady=true;p.dashCooldown=0;p.squash=-.6;
+  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;if(p.jumps===1){p.dashReady=true;p.dashCooldown=0}p.squash=-.6;
   tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#e7d9b5',6,2)
  }
  // Directional dash: horizontal by default; hold up to dash vertically.
- if((tap.ShiftLeft||tap.ShiftRight)&&p.dashCooldown<=0){p.dashFrames=9;p.dashCooldown=42;if(up){p.vy=-18.5;p.vx*=.22}else{p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.22}p.dashReady=false;
+ if((tap.ShiftLeft||tap.ShiftRight)&&p.dashReady&&p.dashCooldown<=0){p.dashFrames=9;p.dashCooldown=42;if(up){p.vy=-18.5;p.vx*=.22}else{p.vx=(left&&!right?-1:right&&!left?1:p.face)*18.5;p.vy*=.22}p.dashReady=false;
   tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#c9a56a',13,5)
  }
  if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.84;p.vy=Math.max(p.vy,-2)}}
