@@ -112,6 +112,40 @@ try {
   assert.deepEqual(errors, [], 'Browser should not emit uncaught page errors');
   console.log(JSON.stringify({ assets, layout, canvasStats, phoneLayout, portraitOrientationPrompt: orientation, errors }, null, 2));
   await portrait.close();
+
+  // The visual workshop must load the exact same runtime-authored world and expose editable data.
+  const editorPage = await desktop.newPage();
+  editorPage.on('pageerror', error => errors.push('editor: '+error.message));
+  editorPage.on('console', message => { if(message.type()==='error') errors.push('editor console: '+message.text()); });
+  await editorPage.goto('http://127.0.0.1:4173/tools/level-editor.html', { waitUntil: 'networkidle' });
+  await editorPage.waitForFunction(() => document.querySelector('#status')?.textContent.startsWith('CONNECTED'), null, { timeout: 12000 });
+  const editorState = await editorPage.evaluate(() => {
+    const frame = document.querySelector('#runtime');
+    const api = frame.contentWindow.TIDEBREAK_EDITOR;
+    const data = api.getLayout();
+    const diagnostics = frame.contentWindow.TIDEBREAK_DIAGNOSTICS;
+    const before = data.platforms[1].x;
+    data.platforms[1].x = before + 7;
+    api.applyLayout(data, false);
+    const after = api.getLayout().platforms[1].x;
+    return {
+      version: data.version,
+      world: data.world,
+      counts: Object.fromEntries(Object.entries(data).filter(([,v]) => Array.isArray(v)).map(([k,v]) => [k,v.length])),
+      floorless: diagnostics.floorless,
+      editorApi: typeof api.applyLayout === 'function' && typeof api.validate === 'function',
+      dragEditRoundTrip: after - before
+    };
+  });
+  assert.equal(editorState.version, '0.0.3.1');
+  assert.deepEqual(editorState.world, { width: 25000, height: 2400 });
+  assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
+  assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
+  assert.equal(editorState.dragEditRoundTrip, 7, 'Editor edits must reach the game runtime');
+  assert.ok(editorState.counts.platforms >= 25 && editorState.counts.moving >= 10);
+  await editorPage.screenshot({ path: 'artifacts/tidebreak-level-editor.png', fullPage: true });
+  assert.deepEqual(errors, [], 'Browser should not emit uncaught page errors');
+  await editorPage.close();
   await desktop.close();
 } finally {
   await browser.close();
