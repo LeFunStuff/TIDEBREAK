@@ -101,10 +101,10 @@ function buildWorld(){
  const trails=[
   [[145,555],[280,455],[510,390],[690,470],[820,555]],
   [[940,520],[1100,390],[1290,315],[1450,430],[1540,535]],
-  [[1640,520],[1810,400],[2010,335],[2180,450],[2260,535]],
-  [[2350,515],[2520,390],[2700,310],[2860,430],[2960,535]],
+  [[1640,520],[1810,400],[2010,335],[2150,410],[2260,535]],
+  [[2350,515],[2520,390],[2700,310],[2860,340],[2960,535]],
   [[3060,520],[3230,390],[3420,310],[3590,430],[3690,535]],
-  [[3790,515],[3960,385],[4140,300],[4310,425],[4410,535]],
+  [[3790,515],[3960,385],[4140,300],[4310,355],[4410,535]],
   [[4500,515],[4680,380],[4850,285],[4950,430]]
  ];
  for(const route of trails)for(let seg=0;seg<route.length-1;seg++){
@@ -222,6 +222,7 @@ function buildPlatformCache(){
 
 buildPlatformCache();
 window.addEventListener('resize',()=>{resizeCanvas();syncOrientation()},{passive:true});
+window.visualViewport?.addEventListener('resize',()=>{resizeCanvas();syncOrientation()},{passive:true});
 function notify(s){ui.toast.textContent=s;ui.toast.style.opacity=1;toastTimer=135}
 function syncHud(){if(runShards>best){best=runShards;persistSave()}ui.shards.textContent=String(runShards).padStart(3,'0');ui.relics.textContent=relics.filter(r=>r.got).length+'/'+relics.length;const seedNode=$('seeds');if(seedNode)seedNode.textContent=runSeeds+'/'+SEEDS_REQUIRED;ui.best.textContent=String(best)}
 function startAudio(){
