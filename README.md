@@ -139,3 +139,4 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Replay results include sampled player telemetry, frames executed, respawn count, final progression and final player state. Replays are capped at 3,600 frames and accept only bounded movement actions.
 - The Lab's version and exported layout filename now identify 0.0.3.5. Production replay is available from the Routes panel.
 - Automated browser and integration tests must cover replay API bounds, action trace handling, deterministic reset and a known safe short route before merge. Physical Android testing remains required for final device sign-off.
+
