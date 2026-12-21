@@ -75,3 +75,13 @@ assert.ok(css.includes('#world{position:absolute;inset:0;width:100%;height:100%;
 assert.ok(source.includes('VW=VH*aspect'));
 assert.ok(source.includes('sweptHazard(h)'),'Hazards must use swept collision, including dash movement');
 console.log('TIDEBREAK 25,000 × 4,800 WU placement audit passed.',report);
+
+const lab=readFileSync(new URL('../tools/dev-lab.html',import.meta.url),'utf8');
+assert.match(lab,/TIDEBREAK_EDITOR/,'Development Lab must connect to the real runtime editor API');
+assert.match(lab,/getLayout\(\)/,'Development Lab must read the runtime world arrays');
+assert.match(lab,/applyLayout\(layout,false\)/,'Development Lab must apply edits to the runtime');
+assert.match(lab,/function step\(s,action,world\)/,'Development Lab must include a deterministic physics sandbox');
+assert.match(lab,/function dedupe\(arr,max\)/,'Development Lab must deduplicate route-search states');
+assert.match(lab,/flowRings/,'Route search must model Flow Gate dash restoration');
+assert.match(lab,/NOT A VERIFIED LANDING/,'Route search must distinguish candidate paths from verified routes');
+assert.match(html,/tools\/dev-lab\.html/,'Game title screen must link to the Development Lab');
