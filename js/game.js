@@ -168,7 +168,7 @@ function validateWorldLayout(){
 }
 
 const placementReport=validateWorldLayout();
-window.TIDEBREAK_DIAGNOSTICS={worldUnit:'WU',levelLength:WORLD,cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
+window.TIDEBREAK_DIAGNOSTICS={version:'0.0.3.1',worldUnit:'WU',levelLength:WORLD,worldHeight:WORLD_HEIGHT,floorless:!platforms.some(p=>p.kind==='floor'),cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -422,15 +422,20 @@ function drawSky(){
   {base:665,amp:34,step:8,rate:.21,color:'#142f2e',peaks:315}
  ];
  for(let li=0;li<layers.length;li++){
-  const L=layers[li],shift=cam*L.rate;
-  ctx.beginPath();ctx.moveTo(0,VH);
+  const L=layers[li],shift=cam*L.rate,points=[];
+  // Floating reef shelves, not a solid foreground band: the lower world must read as open water.
   for(let x=-20;x<=VW+20;x+=L.step){
    const wx=x+shift,undulation=Math.sin(wx*.003+li*1.7)*L.amp+Math.sin(wx*.008-li)*L.amp*.28;
-   const ridge= Math.pow(Math.max(0,Math.sin(wx*.0017+li*2.1)),5)*L.peaks;
+   const ridge=Math.pow(Math.max(0,Math.sin(wx*.0017+li*2.1)),5)*L.peaks;
    const y=L.base+undulation-ridge-camY*(.08+li*.035);
-   if(x===-20)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   points.push([x,y]);
   }
-  ctx.lineTo(VW,VH);ctx.closePath();ctx.fillStyle=L.color;ctx.fill();
+  if(points.length){
+   ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+   for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+   for(let i=points.length-1;i>=0;i--){const [x,y]=points[i];ctx.lineTo(x,y+92+Math.sin(x*.009+li)*24)}
+   ctx.closePath();ctx.fillStyle=L.color;ctx.fill();
+  }
  }
  // Tiny distant window lights make the ruins feel inhabited by history.
  for(let i=0;i<22;i++){const x=(i*173-cam*.17+WORLD*2)%(WORLD+300)-cam*.0;const sx2=x-cam*.17;if(sx2<0||sx2>VW)continue;const y=420+(i%5)*39+Math.sin(i*4)*15;ctx.globalAlpha=.12+(Math.sin(tick*.025+i)*.04);ctx.fillStyle=i%4===0?'#eac78b':'#b2d4ad';ctx.fillRect(sx2,y,3,6)}
