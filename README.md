@@ -16,13 +16,13 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - Gameplay placements are authored against real surfaces and route beats; a runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
-- The interface now has a title flow, a one-level campaign selector, settings for audio/reduced effects, responsive 16:9 gameplay framing and local settings/best-score/completion storage.
+- The interface now has a title flow, a one-level campaign selector, settings for audio/reduced effects, aspect-correct responsive viewport for portrait and landscape and local settings/best-score/completion storage.
 - Only Level 01 is playable. The other 49 campaign levels are planned, not implemented.
 - Browser playthrough, physical Android testing and measured performance profiling remain outstanding.
 
 ## World Units
 
-World Units (WU) are abstract game-space coordinates, not metres and not device pixels. At camera zoom 1, the logical camera view is 1,440 WU wide × 810 WU high. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
+World Units (WU) are abstract game-space coordinates, not metres and not device pixels. At camera zoom 1, the 16:9 landscape reference view is 1,440 WU wide × 810 WU high; portrait layouts narrow the logical camera width while keeping world geometry unchanged. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
 
 - Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths.
 - Future standard level: 25,000 WU ≈ 17.36 logical viewport widths.
