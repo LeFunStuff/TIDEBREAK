@@ -44,7 +44,7 @@ function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*7,sp=1+M
 function notice(s){toast=s;toastT=120}
 function hud(){ui.count.textContent=gems.filter(x=>x.got).length+' / '+gems.length;ui.relic.textContent=secrets.filter(x=>x.got).length+' / '+secrets.length}
 function respawn(){p.x=checkpoint;p.y=520;p.vx=p.vy=0;p.dash=0;p.trail=[];shake=9;burst(p.x+15,p.y+20,'#ff9b9b',18);notice('BACK TO THE LAST ANCHOR')}
-function begin(){state='play';ui.overlay.style.display='none';p.x=checkpoint;p.y=520;p.vx=p.vy=0;sound(520,.15);notice('THE DRIFT — FIND YOUR FLOW')}
+function begin(){if(state==='win'){checkpoint=90;anchors.forEach((a,i)=>a.active=i===0);gems.forEach(s=>s.got=false);secrets.forEach(r=>r.got=false);hud()}state='play';ui.overlay.style.display='none';p.x=checkpoint;p.y=520;p.vx=p.vy=0;sound(520,.15);notice('THE DRIFT — FIND YOUR FLOW')}
 function pause(){if(state==='play'){state='pause';ui.pause.textContent='▶ RESUME';ui.overlay.style.display='grid';ui.title.textContent='TAKE A BREATH';ui.overlay.querySelector('h1').innerHTML='FLOW <span>PAUSED</span>';ui.desc.textContent='Your current is waiting. Jump back in whenever you are ready.';ui.start.textContent='RESUME RUN'}else if(state==='pause'){state='play';ui.overlay.style.display='none';ui.pause.textContent='Ⅱ PAUSE'}}
 function reset(){respawn();notice('RUN RESET')}
 function input(){
