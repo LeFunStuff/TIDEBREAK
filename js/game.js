@@ -209,7 +209,7 @@ window.TIDEBREAK_EDITOR={
  validate(){return validateWorldLayout()},
  // Development Lab bridge: observe and control the real production simulation.
  getRuntimeState(){
-  return {version:'0.0.3.6',mode,tick,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,dashBuffer:player.dashBuffer,invuln:player.invuln},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
+  return {version:'0.0.3.6',mode,tick,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,dashBuffer:player.dashBuffer,invuln:player.invuln},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},checkpoint:{index:checkpoints.findIndex(c=>c.active),x:player.spawnX,y:player.spawnY,persisted:Number.isInteger(saveData.checkpointIndex)},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
  },
  startLiveTest(){if(mode!=='play')begin();return this.getRuntimeState()},
  setLabInput(action,pressed){
