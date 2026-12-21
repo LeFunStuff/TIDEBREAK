@@ -8,7 +8,7 @@ assert.match(source,/function buildWorld\(\)/);
 assert.match(source,/function validateWorldLayout\(\)/);
 assert.match(source,/TIDEBREAK_EDITOR=/,'Runtime must expose the Level Workshop editing API');
 assert.match(source,/version:'0\.0\.3\.1'/,'Runtime build identity must match 0.0.3.1');
-assert.match(source,/Floating reef shelves, not a solid foreground band/,'Backdrop must not visually read as a continuous floor');
+assert.match(source,/Discrete distant reef outcrops leave open water visible between and beneath them/,'Backdrop must not visually read as a continuous floor');
 assert.match(source,/ring.cooldown=tick\+360/);
 assert.match(source,/cp.snapshot=\{shards:/);
 assert.match(source,/function respawn\(\)\{const cp=checkpoints.find\(c=>c.active\)/);
