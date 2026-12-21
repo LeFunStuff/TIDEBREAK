@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.1 — The Expanded Driftng Current  
+**Development build:** 0.0.3.2 — The Expanded Driftng Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -77,7 +77,7 @@ These checks do not replace hands-on gameplay testing. Verify keyboard, touch, m
 A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. The 0.0.2.3 browser workflow passed on the previous branch, and its landscape/portrait screenshots have been reviewed. This is browser smoke coverage, not a substitute for target-device playtesting.
 
 
-## 0.0.3.0 — The Illustrated Drift Rebuild (superseded by 0.0.3.1)
+## 0.0.3.0 — The Illustrated Drift Rebuild (superseded by 0.0.3.2)
 
 This pass replaces the accumulated responsive stylesheet with one coherent layout system and expands the original environmental art.
 
@@ -102,9 +102,21 @@ This pass replaces the accumulated responsive stylesheet with one coherent layou
 
 The work remains on the feature branch and the draft PR; main has not been changed.
 
-## 0.0.3.1 — Level Workshop and authored-layout editing
+## 0.0.3.2 — Level Workshop and authored-layout editing
 
 - Added `tools/level-editor.html`, a browser-based whole-world map and object inspector for Level 01.
 - The editor reads the same live runtime layout, shows all 25,000 × 2,400 WU, displays every supported gameplay object category, supports drag repositioning and numeric edits, validates changes, saves a device-local layout, and imports/exports JSON for review and source control.
 - The runtime now exposes a read-only layout snapshot and an editor API. Saved local layout overrides are applied before collision indexing and rendering caches are built.
 - The editor deliberately distinguishes a structural placement pass from proof of playability; edited layouts still need a traversal test.
+
+
+## 0.0.3.2 — Character, hazard, sound and touch overhaul
+
+- Replaced the previous traveller sprite with a new authored 12-pose hooded reef-runner atlas, including idle, blink, run, rise, fall, dash, landing and swim poses.
+- Added a dedicated hazard atlas for coral spikes and three distinct abyssal creatures.
+- Rebuilt mobile controls around a left analogue joystick (horizontal movement plus up-direction intent), with a large jump button and separate dash button on the right. Fullscreen is a dedicated upper utility control, away from the dash button.
+- Added layered event-specific sound cues for jumps, dashes, shard pickups, seeds and checkpoints, retaining the low-cost synthesized ambience.
+- Reduced particle caps on low-effects devices and trimmed decorative simulation counts.
+- Reworked platform cache canvases to store only the vertical span containing platforms in each horizontal chunk. The previous full-height chunk canvases could allocate hundreds of megabytes on mobile browsers.
+- Added a dedicated fullscreen control with graceful fallback when the browser does not permit fullscreen.
+- Real Android touch testing, audio checks and measured frame-time profiling remain outstanding.
