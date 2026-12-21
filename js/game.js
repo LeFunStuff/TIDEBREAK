@@ -8,7 +8,7 @@ const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.
 const propSheet=new Image();propSheet.src='assets/reef-props.svg';
 const environmentSheet=new Image();environmentSheet.src='assets/drift-environment-atlas.svg';
 window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=768,width:spriteSheet.naturalWidth},hazards:{loaded:hazardSheet.complete&&hazardSheet.naturalWidth>=256,width:hazardSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth},environment:{loaded:environmentSheet.complete&&environmentSheet.naturalWidth>=1024,width:environmentSheet.naturalWidth,height:environmentSheet.naturalHeight}});
-window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.2',world:{width:WORLD,height:WORLD_HEIGHT},viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),moving:moving.map(p=>({x:p.baseX,y:p.baseY,w:p.w,h:p.h,ampX:p.ampX,ampY:p.ampY})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),springs:springs.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),currents:currents.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),waterPockets:waterPockets.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),flowRings:flowRings.map(o=>({x:o.x,y:o.y,r:o.r})),shards:shards.map(o=>({x:o.x,y:o.y})),relics:relics.map(o=>({x:o.x,y:o.y})),tideSeeds:tideSeeds.map(o=>({x:o.x,y:o.y})),checkpoints:checkpoints.map(o=>({x:o.x,y:o.y,w:o.surface?.w||0}))});
+window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.3',world:{width:WORLD,height:WORLD_HEIGHT},viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),moving:moving.map(p=>({x:p.baseX,y:p.baseY,w:p.w,h:p.h,ampX:p.ampX,ampY:p.ampY})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),springs:springs.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),currents:currents.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),waterPockets:waterPockets.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h})),flowRings:flowRings.map(o=>({x:o.x,y:o.y,r:o.r})),shards:shards.map(o=>({x:o.x,y:o.y})),relics:relics.map(o=>({x:o.x,y:o.y})),tideSeeds:tideSeeds.map(o=>({x:o.x,y:o.y})),checkpoints:checkpoints.map(o=>({x:o.x,y:o.y,w:o.surface?.w||0}))});
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
@@ -172,7 +172,7 @@ function validateWorldLayout(){
 }
 
 const placementReport=validateWorldLayout();
-window.TIDEBREAK_DIAGNOSTICS={version:'0.0.3.2',worldUnit:'WU',levelLength:WORLD,worldHeight:WORLD_HEIGHT,floorless:!platforms.some(p=>p.kind==='floor'),cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
+window.TIDEBREAK_DIAGNOSTICS={version:'0.0.3.3',worldUnit:'WU',levelLength:WORLD,worldHeight:WORLD_HEIGHT,floorless:!platforms.some(p=>p.kind==='floor'),cameraWidth:VW,cameraHeight:VH,campaignLevelLength:CAMPAIGN_LEVEL_LENGTH,progression:{seedsRequired:SEEDS_REQUIRED,seedsTotal:tideSeeds.length,gateUnlocked},placement:placementReport};
 // Static collision broad-phase: bucket platforms once instead of scanning every ledge on every physics tick.
 const COLLISION_CELL=256,collisionBuckets=new Map(),collisionCandidates=[];
 let collisionQueryId=0;
@@ -194,7 +194,7 @@ function queryCollisionCandidates(left,top,right,bottom){
 buildCollisionIndex();
 window.TIDEBREAK_EDITOR={
  getLayout(){const copy=a=>a.map(o=>{const out={};for(const k of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(o[k]))out[k]=o[k];if(Number.isFinite(o.baseX))out.x=o.baseX;if(Number.isFinite(o.baseY))out.y=o.baseY;return out});
-  return {version:'0.0.3.2',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
+  return {version:'0.0.3.3',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
  },
  applyLayout(layout,persist=true){
   if(!layout||typeof layout!=='object')throw new Error('Invalid layout document');
