@@ -38,6 +38,7 @@ assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.tideSeeds, 12);
+assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
 
