@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TIDEBREAK — The Lost Current</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#061522;color:#e9fbff;font:16px system-ui,sans-serif;overflow:hidden}#wrap{height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#123b50,#061522 70%)}canvas{width:min(100vw,1100px);height:auto;max-height:100dvh;aspect-ratio:16/9;object-fit:contain;border:1px solid #2c7180;box-shadow:0 0 60px #00b9c455;background:#082738;touch-action:none}#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(94vw,1050px);display:flex;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000;font-weight:700;gap:8px}#hud span{background:#061522aa;border:1px solid #4ba9b477;padding:7px 11px;border-radius:10px}#help{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);font-size:12px;color:#b5dce5;background:#061522bb;padding:6px 10px;border-radius:8px;text-align:center;white-space:nowrap}.touch{display:none;position:fixed;bottom:24px;gap:12px}.touch button{width:58px;height:58px;border-radius:50%;border:1px solid #8be7ef88;background:#0b526a99;color:white;font-size:22px;touch-action:none}#lefts{left:18px}#rights{right:18px}@media(pointer:coarse){.touch{display:flex}#help{bottom:90px}}
+</style>
+</head>
+<body><div id="wrap"><canvas id="game" width="960" height="540" aria-label="Tidebreak platform game"></canvas></div>
+<div id="hud"><span id="level">LEVEL 1 / 5</span><span id="collect">✦ 0 / 0</span><span id="status">THE SUNKEN SHORE</span></div>
+<div id="help">MOVE: A / D or ← → &nbsp; JUMP: SPACE / ↑ &nbsp; DASH: SHIFT &nbsp; M: SOUND</div>
+<div class="touch" id="lefts"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button></div><div class="touch" id="rights"><button data-key="Space">⬆</button><button data-key="ShiftLeft">✦</button></div>
+<script>
+(()=>{
+const c=document.getElementById('game'),g=c.getContext('2d'),W=960,H=540;
+const hud={level:document.getElementById('level'),collect:document.getElementById('collect'),status:document.getElementById('status')};
+const levels=[
+{name:'THE SUNKEN SHORE',sky:'#0b3548',floor:'#1b7180',platforms:[[0,470,960,70],[150,385,150,18],[365,320,130,18],[570,390,150,18],[790,315,120,18]],gems:[[215,350],[425,285],[630,355],[840,280],[490,435]],goal:[900,415],secret:[48,420],kind:'tide'},
+{name:'KELPWOOD CANOPY',sky:'#123d3c',floor:'#397b59',platforms:[[0,470,960,70],[90,390,110,18],[260,320,120,18],[440,250,130,18],[640,330,130,18],[820,250,100,18]],gems:[[140,355],[310,285],[500,215],[700,295],[870,215],[545,440]],goal:[900,415],secret:[480,205],kind:'bounce'},
+{name:'THE GLASS CAVERNS',sky:'#252b58',floor:'#555b9a',platforms:[[0,470,960,70],[120,390,120,18],[300,315,100,18],[470,385,100,18],[630,290,110,18],[810,375,100,18]],gems:[[170,355],[350,280],[520,350],[680,255],[860,340],[470,435]],goal:[900,415],secret:[920,220],kind:'crystal'},
+{name:'STORM ENGINE',sky:'#49304e',floor:'#95617c',platforms:[[0,470,960,70],[100,365,120,18],[290,270,120,18],[490,360,110,18],[680,260,120,18],[850,355,80,18]],gems:[[150,330],[340,235],[540,325],[730,225],[890,320],[470,435]],goal:[900,415],secret:[45,300],kind:'wind'},
+{name:'THE HEART OF THE DEEP',sky:'#103b50',floor:'#2c8b91',platforms:[[0,470,960,70],[110,380,120,18],[290,300,110,18],[455,220,110,18],[620,300,110,18],[800,380,100,18]],gems:[[160,345],[340,265],[505,185],[670,265],[845,345],[480,435],[930,210]],goal:[900,415],secret:[480,180],kind:'final'}
+];
+let li=0,keys={},player={x:55,y:420,vx:0,vy:0,w:26,h:34,ground:false,air:0,dash:0,face:1},gems=[],taken=0,secretFound=false,mode='title',muted=false,particles=[],enemies=[],cam=0,toast='',toastT=0;
+let ac=null;
+function sound(f=440,d=.08,type='sine'){if(muted)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();let o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.08,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){toast=t;toastT=130}
+function load(n){li=n;let l=levels[li];player={x:55,y:420,vx:0,vy:0,w:26,h:34,ground:false,air:0,dash:0,face:1};gems=l.gems.map(([x,y])=>({x,y,got:false}));taken=0;secretFound=false;enemies=li===1||li===3?[{x:550,y:438,vx:1.2,min:490,max:730}]:[];mode='play';hud.level.textContent='LEVEL '+(li+1)+' / 5';hud.status.textContent=l.name;updateHud()}
+function updateHud(){hud.collect.textContent='✦ '+taken+' / '+gems.length+(secretFound?' + SECRET':'')}
+function reset(){load(li);say('Back into the current!')}
+function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function burst(x,y,col){for(let i=0;i<10;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.7)*5,t:30,col})}
+function input(){let left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,jump=keys.Space||keys.ArrowUp||keys.KeyW;
+ if(left){player.vx-=.72;player.face=-1}if(right){player.vx+=.72;player.face=1}
+ player.vx*=player.ground?.82:.985;player.vx=Math.max(-5.2,Math.min(5.2,player.vx));
+ if(jump&&!player.jHeld){if(player.ground){player.vy=-11.5;player.ground=false;player.air=1;sound(520,.09)}else if(player.air<2){player.vy=-10.2;player.air++;sound(680,.08)}player.jHeld=true}if(!jump)player.jHeld=false;
+ if((keys.ShiftLeft||keys.ShiftRight)&&!player.dHeld&&player.dash<=0){player.vx=player.face*13;player.vy*=.25;player.dash=12;sound(180,.12,'sawtooth')}player.dHeld=!!(keys.ShiftLeft||keys.ShiftRight);
+}
+function update(){if(mode!=='play')return;let l=levels[li];input();
+ if(l.kind==='tide'&&player.y>385)player.vy-=.11;
+ if(l.kind==='wind'&&player.y<450)player.vx+=.035;
+ if(l.kind==='bounce'&&player.y>420&&player.vy>0){player.vy=-13;sound(300,.1)}
+ player.vy=Math.min(13,player.vy+.48);player.x+=player.vx;player.y+=player.vy;if(player.dash>0)player.dash--;
+ player.ground=false;
+ for(let p of l.platforms){let r={x:p[0],y:p[1],w:p[2],h:p[3]};if(rect(player,r)&&player.vy>=0&&player.y+player.h-player.vy<=r.y+8){player.y=r.y-player.h;player.vy=0;player.ground=true;player.air=0}}
+ if(player.x<0)player.x=0;if(player.x+player.w>W)player.x=W-player.w;if(player.y>H+80)reset();
+ for(let q of gems)if(!q.got&&Math.hypot(player.x+13-q.x,player.y+17-q.y)<27){q.got=true;taken++;burst(q.x,q.y,'#a5fff2');sound(760,.08);updateHud()}
+ for(let e of enemies){e.x+=e.vx;if(e.x<e.min||e.x>e.max)e.vx*=-1;if(rect(player,{x:e.x,y:e.y,w:28,h:30})){if(player.vy>1&&player.y+player.h<e.y+17){e.x=-100;player.vy=-8;sound(220,.1)}else reset()}}
+ if(Math.hypot(player.x+13-l.secret[0],player.y+17-l.secret[1])<31&&!secretFound){secretFound=true;burst(l.secret[0],l.secret[1],'#ffe28a');say('SECRET RELIC FOUND!');sound(990,.2);updateHud()}
+ if(rect(player,{x:l.goal[0]-18,y:l.goal[1]-40,w:45,h:65})){if(li<4){load(li+1);say('CURRENT CARRIES YOU FORWARD!')}else{mode='win';sound(880,.3)}}
+ particles=particles.filter(p=>p.t-->0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12}
+ if(toastT>0)toastT--;
+}
+function draw(){let l=levels[li],t=Date.now()/1000;g.clearRect(0,0,W,H);g.fillStyle=l.sky;g.fillRect(0,0,W,H);
+ for(let i=0;i<7;i++){let x=(i*173-(t*12)%173);g.fillStyle='#a4efff12';g.beginPath();g.arc(x+60,100+i%3*90,35+i%2*20,0,7);g.fill()}
+ g.fillStyle='#b4f6f233';g.beginPath();g.ellipse(740,95,180,32,0,0,7);g.fill();
+ // distant silhouettes
+ for(let i=0;i<10;i++){let x=i*110;g.fillStyle='#071e2c88';g.beginPath();g.moveTo(x,470);g.lineTo(x+45,260+(i%3)*35);g.lineTo(x+90,470);g.fill()}
+ for(let p of l.platforms){g.fillStyle=l.floor;g.fillRect(...p);g.fillStyle='#9be8d8';g.fillRect(p[0],p[1],p[2],4);g.fillStyle='#0003';for(let x=p[0]+10;x<p[0]+p[2];x+=24)g.fillRect(x,p[1]+8,3,5)}
+ for(let q of gems)if(!q.got){g.save();g.translate(q.x,q.y);g.rotate(t*1.8);g.fillStyle='#a5fff2';g.shadowColor='#4bffe5';g.shadowBlur=16;g.beginPath();g.moveTo(0,-10);g.lineTo(8,0);g.lineTo(0,10);g.lineTo(-8,0);g.closePath();g.fill();g.restore()}
+ if(!secretFound){g.fillStyle='#ffdc77';g.shadowColor='#ffb52e';g.shadowBlur=15;g.beginPath();g.arc(l.secret[0],l.secret[1],7+Math.sin(t*4)*2,0,7);g.fill();g.shadowBlur=0}
+ // exit beacon
+ g.fillStyle='#e6fffd';g.fillRect(l.goal[0],l.goal[1]-42,4,42);g.fillStyle='#5affd1';g.beginPath();g.arc(l.goal[0]+2,l.goal[1]-42,13+Math.sin(t*4)*3,0,7);g.fill();
+ for(let e of enemies){g.fillStyle='#ff7187';g.beginPath();g.roundRect(e.x,e.y,28,30,8);g.fill();g.fillStyle='#fff';g.fillRect(e.x+6,e.y+8,5,5);g.fillRect(e.x+18,e.y+8,5,5)}
+ // player
+ g.save();g.translate(player.x+13,player.y+17);g.scale(player.face,1);g.fillStyle=player.dash>0?'#fff5a5':'#55d9dc';g.shadowColor='#55eaff';g.shadowBlur=player.dash>0?24:9;g.beginPath();g.roundRect(-12,-16,24,32,8);g.fill();g.shadowBlur=0;g.fillStyle='#073448';g.fillRect(2,-7,5,5);g.fillStyle='#d5ffff';g.fillRect(-7,5,12,4);g.restore();
+ for(let p of particles){g.globalAlpha=p.t/30;g.fillStyle=p.col;g.fillRect(p.x,p.y,4,4)}g.globalAlpha=1;
+ if(toastT){g.fillStyle='#061522cc';g.fillRect(300,90,360,44);g.fillStyle='#fff';g.textAlign='center';g.font='bold 17px system-ui';g.fillText(toast,480,118)}
+ if(mode==='title'||mode==='win'){g.fillStyle='#03121bdc';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#b7fff5';g.font='bold 58px system-ui';g.fillText(mode==='win'?'YOU RESTORED THE TIDE!':'TIDEBREAK',480,190);g.fillStyle='#fff';g.font='22px system-ui';g.fillText(mode==='win'?'The Lost Current is flowing again.':'THE LOST CURRENT',480,235);g.font='17px system-ui';g.fillText(mode==='win'?'All five levels complete — well played!':'Five levels • secrets • momentum • a little magic',480,285);g.fillStyle='#5affd1';g.font='bold 20px system-ui';g.fillText(mode==='win'?'PRESS ENTER TO PLAY AGAIN':'PRESS ENTER OR TAP TO BEGIN',480,365);g.fillStyle='#b9dbe4';g.font='14px system-ui';g.fillText('Find the hidden golden relic in every level.',480,410)}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}loop();
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='KeyM'){muted=!muted;say(muted?'SOUND OFF':'SOUND ON')}if(e.code==='Enter'&&(mode==='title'||mode==='win'))load(0);if(e.code==='KeyR'&&mode==='play')reset();if(e.code==='Escape'&&mode==='play')mode='title'});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('.touch button').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='title'||mode==='win')load(0);keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+c.addEventListener('pointerdown',()=>{if(mode==='title'||mode==='win')load(0)});
+})();
+</script></body></html>
