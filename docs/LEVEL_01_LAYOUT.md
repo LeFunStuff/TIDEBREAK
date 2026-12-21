@@ -18,7 +18,11 @@ These are sub-areas within Region 01, not separate regions.
 ## Authored gameplay geometry
 
 - 7 floor spans form the critical route, with the largest authored gap kept below the validator's 110 WU threshold.
-- 21 upper ledges create optional vertical lines and alternate landing routes.
+- 21 original upper ledges plus 20 additional reef shelves create stacked vertical climbs and alternate landing routes.
+- The active route now includes 12 Tideglass Seeds. Collect any 8 to open the exit seal; all 12 are not required.
+- Four Ancient Relics are optional secret collectibles, separate from the progression requirement.
+- The exit seal is a full-height collision barrier at the final approach and is removed only after the seed threshold is reached.
+- Dash refreshes on a new jump or a Flow Gate; holding Up with Shift performs a vertical dash. Drop-through has been removed.
 - 6 moving platforms bridge selected transitions.
 - 4 springs provide deliberate launch opportunities.
 - 4 Flow Gates reward controlled high-speed traversal and refresh dash.
@@ -58,6 +62,9 @@ The current authored layout passes these checks. They do not prove that every ju
 - [ ] Verify springs do not launch the player into unavoidable hazards.
 - [ ] Verify currents and water volumes feel distinct without removing control.
 - [ ] Confirm checkpoint respawns are safe and face the intended route.
-- [ ] Confirm every shard/relic can be collected and no critical path requires an optional collectible.
+- [ ] Confirm all 12 Tideglass Seeds are reachable and the 8-seed threshold opens the exit seal.
+- [ ] Confirm the exit cannot be bypassed above, below or through the seal.
+- [ ] Confirm the four optional relics are reachable without being required for completion.
+- [ ] Confirm the player cannot chain ground dashes without jumping.
 - [ ] Complete the full level on keyboard.
 - [ ] Complete the full level on Android touch controls.
