@@ -90,7 +90,7 @@ function buildWorld(){
   {x:2460,surface:floorSpans[3]},{x:3820,surface:floorSpans[5]},
   {x:4610,surface:floorSpans[6]}
  ];
- anchors.forEach((a,i)=>checkpoints.push({x:a.x,y:710,active:i===0,surface:a.surface}));
+ anchors.forEach((a,i)=>checkpoints.push({x:a.x,y:710,active:i===0,surface:a.surface,visualX:i===0?a.x+84:a.x}));
  // Collectible trails trace authored arcs through the critical route and optional upper lines.
  const trails=[
   [[145,555],[280,455],[510,390],[690,470],[820,555]],
@@ -486,9 +486,10 @@ function drawWorld(){
  }
  // Checkpoint beacons resemble small tide lanterns.
  for(const cp of checkpoints){
-  ctx.save();ctx.strokeStyle=cp.active?'#e3c58b':'#708c72';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cp.x,cp.y);ctx.lineTo(cp.x,cp.y-67);ctx.stroke();
-  ctx.fillStyle=cp.active?'#f1d49b':'#80977a';ctx.shadowColor=cp.active?'#e5c58a':'transparent';ctx.shadowBlur=cp.active?18:0;ctx.beginPath();ctx.arc(cp.x,cp.y-72,cp.active?10:7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#d7c49b';ctx.globalAlpha=.55;ctx.fillRect(cp.x-10,cp.y-7,20,3);ctx.restore();
+  const beaconX=cp.visualX??cp.x;
+  ctx.save();ctx.strokeStyle=cp.active?'#e3c58b':'#708c72';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(beaconX,cp.y);ctx.lineTo(beaconX,cp.y-67);ctx.stroke();
+  ctx.fillStyle=cp.active?'#f1d49b':'#80977a';ctx.shadowColor=cp.active?'#e5c58a':'transparent';ctx.shadowBlur=cp.active?18:0;ctx.beginPath();ctx.arc(beaconX,cp.y-72,cp.active?10:7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#d7c49b';ctx.globalAlpha=.55;ctx.fillRect(beaconX-10,cp.y-7,20,3);ctx.restore();
  }
  // Tideglass Seeds: warm, petal-cut crystals with a clear collection silhouette.
  for(const s of tideSeeds)if(!s.got&&s.x>cam-30&&s.x<cam+VW+30){
