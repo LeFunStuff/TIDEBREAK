@@ -8,12 +8,24 @@ const errors = [];
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 1 });
   const page = await desktop.newPage();
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push('pageerror: '+error.message));
+  page.on('console', message => { if(message.type()==='error') errors.push('console: '+message.text()); });
+  page.on('requestfailed', request => errors.push('requestfailed: '+request.url()+' '+request.failure()?.errorText));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => {
-    const a = window.TIDEBREAK_ASSET_STATUS?.();
-    return a?.sprite.loaded && a?.tiles.loaded && a?.props.loaded;
-  }, null, { timeout: 15000 });
+  await page.waitForFunction(() => typeof window.TIDEBREAK_ASSET_STATUS === 'function', null, { timeout: 8000 });
+  try {
+    await page.waitForFunction(() => {
+      const a = window.TIDEBREAK_ASSET_STATUS();
+      return a.sprite.loaded && a.tiles.loaded && a.props.loaded;
+    }, null, { timeout: 15000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      assets: window.TIDEBREAK_ASSET_STATUS?.(),
+      script: document.querySelector('script[src]')?.src,
+      assetUrls: ['assets/tide-spirit-sheet.svg','assets/reef-tiles.svg','assets/reef-props.svg'].map(path => new URL(path, location.href).href)
+    }));
+    throw new Error('Art assets did not finish loading: '+JSON.stringify({diagnostics,errors}));
+  }
   const assets = await page.evaluate(() => window.TIDEBREAK_ASSET_STATUS());
   assert.deepEqual(
     [assets.sprite.width, assets.tiles.width, assets.props.width],
