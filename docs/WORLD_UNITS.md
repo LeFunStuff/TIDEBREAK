@@ -1,7 +1,8 @@
 # TIDEBREAK World Unit Standard
 
 **Status:** Canonical coordinate convention for the project  
-**Introduced:** 0.0.2.0 — The Reawakening
+**Introduced:** 0.0.2.0 — The Reawakening  
+**Fixed presentation:** 0.0.2.1 — The Illustrated Current
 
 ## Definition
 
@@ -19,8 +20,8 @@ The coordinate origin is at the top-left of the world. Positive X points right; 
 The landscape reference viewport is 1,440 × 810 units. At camera zoom 1:
 
 - In the 16:9 landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
-- The logical viewport keeps a height of 810 WU and adapts its width to the frame aspect ratio: portrait layouts narrow the visible world width, while wider layouts reveal more horizontal world.
-- At zoom 1, one WU maps to one logical canvas coordinate. The browser scales the logical canvas uniformly to the device viewport.
+- The logical viewport is fixed at 1,440 × 810 WU. The presentation frame preserves 16:9 and scales uniformly to fit available space. If the available screen has a different aspect ratio, unused space becomes letterboxing rather than stretching or cropping the game world. On small touch devices in portrait orientation, gameplay pauses behind a rotate-to-landscape prompt.
+- At zoom 1, one WU maps to one logical canvas coordinate. The browser scales the logical canvas uniformly to the fixed-aspect game frame. It must never stretch the canvas independently on either axis.
 
 The conceptual mapping is:
 
@@ -45,7 +46,7 @@ At zoom 1 in the 16:9 landscape reference viewport:
 - 5,000 WU is approximately 3.47 camera widths.
 - 25,000 WU is approximately 17.36 camera widths.
 
-Portrait play uses a narrower camera width, so the same level naturally spans more screen widths without changing any world coordinates.
+Portrait touch play is paused and asks for landscape orientation. Returning to landscape resumes the same camera, player position, physics state and level progress.
 
 This is a screen-space comparison, not a statement about real-world distance.
 
