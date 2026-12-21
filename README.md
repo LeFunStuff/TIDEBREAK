@@ -13,11 +13,11 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 ## Current development status
 
 - Level 01 has been re-authored as a 5,000 WU course.
-- Gameplay placements are authored against real surfaces and route beats; a runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
+- Gameplay placements are authored against real surfaces and route beats; the latest layout pass reduces upper ledges from 21 to 14 and shards from 108 to 54 to create longer sightlines and less clutter. A runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
-- The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy.
+- The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy. A 0.0.3.0 responsive composition pass gives brand, chapter and stats separate layout columns and adds a compact short-landscape phone arrangement.
 - The game uses a fixed 810 WU vertical camera span with an adaptive horizontal view. Landscape screens are filled edge-to-edge without letterbox side panels; wider screens simply reveal more of the same world. Device resizing never changes the 5,000 WU level geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
 - Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
 - The traveller is now rendered from an original 11-frame SVG sprite sheet, with all pose transforms corrected and centred (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
