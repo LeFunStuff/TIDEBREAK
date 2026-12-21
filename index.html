@@ -193,7 +193,7 @@ function physics(){
  const stepX=totalX/steps,stepY=totalY/steps;
  const skipPlatforms=p.drop>0;
  let landedOn=null,wall=0;
- const isSkipped=s=>skipPlatforms&&s.y>=oldY-2;
+ const isSkipped=s=>skipPlatforms&&s===p.dropSurface&&p.y<s.y+s.h;
  for(let step=0;step<steps;step++){
   const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
   const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
