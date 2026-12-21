@@ -17,8 +17,8 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
-- The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy. A 0.0.3.0 responsive composition pass gives brand, chapter and stats separate layout columns and adds a compact short-landscape phone arrangement.
-- The game uses a fixed 810 WU vertical camera span with an adaptive horizontal view. Landscape screens are filled edge-to-edge without letterbox side panels; wider screens simply reveal more of the same world. Device resizing never changes the 5,000 WU level geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
+- The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy. A responsive composition pass gives brand, chapter and stats separate layout columns and adds a compact short-landscape phone arrangement.
+- The world is 25,000 × 2,400 WU. The camera retains an 810 WU vertical view at the reference scale and adapts its horizontal span to the viewport; it follows the player vertically through the taller level. Device resizing never changes world geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
 - Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
 - The traveller is now rendered from an original 11-frame SVG sprite sheet, with all pose transforms corrected and centred (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
 - The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
@@ -31,7 +31,7 @@ The 0.0.2.2 art pass builds on TIDEBREAK's own storybook reef look: deep blue-gr
 
 ## World Units
 
-World Units (WU) are abstract game-space coordinates, not metres and not device pixels. The camera keeps an 810 WU vertical span and adapts its horizontal view to the available landscape aspect ratio; a 16:9 display sees 1,440 WU horizontally. Wider screens reveal more of the same world, without changing object positions or level length. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
+World Units (WU) are abstract game-space coordinates, not metres and not device pixels. Level 01 spans 25,000 × 2,400 WU. The camera adapts horizontally and follows vertically; a 16:9 reference display sees 1,440 × 810 WU. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md).
 
 - Current Level 01: 25,000 WU ≈ 17.36 logical viewport widths at the 1,440 WU reference camera.
 - Future standard level target: 25,000 WU ≈ 17.36 logical viewport widths.
@@ -74,10 +74,10 @@ These checks do not replace hands-on gameplay testing. Verify keyboard, touch, m
 
 ## Automated visual QA
 
-A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. The 0.0.2.3 browser workflow has passed on the current branch, and its landscape/portrait screenshots have been reviewed. This is browser smoke coverage, not a substitute for target-device playtesting.
+A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. The 0.0.2.3 browser workflow passed on the previous branch, and its landscape/portrait screenshots have been reviewed. This is browser smoke coverage, not a substitute for target-device playtesting.
 
 
-## 0.0.3.0 — The Illustrated Drift Rebuild
+## 0.0.3.0 — The Illustrated Drift Rebuild (superseded by 1.0.3.0)
 
 This pass replaces the accumulated responsive stylesheet with one coherent layout system and expands the original environmental art.
 
@@ -90,7 +90,7 @@ This pass replaces the accumulated responsive stylesheet with one coherent layou
 - Added an original eight-piece illustrated Drift environment atlas (broken arch, carved monolith, coral fan, tide lantern, shell garden, kelp cluster, reef bridge and spiral coral tower). Fourteen landmarks and 28 kelp clusters now dress the route behind gameplay geometry.
 
 ### Level and movement pass
-- Reduced the upper route to 14 deliberate shelves and ordinary shards to 54, preserving the 5,000 WU level length.
+- Reduced the upper route to 14 deliberate shelves and ordinary shards to 54, before the 25,000 WU expansion.
 - Repositioned shard arcs around moving-platform and static-platform surfaces. The placement audit now fails if a collectible is embedded in a solid platform.
 - Increased ground acceleration and braking response, improved air steering and tightened camera follow to make movement feel more immediate. These values still need hands-on playtesting before final sign-off.
 
