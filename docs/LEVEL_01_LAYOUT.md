@@ -22,7 +22,7 @@ These are sub-areas within Region 01, not separate regions.
 - 6 moving platforms bridge selected transitions.
 - 4 springs provide deliberate launch opportunities.
 - 4 Flow Gates reward controlled high-speed traversal and refresh dash.
-- 7 spikes are attached to specific ledge tops with landing margins.
+- 11 spikes are attached to ledge/floor surfaces with landing margins; four are on the critical route to require deliberate jump timing.
 - 4 drones patrol open-air transition spaces.
 - 4 current fields and 2 water volumes introduce environmental movement variation.
 - 5 checkpoints sit on stable floor spans.
