@@ -29,6 +29,7 @@ assert.equal(main.length,30,'Critical route must contain 30 authored reef shelve
 assert.equal(main[0].x,0);
 assert.equal(main.at(-1).x+main.at(-1).w,25000);
 for(let i=1;i<main.length;i++)assert.ok(main[i].x-(main[i-1].x+main[i-1].w)<=460,'Critical route gap exceeds 460 WU');
+for(let i=1;i<main.length;i++)assert.ok(Math.abs(main[i].y-main[i-1].y)<=420,'Critical route elevation change exceeds 420 WU');
 assert.equal(world.checkpoints.length,7,'Checkpoint cadence must cover the full course');
 for(const cp of world.checkpoints)assert.ok(main.some(p=>cp.x>=p.x&&cp.x<=p.x+p.w&&cp.y===p.y),'Checkpoint must sit on a route shelf');
 assert.ok(world.moving.length>=10);
