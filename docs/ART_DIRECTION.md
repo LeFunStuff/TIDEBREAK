@@ -57,3 +57,18 @@ Prefer a smaller number of well-designed, reusable visual assets and strong comp
 ## Asset integrity pass — 0.0.2.3
 
 The first sprite atlas contained invalid SVG transform syntax, which could prevent the character poses from rendering in their intended frame positions. All ten affected transforms have been corrected and each pose is centred within its 64 × 64 cell. Platform atlas sampling now uses a less compressed vertical crop. Environmental prop rendering preserves the source atlas's 4:5 aspect ratio instead of stretching each ruin to fit arbitrary rectangles.
+
+
+## 1.0.3.0 — Expanded vertical composition
+
+Level 01 now spans 25,000 × 2,400 WU and is composed as a floorless vertical reef journey. The five sub-areas each need a distinct silhouette and atmosphere while remaining part of Region 01 — The Drift.
+
+- Compose each camera view around a clear landing target, readable hazard silhouette and one primary route cue. Keep collectible trails legible without turning them into visual noise.
+- Use elevation changes to reveal distant architecture, deep water columns, kelp canopies and shafts of light. Avoid repeating one platform-and-ruin silhouette across the entire level.
+- Major reef shelves are stable, high-contrast gameplay surfaces. Optional shelves may be thinner, more translucent or more organic, but their landing faces must remain obvious.
+- Drifters belong in open-water transfer spaces. Thorn growth belongs on platform edges or optional ledges, never hidden behind foreground decoration.
+- Moving platforms, springs and Flow Gates require distinct silhouettes and state feedback. A charged gate must read as traversable; a recharging gate must not falsely imply that it will restore dash.
+- Negative space is intentional: leave clear water around the player, jump arcs, dash paths and landing zones. Do not fill every empty region with kelp, particles or ruins.
+- Keep decoration behind the gameplay plane and cull it by camera. Every region of the level should have a recognisable environmental beat rather than random prop distribution.
+
+The new route's geometry has passed structural and collectible-clearance checks. The visual composition still needs browser screenshot review at desktop and short landscape phone sizes, followed by a real Android playthrough.
