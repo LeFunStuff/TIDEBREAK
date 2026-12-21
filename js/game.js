@@ -287,7 +287,7 @@ function physics(){
   // Horizontal sweep, selecting the nearest crossed face.
   const dx=stepX,fromX=p.x,toX=fromX+dx;
   if(dx!==0){let nearest=Infinity,contact=null;
-   for(const q of candidates){if(isSkipped(q)||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
+   for(const q of candidates){if(p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
     if(dx>0&&fromX+p.w<=q.x+.001&&toX+p.w>=q.x){const d=q.x-(fromX+p.w);if(d<nearest){nearest=d;contact={x:q.x-p.w,side:1}}}
     else if(dx<0&&fromX>=q.x+q.w-.001&&toX<=q.x+q.w){const d=fromX-(q.x+q.w);if(d<nearest){nearest=d;contact={x:q.x+q.w,side:-1}}}
    }
@@ -296,7 +296,7 @@ function physics(){
   // Vertical sweep after horizontal resolution. This prevents corner tunnelling.
   const dy=stepY,fromY=p.y,toY=fromY+dy;
   if(dy!==0){let nearest=Infinity,contact=null;
-   for(const q of candidates){if(isSkipped(q)||p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001)continue;
+   for(const q of candidates){if(p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001)continue;
     if(dy>0&&fromY+p.h<=q.y+.001&&toY+p.h>=q.y){const d=q.y-(fromY+p.h);if(d<nearest){nearest=d;contact={y:q.y-p.h,ground:true,surface:q}}}
     else if(dy<0&&fromY>=q.y+q.h-.001&&toY<=q.y+q.h){const d=fromY-(q.y+q.h);if(d<nearest){nearest=d;contact={y:q.y+q.h,ground:false}}}
    }
