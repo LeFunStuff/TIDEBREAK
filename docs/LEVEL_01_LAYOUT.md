@@ -18,7 +18,7 @@ These are sub-areas within Region 01, not separate regions.
 ## Authored gameplay geometry
 
 - 7 floor spans form the critical route, with the largest authored gap kept below the validator's 110 WU threshold.
-- 21 upper ledges create optional vertical lines and alternate landing routes.
+- 14 upper ledges create deliberate alternate-height routes, with longer sightlines and fewer redundant intermediate landings.
 - 6 moving platforms bridge selected transitions.
 - 4 springs provide deliberate launch opportunities.
 - 4 Flow Gates reward controlled high-speed traversal and refresh dash.
@@ -26,7 +26,7 @@ These are sub-areas within Region 01, not separate regions.
 - 4 drones patrol open-air transition spaces.
 - 4 current fields and 2 water volumes introduce environmental movement variation.
 - 5 checkpoints sit on stable floor spans.
-- 108 shards trace authored movement arcs.
+- 54 shards trace wider, less cluttered authored movement arcs.
 - 12 Tideglass Seeds form the primary objective; collecting any 8 opens the Ancient Seal at the far shore.
 - 4 hidden Ancient Relics reward exploration away from the critical route.
 
@@ -42,7 +42,7 @@ The 0.0.2.1 pass presents this course as a warm, illustrated reef: layered cliff
 - Checkpoints must overlap a stable floor span and respawn at its surface.
 - Moving platforms must remain inside the 5,000 WU level boundary throughout their full motion.
 - Main-route floor gaps must remain within the authored traversal limit.
-- Collectible trails should suggest movement arcs and optional exploration, not form arbitrary evenly spaced rows.
+- Collectible trails should suggest movement arcs and optional exploration, not form arbitrary evenly spaced rows. Keep generous visual clearance around the player, hazards and landing zones; do not fill every empty stretch.
 
 ## Structural validator
 
