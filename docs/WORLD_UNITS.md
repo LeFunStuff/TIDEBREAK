@@ -15,7 +15,7 @@ At zoom 1, the 16:9 landscape reference camera displays 1,440 × 810 WU. The cam
 
 - Landscape canvases fill the available viewport without stretching world objects.
 - The camera adapts its horizontal span to the viewport aspect ratio.
-- The camera can travel vertically through the 2,400 WU level height.
+- The camera can travel vertically through the 4,800 WU level height.
 - Portrait play remains paused behind the rotate-to-landscape prompt on small touch devices.
 
 ## Level scale
