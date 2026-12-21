@@ -1,9 +1,9 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.2.0 — The Reawakening  
+**Development build:** 1.0.3.0 — The Expanded Driftng Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
-**Current level length:** 5,000 World Units (WU)  
+**Current Level 01 dimensions:** 25,000 × 2,400 World Units (WU)  
 **Campaign target:** 5 regions × 10 levels; approximately 25,000 WU per level
 
 TIDEBREAK is an original underwater adventure built around expressive movement, a deep and playful physics system, deliberate platforming, exploration, environmental storytelling and a cohesive visual identity.
@@ -12,20 +12,29 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 
 ## Current development status
 
-- Level 01 has been re-authored as a 5,000 WU course.
-- Gameplay placements are authored against real surfaces and route beats; a runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
+- Level 01 is being rebuilt as a 25,000 WU × 2,400 WU floorless course, with 25 major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
+- Placement validation checks the 25,000 WU boundary, 360 WU maximum critical-route gaps, spike anchoring, checkpoint support, floorlessness and authored route cadence.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
-- The interface now has a title flow, a one-level campaign selector, settings for audio/reduced effects, aspect-correct responsive viewport for portrait and landscape and local settings/best-score/completion storage.
+- The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
+- The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy. A responsive composition pass gives brand, chapter and stats separate layout columns and adds a compact short-landscape phone arrangement.
+- The world is 25,000 × 2,400 WU. The camera retains an 810 WU vertical view at the reference scale and adapts its horizontal span to the viewport; it follows the player vertically through the taller level. Device resizing never changes world geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
+- Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
+- The traveller is now rendered from an original 11-frame SVG sprite sheet, with all pose transforms corrected and centred (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
+- The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
 - Only Level 01 is playable. The other 49 campaign levels are planned, not implemented.
 - Browser playthrough, physical Android testing and measured performance profiling remain outstanding.
 
+## Visual identity
+
+The 0.0.2.2 art pass builds on TIDEBREAK's own storybook reef look: deep blue-green water, warm sunlit stone, mossy greens, antique-brass details, carved ruins, broad kelp, and an expressive tide-spirit traveller. The environment combines original Canvas atmosphere with authored local SVG sprites and tile textures. It does not copy the art, characters, maps or UI of its inspirations.
+
 ## World Units
 
-World Units (WU) are abstract game-space coordinates, not metres and not device pixels. At camera zoom 1, the 16:9 landscape reference view is 1,440 WU wide × 810 WU high; portrait layouts narrow the logical camera width while keeping world geometry unchanged. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
+World Units (WU) are abstract game-space coordinates, not metres and not device pixels. Level 01 spans 25,000 × 2,400 WU. The camera adapts horizontally and follows vertically; a 16:9 reference display sees 1,440 × 810 WU. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md).
 
-- Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths.
-- Future standard level: 25,000 WU ≈ 17.36 logical viewport widths.
+- Current Level 01: 25,000 WU ≈ 17.36 logical viewport widths at the 1,440 WU reference camera.
+- Future standard level target: 25,000 WU ≈ 17.36 logical viewport widths.
 
 ## Run locally
 
@@ -38,7 +47,7 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 | Move | A/D or ←/→ | Left/right |
 | Jump / second air impulse | Space, W or ↑ | Jump |
 | Dash | Shift | Dash |
-| Dive / drop through | S or ↓ | Down |
+| Vertical dash | Hold ↑ + Shift | Hold jump + dash |
 | Pause | Esc or Pause | Pause |
 | Restart | R or Restart | Restart |
 | Audio | M or Audio | Audio |
@@ -48,6 +57,7 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 - `index.html` — static application shell.
 - `css/main.css` — interface and responsive presentation.
 - `js/game.js` — current game runtime, simulation, authored Level 01 and rendering.
+- `assets/` — original Tide-Spirit animation sheet, reef platform tile atlas and environmental prop atlas.
 - `docs/` — world-unit standard, level layout, art direction, story framework, architecture and QA notes.
 - `tests/placement-audit.mjs` — dependency-free structural audit for the authored Level 01 geometry.
 
@@ -55,6 +65,39 @@ The runtime has been separated from the HTML and CSS as the first step toward a 
 
 ## QA
 
+The current 0.0.2.2 source checks cover the responsive camera contract and local sprite/tile assets. They do not replace real-device movement and visual playtesting.
+
 Run `node tests/placement-audit.mjs` from the repository root for a reproducible placement audit. The game also exposes `window.TIDEBREAK_DIAGNOSTICS` in the browser console. Its placement report checks authored gameplay objects and reports whether the current Level 01 layout passes its structural checks.
 
 These checks do not replace hands-on gameplay testing. Verify keyboard, touch, movement feel, collisions, checkpoint recovery, menu flows, audio, portrait/landscape layouts and performance on actual target devices before calling the build release-ready.
+
+
+## Automated visual QA
+
+A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. The 0.0.2.3 browser workflow passed on the previous branch, and its landscape/portrait screenshots have been reviewed. This is browser smoke coverage, not a substitute for target-device playtesting.
+
+
+## 0.0.3.0 — The Illustrated Drift Rebuild (superseded by 1.0.3.0)
+
+This pass replaces the accumulated responsive stylesheet with one coherent layout system and expands the original environmental art.
+
+### Visual and mobile composition
+- Replaced the conflicting sequence of layout overrides with a single responsive stylesheet.
+- The game frame and canvas now fill the actual viewport while the logical camera adapts its horizontal WU span to the viewport aspect ratio.
+- Rebuilt the HUD with independent brand, chapter and statistics regions; the short-height landscape phone layout gives the HUD, progress strip, utility actions and touch controls separate rows/areas.
+- Added safe-area insets and visualViewport resize handling for edge-to-edge phones and browser chrome changes.
+- Landscape touch controls now sit at opposite lower corners, away from the HUD and utility controls. Portrait continues to show the rotate prompt.
+- Added an original eight-piece illustrated Drift environment atlas (broken arch, carved monolith, coral fan, tide lantern, shell garden, kelp cluster, reef bridge and spiral coral tower). Fourteen landmarks and 28 kelp clusters now dress the route behind gameplay geometry.
+
+### Level and movement pass
+- Reduced the upper route to 14 deliberate shelves and ordinary shards to 54, before the 25,000 WU expansion.
+- Repositioned shard arcs around moving-platform and static-platform surfaces. The placement audit now fails if a collectible is embedded in a solid platform.
+- Increased ground acceleration and braking response, improved air steering and tightened camera follow to make movement feel more immediate. These values still need hands-on playtesting before final sign-off.
+
+### Verification
+- JavaScript syntax parsing passed.
+- An isolated build-world check confirms 22 platforms, 6 moving platforms, 15 hazards, 54 shards, 4 relics, 12 Tideglass Seeds, 4 Flow Gates, 5 checkpoints, 14 environment landmarks and 49 kelp clusters.
+- The latest browser QA run includes a dedicated 915 × 412 touch-landscape viewport, checks for independent HUD/control placement, all four art atlases, desktop landscape and portrait orientation handling. Await its result and inspect the phone-landscape screenshot before declaring the layout verified.
+- Physical Android rotation, actual device performance and hands-on movement feel remain outstanding.
+
+The work remains on the feature branch and the draft PR; main has not been changed.

@@ -1,0 +1,44 @@
+name: TIDEBREAK visual and placement QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, '0.0.2.1-visual-overhaul']
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run world placement audit
+        run: node tests/placement-audit.mjs
+      - name: Start local game server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-http.log 2>&1 &
+          echo $! > /tmp/tidebreak-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/tidebreak-http.log
+          exit 1
+      - name: Run desktop and touch browser checks
+        run: node tests/browser-smoke.mjs
+      - name: Upload visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tidebreak-visual-qa
+          path: artifacts/
+          if-no-files-found: warn

@@ -1,63 +1,40 @@
 # Region 01 — The Drift — Level 01 Layout
 
-**Build target:** 0.0.2.0  
-**Length:** 5,000 WU  
-**Status:** Re-authored; structural placement checks pass; hands-on playtest still required.
+**Build target:** 1.0.3.0  
+**Dimensions:** 25,000 WU wide × 2,400 WU high  
+**Status:** Expanded hand-authored route in implementation; structural audit and browser playthrough required before release.
 
-## Route structure
+## World structure
 
-| WU range | Beat | Purpose |
+Level 01 is a continuous journey through five connected sub-areas. It is not a flat corridor and has no continuous floor. The player travels between isolated reef shelves with open water and abyss beneath and between them.
+
+| WU range | Sub-area | Traversal identity |
 | --- | --- | --- |
-| 0–835 | The Sunken Approach | Teach the baseline jump, landing and first optional ledge route. |
-| 835–2,205 | The Kelp Gallery | Introduce water movement, currents and the first moving-platform transitions. |
-| 2,205–3,625 | The Broken Causeway | Combine vertical routes, springs, Flow Gates and more demanding hazard reads. |
-| 3,625–5,000 | The Far Shore | Remix the established movement language and lead toward the level's exit landmark. |
+| 0–5,000 | The Sunken Approach | Establish movement language, broad landings, first currents and safe optional shelves. |
+| 5,000–10,000 | The Kelp Cathedral | More vertical transfers, moving platforms and denser environmental storytelling. |
+| 10,000–15,000 | The Broken Causeway | Larger elevation changes, hazard reads and deliberate Flow Gate lines. |
+| 15,000–20,000 | The Abyssal Gardens | Deep drops, rising routes, optional relic shelves and stronger current control. |
+| 20,000–25,000 | The Far Shore | Remixed traversal, final seed route and the sealed exit landmark. |
 
-These are sub-areas within Region 01, not separate regions.
+## Critical route
 
-## Authored gameplay geometry
-
-- 7 floor spans form the critical route, with the largest authored gap kept below the validator's 110 WU threshold.
-- 21 upper ledges create optional vertical lines and alternate landing routes.
-- 6 moving platforms bridge selected transitions.
-- 4 springs provide deliberate launch opportunities.
-- 4 Flow Gates reward controlled high-speed traversal and refresh dash.
-- 11 spikes are attached to ledge/floor surfaces with landing margins; four are on the critical route to require deliberate jump timing.
-- 4 drones patrol open-air transition spaces.
-- 4 current fields and 2 water volumes introduce environmental movement variation.
-- 5 checkpoints sit on stable floor spans.
-- 108 shards trace authored movement arcs.
-- 4 hidden relics reward exploration away from the critical route.
+- 25 major reef shelves form the critical route across the full 25,000 WU.
+- Each shelf is individually placed with deliberate elevation changes; the course rises and falls through the full vertical range.
+- Main-route horizontal gaps are capped at 360 WU in the structural audit. This is a geometry guardrail, not proof of playability: jump/dash/air-control reachability still requires hands-on playtesting.
+- Alternate ledges create optional high and low paths without blocking critical landing faces.
+- Moving platforms provide selected transfers and alternate routes; they are not used to conceal an otherwise impossible critical gap.
+- No continuous floor spans are allowed. Falling into the abyss returns the player to the latest activated checkpoint.
 
 ## Placement rules
 
-- Gameplay objects are authored from explicit coordinates and support references.
-- Decorative randomness is limited to background dressing; it does not decide platform, hazard, checkpoint or collectible positions.
-- Spikes must remain attached to the named support surface top and preserve margins from its edges.
-- Checkpoints must overlap a stable floor span and respawn at its surface.
-- Moving platforms must remain inside the 5,000 WU level boundary throughout their full motion.
-- Main-route floor gaps must remain within the authored traversal limit.
-- Collectible trails should suggest movement arcs and optional exploration, not form arbitrary evenly spaced rows.
+- Spikes must be anchored to a real platform top with landing clearance.
+- Drifters patrol open-water transfer spaces, not the centre of critical landing shelves.
+- Collectibles must remain inside world bounds and outside solid platform geometry.
+- Checkpoints activate only while grounded on their supported shelf.
+- Pickups remain provisional until a checkpoint is activated. Respawning restores shards, seeds, relics and gate state to that checkpoint snapshot.
+- Flow Gates restore dash only when the player crosses the gate plane. Each gate recharges after 360 simulation ticks (six seconds at 60 Hz).
+- Hazard collision uses swept player movement so high-speed dashes cannot tunnel through hazards.
 
-## Structural validator
+## Validation status
 
-The runtime creates `window.TIDEBREAK_DIAGNOSTICS`. The placement report checks:
-- Static platform and gameplay-object bounds.
-- Full moving-platform travel bounds.
-- Spike-to-platform support and edge margins.
-- Checkpoint-to-floor support.
-- Maximum gap between consecutive main-route floor spans.
-
-The current authored layout passes these checks. They do not prove that every jump is fun, fair or reachable; that requires gameplay testing.
-
-## Playtest checklist
-
-- [ ] Confirm the starting floor and first ledge are immediately readable.
-- [ ] Test every gap with normal movement, jump and dash.
-- [ ] Verify every moving platform can be reached and safely exited.
-- [ ] Verify springs do not launch the player into unavoidable hazards.
-- [ ] Verify currents and water volumes feel distinct without removing control.
-- [ ] Confirm checkpoint respawns are safe and face the intended route.
-- [ ] Confirm every shard/relic can be collected and no critical path requires an optional collectible.
-- [ ] Complete the full level on keyboard.
-- [ ] Complete the full level on Android touch controls.
+The placement audit checks dimensions, floorlessness, route shelf count, maximum authored gap, checkpoint support and object bounds. It cannot replace a full route playthrough on keyboard and Android touch controls. Reachability, hazard fairness, visual sightlines and device performance remain explicit QA gates.
