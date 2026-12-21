@@ -598,7 +598,7 @@ ui.start.addEventListener('click',()=>{if(mode==='pause'){mode='play';ui.veil.st
 ui.pause.addEventListener('click',pause);$('resetBtn').addEventListener('click',()=>{restart();clearInputs();if(mode!=='play'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE'}});
 ui.audio.addEventListener('click',toggleAudio);
 const settingsPanel=document.getElementById('settingsPanel'),levelSelect=document.getElementById('levelSelect');
-function refreshLevelStatus(){const status=document.getElementById('level01Status');if(status)status.textContent=(Array.isArray(saveData.completedLevels)&&saveData.completedLevels.includes('01-01')?'COMPLETED':'AVAILABLE')+' · 5,000 WU';}
+function refreshLevelStatus(){const status=document.getElementById('level01Status');if(status)status.textContent=(Array.isArray(saveData.completedLevels)&&saveData.completedLevels.includes('01-01')?'COMPLETED':'AVAILABLE')+' · 25,000 WU';}
 refreshLevelStatus();
 function updateSettingsLabels(){
  document.getElementById('settingsAudioToggle').textContent='AUDIO: '+(muted?'OFF':'ON');
