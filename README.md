@@ -1,9 +1,9 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.2.3 — The Living Current  
+**Development build:** 1.0.3.0 — The Expanded Driftng Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
-**Current level length:** 5,000 World Units (WU)  
+**Current Level 01 dimensions:** 25,000 × 2,400 World Units (WU)  
 **Campaign target:** 5 regions × 10 levels; approximately 25,000 WU per level
 
 TIDEBREAK is an original underwater adventure built around expressive movement, a deep and playful physics system, deliberate platforming, exploration, environmental storytelling and a cohesive visual identity.
@@ -12,8 +12,8 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 
 ## Current development status
 
-- Level 01 has been re-authored as a 5,000 WU course.
-- Gameplay placements are authored against real surfaces and route beats; the latest layout pass reduces upper ledges from 21 to 14 and shards from 108 to 54 to create longer sightlines and less clutter. A runtime placement validator checks level bounds, spike anchoring, checkpoint support and main-route gaps.
+- Level 01 is being rebuilt as a 25,000 WU × 2,400 WU floorless course, with 25 major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
+- Placement validation checks the 25,000 WU boundary, 360 WU maximum critical-route gaps, spike anchoring, checkpoint support, floorlessness and authored route cadence.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
 - The visual overhaul introduces an illustrated storybook reef environment, layered parallax cliffs, warm sunbeams, carved ruins, broad kelp fronds, textured stone platforms, readable warm-colour collectibles and an original animated tide-spirit traveller.
@@ -33,8 +33,8 @@ The 0.0.2.2 art pass builds on TIDEBREAK's own storybook reef look: deep blue-gr
 
 World Units (WU) are abstract game-space coordinates, not metres and not device pixels. The camera keeps an 810 WU vertical span and adapts its horizontal view to the available landscape aspect ratio; a 16:9 display sees 1,440 WU horizontally. Wider screens reveal more of the same world, without changing object positions or level length. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md) for the coordinate convention, camera mapping and campaign scale.
 
-- Current Level 01: 5,000 WU ≈ 3.47 logical viewport widths.
-- Future standard level: 25,000 WU ≈ 17.36 logical viewport widths.
+- Current Level 01: 25,000 WU ≈ 17.36 logical viewport widths at the 1,440 WU reference camera.
+- Future standard level target: 25,000 WU ≈ 17.36 logical viewport widths.
 
 ## Run locally
 
