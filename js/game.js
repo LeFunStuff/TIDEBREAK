@@ -285,7 +285,17 @@ function physics(){
   const left=Math.min(p.x,p.x+stepX)-3,top=Math.min(p.y,p.y+stepY)-3;
   const right=Math.max(p.x+p.w,p.x+stepX+p.w)+3,bottom=Math.max(p.y+p.h,p.y+stepY+p.h)+3;
   const candidates=queryCollisionCandidates(left,top,right,bottom);
-  // Swept axis resolution handles new contacts. Repeated overlap ejection caused sticky corners.
+  // A single previous-position recovery handles platform carry into nearby geometry.
+  // Unlike the old repeated shallowest-face solver, it never keeps nudging the
+  // traveller between two surfaces on successive passes.
+  for(const q of candidates){
+   if(p.x+p.w<=q.x+.001||p.x>=q.x+q.w-.001||p.y+p.h<=q.y+.001||p.y>=q.y+q.h-.001)continue;
+   const qx=q.isMoving?(q.oldX??q.x):q.x,qy=q.isMoving?(q.oldY??q.y):q.y;
+   if(oldY+p.h<=qy+.001&&p.vy>=0){p.y=q.y-p.h;p.vy=0;p.ground=true;landedOn=q}
+   else if(oldY>=qy+q.h-.001&&p.vy<0){p.y=q.y+q.h;p.vy=0}
+   else if(oldX+p.w<=qx+.001&&p.vx>0){p.x=q.x-p.w;p.vx=0;wall=1}
+   else if(oldX>=qx+q.w-.001&&p.vx<0){p.x=q.x+q.w;p.vx=0;wall=-1}
+  }
   // Horizontal sweep, selecting the nearest crossed face.
   const dx=stepX,fromX=p.x,toX=fromX+dx;
   if(dx!==0){let nearest=Infinity,contact=null;
