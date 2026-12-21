@@ -124,3 +124,5 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
  .panel p{margin:12px 0;font-size:11px}
  .micro{margin-top:12px}
 }
+
+.editor-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #c6b17d66;border-radius:3px;color:#e1d3ad;background:#17362f;text-decoration:none;font:600 10px 'DM Mono',monospace;letter-spacing:.1em}.editor-link:hover{border-color:#f0d8a5;background:#23483b}

@@ -80,3 +80,14 @@ Automated geometry checks are necessary but are not a substitute for playing the
 - Review all five sub-area transitions and the full level's visual pacing, not just the opening camera.
 
 Passing browser QA does not prove the full level is fun, fair or complete. Keep PR #3 in draft and do not merge until hands-on route and Android checks are complete.
+
+
+## 0.0.3.1 — Level Workshop and expanded vertical route
+
+- Active Level 01 dimensions: 25,000 × 4,800 WU.
+- Critical route: 30 narrower shelves, 440 WU horizontal gaps, up to 400 WU elevation changes, seven supported checkpoints.
+- Gameplay objects: 15 moving platforms, 18 anchored spike groups, 15 roaming drifters, 7 springs, 10 Flow Gates, 10 currents, 5 water pockets, 60 shards, 8 relics and 15 Tideglass Seeds.
+- The background uses discrete distant reef outcrops, leaving open water visible below and between them; no continuous floor collider is authored.
+- `tools/level-editor.html` displays the same live runtime arrays and supports drag edits, numeric positioning, local persistence and JSON import/export.
+- Browser QA checks the 25,000 × 4,800 WU world, floorless diagnostics, editor-to-runtime edit round-trip, desktop landscape, 915 × 412 touch landscape and portrait orientation notice.
+- Passing structural/browser checks does not prove the complete route is reachable or fun. Hands-on playtesting on the target Android device remains outstanding.
