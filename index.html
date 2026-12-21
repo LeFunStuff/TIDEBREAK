@@ -11,7 +11,7 @@
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #hud{position:absolute;inset:0 0 auto;padding:22px 27px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:3}.logo{position:relative;padding-left:13px}.logo:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:2px;background:linear-gradient(#9ffff0,#278d9a);box-shadow:0 0 12px #5ffff0}
 .logo{font-weight:700;font-size:12px;letter-spacing:.32em;color:#dcfff9;text-shadow:0 0 22px #49e9d8a8}.logo small{display:block;font:9px 'DM Mono',monospace;letter-spacing:.24em;color:#6c9ca9;margin-top:5px}
-.readouts{display:flex;gap:7px}.readout{min-width:92px;padding:9px 13px;border:1px solid #9df8ec24;border-radius:3px;background:linear-gradient(135deg,#071a2bd9,#06111edb);backdrop-filter:blur(16px);font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#8fb8c0;box-shadow:0 8px 28px #0003}.readout b{font:600 13px 'Space Grotesk';color:#eafffc;margin-left:6px}
+.readouts{display:flex;gap:7px} .readout{min-width:92px;padding:9px 13px;border:1px solid #9df8ec24;border-radius:3px;background:linear-gradient(135deg,#071a2bd9,#06111edb);backdrop-filter:blur(16px);font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#8fb8c0;box-shadow:0 8px 28px #0003} .readout b{font:600 13px 'Space Grotesk';color:#eafffc;margin-left:6px;text-shadow:0 0 12px #8bfff455}
 #zoneTag{position:absolute;left:50%;top:28px;transform:translateX(-50%);font:9px 'DM Mono',monospace;letter-spacing:.25em;color:#a0d9d5;opacity:.9;text-align:center;white-space:nowrap;padding:8px 15px;border-top:1px solid #9df8ec20;border-bottom:1px solid #9df8ec20;background:linear-gradient(90deg,transparent,#06152180,transparent)}
 #foot{position:absolute;bottom:17px;left:22px;right:22px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}
 #controlsHint{font:9px 'DM Mono',monospace;letter-spacing:.07em;color:#8eafb7;background:#061521a8;border:1px solid #9df8ec1c;border-radius:6px;padding:9px 12px}
@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 @media(max-width:900px){#hud{padding:13px}.readout{min-width:0;padding:7px 8px}.readouts{gap:4px}#zoneTag{top:58px;font-size:8px}.logo{font-size:10px}.logo small{font-size:7px}#progressTrack{left:12px;right:12px}}\n@media(max-width:650px){.panel{padding:29px 24px}.panel p{font-size:12px}.actions button{padding:8px 9px;font-size:8px}.panel h1{font-size:56px}#zoneTag{left:10px;right:10px;transform:none;top:58px}.readout{padding:6px 6px;font-size:7px}.readout b{font-size:9px}.logo{letter-spacing:.18em}}
 </style></head><body><main id="frame">
 <canvas id="world" width="1440" height="810" aria-label="Tidebreak game canvas"></canvas>
-<header id="hud"><div class="logo">TIDEBREAK <small>THE LOST CURRENT // V0.0.0.0</small></div><div id="zoneTag">REGION 01 // THE DRIFT · LEVEL 01 / 10</div><div class="readouts"><div class="readout">SHARDS <b id="shards">000</b></div><div class="readout">RELICS <b id="relics">0/7</b></div><div class="readout">BEST <b id="best">0</b></div></div></header>
+<header id="hud"><div class="logo">TIDEBREAK <small>THE LOST CURRENT // V0.0.0.0</small></div><div id="zoneTag">REGION 01 // THE DRIFT · LEVEL 01 / 10</div><div class="readouts"><div class="readout">SHARDS <b id="shards">000</b></div><div class="readout">RELICS <b id="relics">0/7</b></div><div class="readout">BEST <b id="best">0</b></div><div class="readout">FLOW <b id="flow">0.0</b></div></div></header>
 <div id="toast"></div><div id="progressTrack"><div id="progressFill"></div></div>
 <footer id="foot"><div id="controlsHint">A D / ← → MOVE · SPACE JUMP · SHIFT DASH · S DROP · R RESET · ESC PAUSE · M AUDIO</div><div class="actions"><button id="audioBtn">♫ AUDIO ON</button><button id="resetBtn">↺ RESTART</button><button id="pauseBtn">Ⅱ PAUSE</button></div></footer>
 <div id="mobile"><div class="pad"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button></div><div class="pad"><button data-key="Space">↑</button><button data-key="ShiftLeft">✦</button></div></div>
@@ -35,7 +35,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <script>
 (()=>{'use strict';
 const C=document.querySelector('#world'),ctx=C.getContext('2d'),$=id=>document.getElementById(id),VW=1440,VH=810;
-const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
+const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
 const REGION_COUNT=5,LEVELS_PER_REGION=10,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
 const WORLD=LEVEL_LENGTH,GRAV=.58,MAX_FALL=15.5;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:LEVEL_LENGTH}))}));
@@ -181,7 +181,7 @@ function update(){
  shake=Math.max(0,shake-.55);player.squash*=.78;
  cam=lerp(cam,clamp(player.x-VW*.39,0,WORLD-VW),.075);
  camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.035);
- const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / '+String(LEVELS_PER_REGION).padStart(2,'0');ui.progress.style.width=(clamp(player.x/WORLD,0,1)*100).toFixed(2)+'%';
+ ui.flow.textContent=(Math.abs(player.vx)*.55).toFixed(1);const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / '+String(LEVELS_PER_REGION).padStart(2,'0');ui.progress.style.width=(clamp(player.x/WORLD,0,1)*100).toFixed(2)+'%';
 }
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function drawSky(){
