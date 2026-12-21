@@ -8,7 +8,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.match(game,/runProductionReplay\(frames,options=\{\}\)/,'Production replay API must exist');
 assert.match(game,/saveData\.checkpointIndex=Math\.max\(0,checkpoints\.findIndex\(c=>c\.active\)\)/,'Checkpoint progress must persist across reloads');
 assert.match(game,/saveData\.checkpointState=checkpoints\.find\(c=>c\.active\)\?\.snapshot/,'Checkpoint rollback snapshot must persist with the anchor');
-assert.match(game,/saveData\.checkpointIndex\):0/,'Invalid checkpoint indexes must safely fall back to the opening anchor');
+assert.match(game,/Number\.isInteger\(saveData\.checkpointIndex\)\?clamp\(saveData\.checkpointIndex,0,checkpoints\.length-1\):0/,'Invalid checkpoint indexes must safely fall back to the opening anchor');
 assert.match(game,/persistSave\(\);notify\('ANCHOR STABILIZED/,'Activating a checkpoint must commit it to storage');
 assert.match(game,/delete saveData\.checkpointIndex/,'Restart must clear the saved checkpoint');
 assert.match(game,/p\.dashBuffer=8/,'Dash input must buffer briefly for precise movement chains');
