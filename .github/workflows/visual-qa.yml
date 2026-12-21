@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, '0.0.2.1-visual-overhaul', 'feature/0.0.3.5-*']
+    branches: [main, '0.0.2.1-visual-overhaul', 'feature/0.0.3.6-*']
 
 jobs:
   browser-qa:

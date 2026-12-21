@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.5 — Production Replay & Overhaul  
+**Development build:** 0.0.3.6 — Persistent Anchors & Gameplay Polish  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -131,6 +131,14 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - The route solver and physics sandbox are explicitly marked as a calibrated development mirror, not yet a byte-for-byte reuse of the production physics loop. Candidate paths must be replay-verified before being treated as playable routes.
 - The Lab is intentionally separate from gameplay and keeps edits local until explicitly saved/exported.
 
+
+## 0.0.3.6 — Persistent Anchors & Gameplay Polish
+
+- Checkpoints now survive reloads: the last stabilized anchor, collected shard/seed/relic state, gate state and run totals are restored together.
+- Only checkpoint-committed progress is saved; pickups collected after the last anchor are intentionally rolled back on reload, matching death/respawn behavior.
+- Restart clears the saved anchor and returns the run to the opening checkpoint.
+- Development Lab telemetry now reports active checkpoint index, spawn coordinates and whether an anchor was restored from storage.
+- Updated runtime, shell, Lab and QA release identity to 0.0.3.6.
 
 ## 0.0.3.5 — Production Replay & Development Lab Completion
 
