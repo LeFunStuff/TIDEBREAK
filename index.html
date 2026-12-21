@@ -52,7 +52,7 @@ function input(){
  if(left){p.vx-=p.ground?.82:.48;p.face=-1}if(right){p.vx+=p.ground?.82:.48;p.face=1}
  p.vx=clamp(p.vx,-(p.dash?18:p.ground?8.2:7.1),p.dash?18:p.ground?8.2:7.1);if(!left&&!right)p.vx*=p.ground?.82:.992;
  if(pressed.Space||pressed.ArrowUp||pressed.KeyW)p.buffer=9;if(p.buffer>0)p.buffer--;
- if(p.buffer>0&&(p.ground||p.coyote>0||p.jumps<1||p.wall)){
+ if(p.buffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
   if(p.wall&&!p.ground){p.vx=-p.wall*9;p.face=-p.wall;p.vy=-11.7;p.jumps=1}
   else{p.vy=(p.jumps===0||p.ground||p.coyote>0)?-13.2:-11.6;p.jumps++}
   p.ground=false;p.coyote=0;p.buffer=0;p.squash=-.5;sound(480+p.jumps*90,.07);burst(p.x+15,p.y+p.h,'#83f6ee',5)
@@ -75,7 +75,7 @@ function update(){
  for(const m of lifts){m.old=m.y;m.y=m.base+Math.sin(t*.014*m.speed+m.phase)*m.amp;if(oldGround&&oy+p.h<=m.old+9&&ox+p.w>m.x&&ox<m.x+m.w)p.y+=m.y-m.old}
  for(const s of springs){s.active=Math.max(0,s.active-1);if(hit(p,s)&&p.vy>=0&&oy+p.h<=s.y+12){p.y=s.y-p.h;p.vy=-17;p.ground=false;p.jumps=0;s.active=12;sound(240,.15,'triangle');burst(s.x+20,s.y,'#ffdc80',15)}}
  for(const h of hazards){if(h.type==='drone'){h.y=h.base+Math.sin(t*.035+h.phase)*42;h.x+=Math.sin(t*.012+h.phase)*.7}if(hit(p,h)){respawn();break}}
- p.x=clamp(p.x,0,WORLD-p.w);if(p.y>H+260)respawn();
+ p.x=clamp(p.x,0,WORLD-p.w);if(p.y>H+260)respawn();if(p.x>7780&&state==='play'){state='win';ui.overlay.style.display='grid';ui.title.textContent='THE CURRENT IS YOURS';ui.overlay.querySelector('h1').innerHTML='DRIFT <span>MASTER</span>';ui.desc.textContent='You crossed The Drift. Every shard and hidden relic was yours to chase — the ocean is only getting bigger.';ui.start.textContent='RUN IT AGAIN';notice('THE DRIFT COMPLETE');}
  for(const s of gems)if(!s.got&&Math.hypot(p.x+15-s.x,p.y+21-s.y)<29){s.got=true;burst(s.x,s.y,'#91fff0');sound(760+Math.random()*180,.07);hud()}
  for(const r of secrets)if(!r.got&&Math.hypot(p.x+15-r.x,p.y+21-r.y)<35){r.got=true;burst(r.x,r.y,'#ffd77d',30);sound(980,.22,'triangle');notice('HIDDEN RELIC DISCOVERED');hud()}
  for(const a of anchors)if(!a.active&&Math.abs(p.x-a.x)<65){a.active=true;checkpoint=a.x;sound(620,.12);notice('ANCHOR LOCKED — CHECKPOINT SAVED')}
