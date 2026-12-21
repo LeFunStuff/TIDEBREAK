@@ -10,6 +10,7 @@ assert.match(game,/saveData\.checkpointIndex=Math\.max\(0,checkpoints\.findIndex
 assert.match(game,/saveData\.checkpointState=checkpoints\.find\(c=>c\.active\)\?\.snapshot/,'Checkpoint rollback snapshot must persist with the anchor');
 assert.match(game,/Number\.isInteger\(saveData\.checkpointIndex\)\?clamp\(saveData\.checkpointIndex,0,checkpoints\.length-1\):0/,'Invalid checkpoint indexes must safely fall back to the opening anchor');
 assert.match(game,/persistSave\(\);notify\('ANCHOR STABILIZED/,'Activating a checkpoint must commit it to storage');
+assert.match(game,/lastFrame=0;accumulator=0;persistSave\(\);syncHud\(\);notify\('THE DRIFT/,'Restart must immediately commit the cleared opening anchor');
 assert.match(game,/delete saveData\.checkpointIndex/,'Restart must clear the saved checkpoint');
 assert.match(game,/p\.dashBuffer=8/,'Dash input must buffer briefly for precise movement chains');
 assert.match(game,/frames\.length>3600/,'Production replay must enforce a hard frame cap');
