@@ -170,11 +170,16 @@ function physics(){
  // Query only platforms in the swept player bounds; the static world is spatially indexed.
  const startX=p.x,startY=p.y,dx=p.vx,dy=p.vy;
  const candidates=queryCollisionCandidates(Math.min(startX,startX+dx)-2,Math.min(startY,startY+dy)-2,Math.max(startX+p.w,startX+dx+p.w)+2,Math.max(startY+p.h,startY+dy+p.h)+2);
- // Resolve pre-existing penetrations (typically caused by a moving surface) before sweeping.
- for(const s of candidates){
-  if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01||p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
-  const pushL=p.x+p.w-s.x,pushR=s.x+s.w-p.x,pushT=p.y+p.h-s.y,pushB=s.y+s.h-p.y;
-  const m=Math.min(pushL,pushR,pushT,pushB);
+ // Resolve the shallowest overlap first; repeat to avoid order-dependent corner ejection.
+ for(let pass=0;pass<3;pass++){
+  let best=Infinity,penetration=null;
+  for(const s of candidates){
+   if(p.x+p.w<=s.x+0.01||p.x>=s.x+s.w-0.01||p.y+p.h<=s.y+0.01||p.y>=s.y+s.h-0.01)continue;
+   const pushL=p.x+p.w-s.x,pushR=s.x+s.w-p.x,pushT=p.y+p.h-s.y,pushB=s.y+s.h-p.y,m=Math.min(pushL,pushR,pushT,pushB);
+   if(m<best){best=m;penetration={s,pushL,pushR,pushT,pushB,m}}
+  }
+  if(!penetration)break;
+  const {s,pushL,pushR,pushT,pushB,m}=penetration;
   if(m===pushT){p.y=s.y-p.h;p.vy=Math.min(0,p.vy);p.ground=true;p.jumps=0;p.coyote=8;p.platform=s.isMoving?s:null}
   else if(m===pushB){p.y=s.y+s.h;p.vy=Math.max(0,p.vy)}
   else if(m===pushL){p.x=s.x-p.w;p.vx=Math.min(0,p.vx);p.wall=1}
@@ -194,6 +199,8 @@ function physics(){
   if(moveY>0&&fromY+p.h<=s.y+2&&toY+p.h>=s.y){const d=s.y-(fromY+p.h);if(d<best){best=d;hit={y:s.y-p.h,ground:true,surface:s}}}
   else if(moveY<0&&fromY>=s.y+s.h-1&&toY<=s.y+s.h){const d=fromY-(s.y+s.h);if(d<best){best=d;hit={y:s.y+s.h,ground:false}}}
  }if(hit){p.y=hit.y;p.vy=0;if(hit.ground){p.ground=true;p.jumps=0;p.coyote=8;p.platform=hit.surface.isMoving?hit.surface:null;p.squash=Math.min(1,p.squash+.35)}}else p.y=toY}
+ // Preserve grounded contact during zero-vertical-speed dashes and exact resting frames.
+ if(!p.ground&&Math.abs(p.vy)<0.001){for(const s of candidates)if(p.x+p.w>s.x+0.01&&p.x<s.x+s.w-0.01&&Math.abs(p.y+p.h-s.y)<=2){p.ground=true;p.jumps=0;p.coyote=8;p.platform=s.isMoving?s:null;break}}
  if(!p.ground){p.platform=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}else p.coyote=8;
  // Springs only trigger when crossed from above, preventing side/underside false launches.
  for(const s of springs){s.pulse=Math.max(0,s.pulse-1);if(p.vy>=0&&startY+p.h<=s.y+2&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=-18.5;p.ground=false;p.platform=null;p.jumps=0;s.pulse=12;tone(245,.22,'triangle');burst(s.x+20,s.y,'#ffdc8c',18,5)}}
