@@ -52,6 +52,7 @@ assert.ok(source.includes('p.dashFrames=8;p.dashCooldown=36'), 'Dash duration an
 assert.ok(source.includes('spriteSheet.src=\'assets/tide-spirit-sheet.svg\''), 'Original player sprite sheet must be loaded');
 assert.ok(source.includes('tileSheet.src=\'assets/reef-tiles.svg\''), 'Original platform tile atlas must be loaded');
 assert.ok(source.includes('propSheet.src=\'assets/reef-props.svg\''), 'Original environmental prop atlas must be loaded');
+assert.ok(source.includes('visualX:i===0?a.x+84:a.x'), 'Opening checkpoint beacon must not overlap the player spawn');
 assert.ok(source.includes('p.dashReady&&p.dashCooldown<=0'), 'Dash must respect its charge state');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../css/main.css', import.meta.url), 'utf8');
