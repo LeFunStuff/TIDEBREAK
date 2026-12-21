@@ -33,7 +33,7 @@ These are sub-areas within Region 01, not separate regions.
 
 - Gameplay objects are authored from explicit coordinates and support references.
 - Decorative randomness is limited to background dressing; it does not decide platform, hazard, checkpoint or collectible positions.
-- Spikes must remain attached to the named ledge top and preserve margins from its edges.
+- Spikes must remain attached to the named support surface top and preserve margins from its edges.
 - Checkpoints must overlap a stable floor span and respawn at its surface.
 - Moving platforms must remain inside the 5,000 WU level boundary throughout their full motion.
 - Main-route floor gaps must remain within the authored traversal limit.
