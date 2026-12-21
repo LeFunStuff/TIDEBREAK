@@ -1,6 +1,6 @@
 # Region 01 — The Drift — Level 01 Layout
 
-**Build target:** 0.0.2.0  
+**Build target:** 0.0.2.1  
 **Length:** 5,000 WU  
 **Status:** Re-authored; structural placement checks pass; hands-on playtest still required.
 
@@ -27,7 +27,12 @@ These are sub-areas within Region 01, not separate regions.
 - 4 current fields and 2 water volumes introduce environmental movement variation.
 - 5 checkpoints sit on stable floor spans.
 - 108 shards trace authored movement arcs.
-- 4 hidden relics reward exploration away from the critical route.
+- 12 Tideglass Seeds form the primary objective; collecting any 8 opens the Ancient Seal at the far shore.
+- 4 hidden Ancient Relics reward exploration away from the critical route.
+
+## Visual presentation
+
+The 0.0.2.1 pass presents this course as a warm, illustrated reef: layered cliff silhouettes, a sunken architectural skyline, broad swaying kelp, textured stone and mineral ledges, warm Tideglass crystals and a distinct tide-spirit traveller. The 16:9 logical camera is fixed at 1,440 × 810 WU, so all authored coordinates and the 5,000 WU course remain invariant across device resizing.
 
 ## Placement rules
 
