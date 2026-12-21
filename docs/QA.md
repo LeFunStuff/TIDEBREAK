@@ -3,6 +3,7 @@
 ## 0.0.2.0 automated/source checks
 
 - JavaScript source parses successfully using the JavaScript Function parser.
+- Reproducible Node test added: run `node tests/placement-audit.mjs` from the repository root.
 - The authored Level 01 layout was executed in an isolated geometry harness.
 - Structural report: 28 static platforms, 6 moving platforms, 11 hazards, 108 shards, 4 relics, 4 Flow Gates and 5 checkpoints.
 - All spikes matched their referenced ledge top and edge margins.
