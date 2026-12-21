@@ -28,6 +28,6 @@ At zoom 1, the 16:9 landscape reference camera displays 1,440 × 810 WU. The cam
 
 - Every gameplay object must be inside world bounds.
 - Critical route platforms are isolated shelves; continuous floor spans are prohibited.
-- Critical-route gaps are structurally limited to 360 WU, then must be validated against actual movement physics.
+- Critical-route gaps are structurally limited to 460 WU, then must be validated against actual movement physics.
 - Checkpoints must sit on stable, reachable route platforms.
 - Decorative scenery must not obscure player, platform, hazard or collectible silhouettes.
