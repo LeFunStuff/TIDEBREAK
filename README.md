@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.2 — The Expanded Driftng Current  
+**Development build:** 0.0.3.3 — The Expanded Driftng Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -120,3 +120,13 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Reworked platform cache canvases to store only the vertical span containing platforms in each horizontal chunk. The previous full-height chunk canvases could allocate hundreds of megabytes on mobile browsers.
 - Added a dedicated fullscreen control with graceful fallback when the browser does not permit fullscreen.
 - Real Android touch testing, audio checks and measured frame-time profiling remain outstanding.
+
+
+## 0.0.3.3 — Development Lab
+
+- Added `tools/dev-lab.html`, a separate browser-based development workbench linked from the title screen.
+- The Lab embeds the actual game runtime and connects to `window.TIDEBREAK_EDITOR`; the world map, object counts, placement validation, edits, local save and JSON export all operate on the runtime's actual Level 01 data.
+- Added a physics sandbox using the current published movement constants and level geometry, with jump, double-jump, dash and fixed-frame simulation controls.
+- Added a beam-search route exploration prototype that searches action sequences against platforms, hazards and Flow Gate dash restoration, then draws the candidate trajectory on the world map.
+- The route solver and physics sandbox are explicitly marked as a calibrated development mirror, not yet a byte-for-byte reuse of the production physics loop. Candidate paths must be replay-verified before being treated as playable routes.
+- The Lab is intentionally separate from gameplay and keeps edits local until explicitly saved/exported.
