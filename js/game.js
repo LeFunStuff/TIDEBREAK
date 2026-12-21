@@ -44,7 +44,7 @@ const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
  // Level 01: 25,000 WU wide × 4,800 WU high. No continuous floor:
  // the critical route is a sequence of discrete reef shelves with open abyss between.
- const routeY=[1540,1240,940,1140,1440,1740,2040,2340,2640,2940,3240,3540,3840,4140,4240,3940,3640,3340,3040,2740,2440,2140,1840,1540,1240,940,1140,1440,1140,1050];
+ const routeY=[1540,1180,940,1260,1620,1980,2340,2700,3060,3420,3780,4140,4300,3940,3580,3220,2860,2500,2140,1780,1420,1060,900,1260,1620,1980,2340,1940,1540,1200];
  const route=[];
  const step=840;
  for(let i=0;i<30;i++){
@@ -159,6 +159,7 @@ function validateWorldLayout(){
  for(const group of [shards,relics,flowRings,tideSeeds,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
  const main=platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=400).sort((a,b)=>a.x-b.x);
  for(let i=1;i<main.length;i++){const gap=main[i].x-(main[i-1].x+main[i-1].w);if(gap>460)issues.push('Critical route gap exceeds 460 WU between x='+main[i-1].x+' and '+main[i].x)}
+ for(let i=1;i<main.length;i++)if(Math.abs(main[i].y-main[i-1].y)>420)issues.push('Critical route elevation change exceeds 420 WU between x='+main[i-1].x+' and '+main[i].x)
  if(platforms.some(p=>p.kind==='floor'))issues.push('Continuous floor/floor span is not permitted');
  if(WORLD!==25000||WORLD_HEIGHT!==4800)issues.push('Level dimensions must be 25,000 × 4,800 WU');
  if(checkpoints.length<5)issues.push('Insufficient supported checkpoint cadence');
