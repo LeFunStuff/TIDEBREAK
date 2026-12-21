@@ -1,6 +1,6 @@
 # Region 01 — The Drift — Level 01 Layout
 
-**Build target:** 0.0.2.0  
+**Build target:** 0.0.2.1  
 **Length:** 5,000 WU  
 **Status:** Re-authored; structural placement checks pass; hands-on playtest still required.
 
@@ -18,7 +18,7 @@ These are sub-areas within Region 01, not separate regions.
 ## Authored gameplay geometry
 
 - 7 floor spans form the critical route, with the largest authored gap kept below the validator's 110 WU threshold.
-- 21 upper ledges create optional vertical lines and alternate landing routes.
+- 14 upper ledges create deliberate alternate-height routes, with longer sightlines and fewer redundant intermediate landings.
 - 6 moving platforms bridge selected transitions.
 - 4 springs provide deliberate launch opportunities.
 - 4 Flow Gates reward controlled high-speed traversal and refresh dash.
@@ -26,8 +26,13 @@ These are sub-areas within Region 01, not separate regions.
 - 4 drones patrol open-air transition spaces.
 - 4 current fields and 2 water volumes introduce environmental movement variation.
 - 5 checkpoints sit on stable floor spans.
-- 108 shards trace authored movement arcs.
-- 4 hidden relics reward exploration away from the critical route.
+- 54 shards trace wider, less cluttered authored movement arcs.
+- 12 Tideglass Seeds form the primary objective; collecting any 8 opens the Ancient Seal at the far shore.
+- 4 hidden Ancient Relics reward exploration away from the critical route.
+
+## Visual presentation
+
+The 0.0.2.1 pass presents this course as a warm, illustrated reef: layered cliff silhouettes, a sunken architectural skyline, broad swaying kelp, textured stone and mineral ledges, warm Tideglass crystals and a distinct tide-spirit traveller. The 16:9 logical camera is fixed at 1,440 × 810 WU, so all authored coordinates and the 5,000 WU course remain invariant across device resizing.
 
 ## Placement rules
 
@@ -37,7 +42,7 @@ These are sub-areas within Region 01, not separate regions.
 - Checkpoints must overlap a stable floor span and respawn at its surface.
 - Moving platforms must remain inside the 5,000 WU level boundary throughout their full motion.
 - Main-route floor gaps must remain within the authored traversal limit.
-- Collectible trails should suggest movement arcs and optional exploration, not form arbitrary evenly spaced rows.
+- Collectible trails should suggest movement arcs and optional exploration, not form arbitrary evenly spaced rows. Keep generous visual clearance around the player, hazards and landing zones; do not fill every empty stretch.
 
 ## Structural validator
 
@@ -61,3 +66,12 @@ The current authored layout passes these checks. They do not prove that every ju
 - [ ] Confirm every shard/relic can be collected and no critical path requires an optional collectible.
 - [ ] Complete the full level on keyboard.
 - [ ] Complete the full level on Android touch controls.
+
+
+## 0.0.3.0 placement and route-spacing update
+
+The upper route now uses fourteen authored shelves rather than twenty-one, and ordinary shard trails have been reduced to fifty-four pickups. The new placement audit checks that every shard, relic and Tideglass Seed remains outside solid platform rectangles. Shard arcs near the moving platforms at x≈2,860 and x≈4,310 were raised, and the upper trail near x≈1,450 was adjusted to clear the shelf at y=350. Decorative landmarks are drawn behind collision geometry and do not participate in physics.
+
+The route still spans exactly 5,000 WU. This pass improves visual breathing room and collectible clearance; it does not yet prove the full route is balanced or fun. That requires hands-on playtesting.
+
+The latest visual density pass reduces foreground kelp clusters from seven to four per floor span (28 total), while retaining fourteen landmark props. This deliberately leaves larger quiet areas around the player, platforms and hazards.

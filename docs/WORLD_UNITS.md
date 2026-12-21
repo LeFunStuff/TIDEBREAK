@@ -1,7 +1,8 @@
 # TIDEBREAK World Unit Standard
 
 **Status:** Canonical coordinate convention for the project  
-**Introduced:** 0.0.2.0 — The Reawakening
+**Introduced:** 0.0.2.0 — The Reawakening  
+**Camera presentation:** 0.0.2.2 — The Living Current
 
 ## Definition
 
@@ -16,11 +17,12 @@ The coordinate origin is at the top-left of the world. Positive X points right; 
 
 ## Camera relationship
 
-The landscape reference viewport is 1,440 × 810 units. At camera zoom 1:
+The camera keeps a fixed 810 WU vertical span and adapts its horizontal view to the landscape screen's aspect ratio:
 
-- In the 16:9 landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
-- The logical viewport keeps a height of 810 WU and adapts its width to the frame aspect ratio: portrait layouts narrow the visible world width, while wider layouts reveal more horizontal world.
-- At zoom 1, one WU maps to one logical canvas coordinate. The browser scales the logical canvas uniformly to the device viewport.
+- At 16:9, the camera displays 1,440 WU horizontally × 810 WU vertically.
+- Wider landscape screens reveal more of the same world horizontally. They do not stretch objects, change collision geometry, or alter the 5,000 WU level length.
+- The canvas fills the landscape viewport edge-to-edge. Small touch devices in portrait orientation pause gameplay behind a rotate-to-landscape prompt.
+- At the reference 16:9 ratio, one WU maps to one logical canvas coordinate at zoom 1. The horizontal camera span is a view setting, not a world-scale conversion.
 
 The conceptual mapping is:
 
@@ -34,7 +36,7 @@ Changing a device's resolution, CSS size or pixel density must not change a leve
 
 | Reference | Size |
 | --- | ---: |
-| Landscape reference camera width | 1,440 WU |
+| Landscape reference camera width (16:9) | 1,440 WU |
 | Logical camera height | 810 WU |
 | Player collision body | 28 × 42 WU |
 | Active Level 01 | 5,000 WU long |
@@ -45,7 +47,9 @@ At zoom 1 in the 16:9 landscape reference viewport:
 - 5,000 WU is approximately 3.47 camera widths.
 - 25,000 WU is approximately 17.36 camera widths.
 
-Portrait play uses a narrower camera width, so the same level naturally spans more screen widths without changing any world coordinates.
+On wider displays the horizontal camera span increases, so the same level occupies fewer screen widths without changing its physical WU length.
+
+Portrait touch play is paused and asks for landscape orientation. Returning to landscape resumes the same camera, player position, physics state and level progress.
 
 This is a screen-space comparison, not a statement about real-world distance.
 
@@ -58,7 +62,7 @@ The current simulation advances at a fixed 60 steps per second. Existing movemen
 - Gravity is in WU per fixed-step squared.
 - Collision sizes and tolerances are in WU.
 
-For example, the current maximum ordinary ground speed is approximately 8.2 WU per step, and the current gravity constant is 0.58 WU per step squared. These are tuning values, not real-world physical measurements.
+For example, the current target ordinary ground speed is approximately 7.2 WU per step, and the current gravity constant is 0.48 WU per step squared. These values are feel-tuning targets and require hands-on playtesting. These are tuning values, not real-world physical measurements.
 
 When introducing new systems, use WU consistently. Prefer clearly named values such as `speedWUPerSecond` or `accelerationWUPerSecondSquared` for new APIs; do not silently mix those with the legacy per-step values. Any conversion between per-second and per-step values must be explicit.
 
