@@ -1,13 +1,16 @@
 # TIDEBREAK QA and Verification
 
-## 0.0.2.1 visual and viewport checks
+## 0.0.2.2 physics, sprite and viewport changes
 
-- The game uses a fixed 1,440 × 810 WU logical camera at zoom 1.
-- Canvas backing dimensions scale with device pixel ratio; camera dimensions and world coordinates remain unchanged.
-- The 16:9 game frame uniformly scales and letterboxes in other viewport ratios; it is never independently stretched.
+- The camera keeps an 810 WU vertical span and adapts its horizontal view to the landscape aspect ratio; 16:9 displays see 1,440 WU horizontally.
+- The canvas fills the landscape viewport; wider devices reveal more world rather than showing empty side panels.
+- The level remains 5,000 WU and all authored world coordinates, collision geometry and movement values remain in WU regardless of screen dimensions.
+- Canvas backing dimensions scale with device pixel ratio.
 - Small touch devices in portrait show a rotate-to-landscape notice. If the player was in-game, simulation pauses and resumes in the same state after rotation.
-- JavaScript source parses after the rendering and viewport changes.
-- Visual rendering now includes layered reef parallax, sunbeams, caustic haze, carved ruins, broad kelp, textured platforms, a procedural tide-spirit player and a coordinated storybook HUD.
+- Movement tuning now has gentler acceleration/braking, softer air control, variable jump height, reduced water drag, lower fall speed, controlled dash impulse and no repeated shallow-overlap ejection pass.
+- Local `assets/tide-spirit-sheet.svg` contains 10 original character poses; `assets/reef-tiles.svg` contains four material tiles drawn onto cached platform surfaces.
+- JavaScript syntax parse passes. SVG dimensions and source hooks are checked by the updated placement audit.
+- The previous orientation pause/resume behaviour is preserved.
 
 ## 0.0.2.0 automated/source checks
 
@@ -23,6 +26,9 @@
 - The in-game validator is exposed at `window.TIDEBREAK_DIAGNOSTICS.placement`.
 
 ## Not yet verified
+
+- The new movement values have not yet been tuned through a hands-on play session; the target feel still needs user playtesting and adjustment.
+- The SVG sprite and tile atlas have not yet had a browser screenshot review on the target Android device.
 
 - Full browser gameplay from start to finish.
 - Whether every intended jump, optional route, moving-platform transfer and collectible is reachable and enjoyable.
