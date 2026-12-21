@@ -55,6 +55,18 @@ for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
  }
 }
 
+for(const item of [...world.shards,...world.relics,...world.tideSeeds]){
+  for(const hazard of world.hazards){
+    const near=item.x+25>hazard.x&&item.x-25<hazard.x+hazard.w&&item.y+25>hazard.y&&item.y-25<hazard.y+hazard.h;
+    assert.equal(near,false,'Collectible must have readable clearance from hazards');
+  }
+  for(const mover of world.moving){
+    const left=mover.baseX-mover.ampX,right=mover.baseX+mover.ampX+mover.w;
+    const top=mover.baseY-mover.ampY,bottom=mover.baseY+mover.ampY+mover.h;
+    const overlaps=item.x+7>left&&item.x-7<right&&item.y+9>top&&item.y-9<bottom;
+    assert.equal(overlaps,false,'Collectible must not sit inside a moving-platform travel envelope');
+  }
+}
 const floors = world.platforms.filter(p => p.kind === 'floor').sort((a, b) => a.x - b.x);
 const gaps = floors.slice(1).map((floor, i) => floor.x - (floors[i].x + floors[i].w));
 assert.ok(Math.max(...gaps) <= 110, 'Main route contains an oversized floor gap');
