@@ -171,10 +171,30 @@ try {
   assert.equal(labState.runtimeApi, true, 'Development Lab must connect to the live game editor API');
   assert.deepEqual(labState.world, { width: 25000, height: 4800 });
   assert.ok(labState.platforms >= 30, 'Development Lab must read actual runtime platforms');
+  // Exercise an actual runtime edit in this isolated browser context.
+  await labPage.locator('#objectList button').first().click();
+  const beforeEdit = await labPage.locator('#x').inputValue();
+  await labPage.locator('#x').fill(String(Number(beforeEdit) + 5));
+  await labPage.locator('#apply').click();
+  const afterEdit = await labPage.evaluate(() => {
+    const api = document.querySelector('#runtime').contentWindow.TIDEBREAK_EDITOR;
+    return api.getLayout().platforms[0].x;
+  });
+  assert.equal(afterEdit, Number(beforeEdit) + 5, 'Development Lab edits must reach the actual runtime layout');
+  await labPage.locator('#validate').click();
+  assert.ok((await labPage.locator('#validation').textContent()).includes('PLACEMENT AUDIT'), 'Lab must invoke runtime placement validation');
   await labPage.locator('[data-tab="physics"]').click();
   await labPage.locator('#runSim').click();
+  assert.ok((await labPage.locator('#simResult').textContent()).includes('FINAL POSITION'), 'Physics sandbox must execute and report a simulation');
   await labPage.locator('[data-tab="routes"]').click();
-  assert.ok(await labPage.locator('#solve').isVisible(), 'Route solver controls must be usable');
+  await labPage.locator('#rx').fill('100');
+  await labPage.locator('#ry').fill('1498');
+  await labPage.locator('#gx').fill('130');
+  await labPage.locator('#gy').fill('1498');
+  await labPage.locator('#rframes').fill('60');
+  await labPage.locator('#solve').click();
+  await labPage.waitForFunction(() => document.querySelector('#routeResult')?.textContent.includes('ROUTE FOUND') || document.querySelector('#routeResult')?.textContent.includes('NO SAFE TRAJECTORY'), null, { timeout: 12000 });
+  assert.ok((await labPage.locator('#routeResult').textContent()).includes('ROUTE FOUND'), 'Route solver must find the deliberately adjacent supported landing');
   await labPage.screenshot({ path: 'artifacts/tidebreak-development-lab.png', fullPage: true });
   assert.deepEqual(errors, [], 'Development Lab should not emit uncaught page errors');
   await labPage.close();
