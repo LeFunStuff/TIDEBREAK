@@ -5,14 +5,17 @@ let VW=1440,VH=810;
 const spriteSheet=new Image();spriteSheet.src='assets/tide-spirit-sheet.svg';
 const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.src='assets/reef-tiles.svg';
 const propSheet=new Image();propSheet.src='assets/reef-props.svg';
-window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=704,width:spriteSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth}});
+const environmentSheet=new Image();environmentSheet.src='assets/drift-environment-atlas.svg';
+window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=704,width:spriteSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth},environment:{loaded:environmentSheet.complete&&environmentSheet.naturalWidth>=1024,width:environmentSheet.naturalWidth,height:environmentSheet.naturalHeight}});
+window.TIDEBREAK_LAYOUT=()=>({viewport:{width:VW,height:VH},platforms:platforms.map(p=>({x:p.x,y:p.y,w:p.w,h:p.h,kind:p.kind})),hazards:hazards.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h,type:h.type})),collectibles:[...shards,...relics,...tideSeeds].map(o=>({x:o.x,y:o.y,w:o.w||14,h:o.h||18,kind:shards.includes(o)?'shard':relics.includes(o)?'relic':'seed'})),checkpoints:checkpoints.map(c=>({x:c.x,y:c.y}))});
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
 let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
 function resizeCanvas(){
  // Fixed vertical span, adaptive horizontal view: fill landscape screens without bars.
- const aspect=Math.max(.9,Math.min(2.45,(window.innerWidth||1440)/(window.innerHeight||810)));
+ const viewport=window.visualViewport,screenWidth=Math.max(1,viewport?.width||window.innerWidth||1440),screenHeight=Math.max(1,viewport?.height||window.innerHeight||810);
+ const aspect=Math.max(.9,Math.min(2.45,screenWidth/screenHeight));
  VW=VH*aspect;
  const scale=Math.min(1.5,window.devicePixelRatio||1)*(LOW_EFFECTS?.78:1);
  const width=Math.round(VW*scale),height=Math.round(VH*scale);
@@ -114,11 +117,16 @@ function buildWorld(){
  // Randomness is restricted to decorative background dressing, never gameplay geometry.
  for(let i=0;i<90;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
  for(let i=0;i<48;i++)bubbles.push({x:Math.random()*WORLD,y:Math.random()*760,r:1+Math.random()*4,speed:.3+Math.random()*.8,phase:Math.random()*7});
- for(const [start,width] of floorSpans)for(let n=0;n<5;n++){
-  const x=start+35+(width-70)*n/4;
-  flora.push({x,y:710,height:38+(n%3)*18,width:8+(n%3)*2,lean:Math.sin(x*.013)*18,kind:(n+Math.floor(start/700))%5,phase:x*.007});
+ for(const [start,width] of floorSpans)for(let n=0;n<7;n++){
+  const x=start+28+(width-56)*n/6;
+  flora.push({x,y:710,height:46+(n%4)*17,width:8+(n%3)*2,lean:Math.sin(x*.013)*18,kind:(n+Math.floor(start/700))%5,phase:x*.007});
  }
- [350,1180,1900,2780,3900,4760].forEach((x,i)=>ruins.push({x,y:710,w:54+(i%3)*18,h:90+(i%4)*18,kind:i%4}));
+ // Landmark silhouettes are intentionally placed behind the traversable route.
+ [
+  [260,118,0],[620,146,5],[1010,176,1],[1370,124,2],[1770,158,6],
+  [2130,188,0],[2510,142,3],[2860,174,7],[3260,130,4],[3610,182,1],
+  [3990,152,5],[4330,196,6],[4650,146,2],[4890,170,3]
+ ].forEach(([x,h,kind],i)=>ruins.push({x,y:710,w:92+(i%3)*16,h,kind}));
  zones.push(
   {x:0,name:'THE SUNKEN APPROACH',idx:0},
   {x:835,name:'THE KELP GALLERY',idx:1},
@@ -238,21 +246,21 @@ function input(){
  const p=player,left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD,up=keys.ArrowUp||keys.KeyW;
  const direction=left===right?0:left?-1:1;
  if(p.dashFrames<=0){
-  if(direction){const reversing=p.vx!==0&&Math.sign(p.vx)!==direction;p.vx+=direction*(p.ground?(reversing?.72:.48):.28);p.face=direction}
-  else{const grip=p.ground?(p.groundSurface?.kind==='glass'?.94:p.groundSurface?.kind==='float'?.92:.90):.997;p.vx*=grip;if(Math.abs(p.vx)<.035)p.vx=0}
-  p.vx=clamp(p.vx,-7.2,7.2);
+  if(direction){const reversing=p.vx!==0&&Math.sign(p.vx)!==direction;p.vx+=direction*(p.ground?(reversing?.92:.72):.42);p.face=direction}
+  else{const grip=p.ground?(p.groundSurface?.kind==='glass'?.82:p.groundSurface?.kind==='float'?.84:.80):.985;p.vx*=grip;if(Math.abs(p.vx)<.035)p.vx=0}
+  p.vx=clamp(p.vx,-7.6,7.6);
  }
  if(tap.Space||tap.ArrowUp||tap.KeyW)p.jumpBuffer=10;else if(p.jumpBuffer>0)p.jumpBuffer--;
  if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
   if(p.wall&&!p.ground){p.vx=-p.wall*8.8;p.face=-p.wall;p.vy=-11.8;p.jumps=1}
-  else{p.vy=p.jumps===0||p.ground||p.coyote>0?-12.2:-10.8;p.jumps++}
+  else{p.vy=p.jumps===0||p.ground||p.coyote>0?-12.5:-11.2;p.jumps++}
   p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.landFrames=0;
   if(p.jumps===1){p.dashReady=true;p.dashCooldown=0}
   p.squash=-.22;tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#d6c08e',6,2)
  }
  if((tap.ShiftLeft||tap.ShiftRight)&&p.dashReady&&p.dashCooldown<=0){
   p.dashFrames=8;p.dashCooldown=36;
-  if(up){p.vy=-14.5;p.vx*=.12}else{p.vx=(direction||p.face)*15.5;p.vy*=.12}
+  if(up){p.vy=-14.5;p.vx*=.12}else{p.vx=(direction||p.face)*14.8;p.vy*=.12}
   p.dashReady=false;tone(145,.17,'sawtooth',.045);burst(p.x+p.w/2,p.y+p.h/2,'#d6b477',13,5)
  }
  if(p.dashFrames>0){p.dashFrames--;if(p.dashFrames===0){p.vx*=.88;p.vy*=.75}}
@@ -366,8 +374,8 @@ function update(){
  for(const tr of player.trail)tr.life--;
  if(toastTimer>0){toastTimer--;if(!toastTimer)ui.toast.style.opacity=0}
  shake=Math.max(0,shake-.42);player.squash*=.88;
- cam=lerp(cam,clamp(player.x-VW*.39,0,Math.max(0,WORLD-VW)),.085);
- camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.055);
+ cam=lerp(cam,clamp(player.x-VW*.39,0,Math.max(0,WORLD-VW)),.12);
+ camY=lerp(camY,clamp(player.y-VH*.55,-80,100),.085);
  ui.flow.textContent=(Math.abs(player.vx)*.55).toFixed(1);const z=zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]);ui.zone.textContent='REGION 01 // '+z.name+' · LEVEL 01 / '+String(LEVELS_PER_REGION).padStart(2,'0');ui.progress.style.width=(clamp(player.x/WORLD,0,1)*100).toFixed(2)+'%';
 }
 function pathRound(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
@@ -419,6 +427,11 @@ function drawWorld(){
  for(const r of ruins){
   if(r.x+r.w<cam-150||r.x>cam+VW+150)continue;
   ctx.save();ctx.globalAlpha=.86;
+  if(environmentSheet.complete&&environmentSheet.naturalWidth>=1024){
+   const propHeight=Math.max(112,r.h+24),propWidth=propHeight*(128/192);
+   ctx.drawImage(environmentSheet,(r.kind%8)*128,0,128,192,r.x+r.w*.5-propWidth*.5,r.y-propHeight,propWidth,propHeight);
+   ctx.restore();continue;
+  }
   if(propSheet.complete&&propSheet.naturalWidth>=512){
    const propHeight=Math.max(112,r.h+38),propWidth=propHeight*.8;
    ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x+r.w*.5-propWidth*.5,r.y-propHeight,propWidth,propHeight);
