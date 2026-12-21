@@ -43,7 +43,7 @@ The art is deliberately original. The references inform readability, atmosphere 
 
 ## Player animation states
 
-The 0.0.2.2 sprite sheet provides idle, blink, four-frame run, jump, fall, dash, landing and dedicated swimming poses. State selection follows the simulation; running cycles at a controlled cadence, idle includes a blink, and landing has its own compressed pose. Wall movement currently reuses the fall pose, while swimming uses the appropriate airborne pose with water particles. Double-jump, damage, checkpoint and respawn-specific animation remain future asset work.
+The 0.0.2.3 sprite sheet provides idle, blink, four-frame run, jump, fall, dash, landing and dedicated swimming poses. All 10 transformed poses are centred within their 64px frame cells. State selection follows the simulation; running cycles at a controlled cadence, idle includes a blink, and landing has its own compressed pose. Wall movement currently reuses the fall pose, while swimming uses its dedicated sprite pose with water particles. Double-jump, damage, checkpoint and respawn-specific animation remain future asset work.
 
 ## Region identity
 
@@ -52,3 +52,8 @@ Each region must have its own palette, lighting rules, material vocabulary, arch
 ## Production rule
 
 Prefer a smaller number of well-designed, reusable visual assets and strong composition over large amounts of random decoration. Every visual effect must preserve gameplay readability and have a performance budget.
+
+
+## Asset integrity pass — 0.0.2.3
+
+The first sprite atlas contained invalid SVG transform syntax, which could prevent the character poses from rendering in their intended frame positions. All ten affected transforms have been corrected and each pose is centred within its 64 × 64 cell. Platform atlas sampling now uses a less compressed vertical crop. Environmental prop rendering preserves the source atlas's 4:5 aspect ratio instead of stretching each ruin to fit arbitrary rectangles.
