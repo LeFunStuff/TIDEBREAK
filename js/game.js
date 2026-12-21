@@ -225,7 +225,7 @@ function input(){
  if(p.jumpBuffer>0&&(p.ground||p.coyote>0||p.jumps<2||p.wall)){
   if(p.wall&&!p.ground){p.vx=-p.wall*10.8;p.face=-p.wall;p.vy=-13.1;p.jumps=1}
   else{p.vy=p.jumps===0||p.ground||p.coyote>0?-14.4:-12.4;p.jumps++}
-  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.squash=-.6;
+  p.ground=false;p.platform=null;p.coyote=0;p.jumpBuffer=0;p.dashReady=true;p.dashCooldown=0;p.squash=-.6;
   tone(p.jumps===1?420:620,.09,'triangle');burst(p.x+p.w/2,p.y+p.h,'#a5fff2',6,2)
  }
  // Directional dash: horizontal by default; hold up to dash vertically.
@@ -307,7 +307,7 @@ function physics(){
   if(!p.ground&&p.vy>=0){for(const q of candidates)if(!isSkipped(q)&&p.x+p.w>q.x+.01&&p.x<q.x+q.w-.01&&p.y+p.h<=q.y+.75&&p.y+p.h>=q.y-.75){p.y=q.y-p.h;p.vy=0;p.ground=true;landedOn=q;p.jumps=0;p.coyote=8;break}}
  }
  p.wall=wall;
- if(p.ground){p.platform=landedOn&&landedOn.isMoving?landedOn:null;p.groundSurface=landedOn;p.coyote=8;p.jumps=0;p.dashCooldown=0;p.dashReady=true;
+ if(p.ground){p.platform=landedOn&&landedOn.isMoving?landedOn:null;p.groundSurface=landedOn;p.coyote=8;p.jumps=0;
   if(!wasGround&&incomingVy>4.5){const impact=clamp((incomingVy-4.5)*1.15,3,13);p.squash=.28;burst(p.x+p.w*.5,p.y+p.h,'#a5fff2',Math.round(impact),impact*.42);if(incomingVy>11){shake=Math.max(shake,Math.min(3,incomingVy*.12));tone(92,.07,'sine',.018)}}
  }
  else{p.platform=null;p.groundSurface=null;if(p.coyote>0)p.coyote--;if(p.wall&&p.vy>2)p.vy=Math.min(p.vy,3.5)}
