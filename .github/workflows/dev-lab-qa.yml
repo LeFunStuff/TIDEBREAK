@@ -1,0 +1,52 @@
+name: TIDEBREAK Development Lab QA
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/dev-lab.html'
+      - 'js/game.js'
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/dev-lab-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  development-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run placement and integration audit
+        run: node tests/placement-audit.mjs
+      - name: Start local game server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-server.log 2>&1 &
+          echo $! > /tmp/tidebreak-server.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/tidebreak-server.log
+          exit 1
+      - name: Run browser smoke tests
+        run: node tests/browser-smoke.mjs
+      - name: Upload QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tidebreak-0.0.3.3-development-lab-qa
+          path: artifacts/
+          if-no-files-found: ignore
