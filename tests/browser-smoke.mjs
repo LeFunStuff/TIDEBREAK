@@ -84,12 +84,13 @@ try {
   await phonePage.waitForTimeout(700);
   const phoneLayout = await phonePage.evaluate(() => {
     const rect = selector => { const r=document.querySelector(selector).getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}; };
-    return { viewport:{width:innerWidth,height:innerHeight}, frame:rect('#frame'), hud:rect('#hud'), logo:rect('.logo'), stats:rect('.readouts'), progress:rect('#progressTrack'), actions:rect('#foot'), controls:rect('#mobile'), left:rect('#mobile .pad:first-child'), right:rect('#mobile .pad:last-child'), coarse:matchMedia('(pointer:coarse)').matches, landscape:matchMedia('(orientation:landscape)').matches };
+    return { viewport:{width:innerWidth,height:innerHeight}, frame:rect('#frame'), hud:rect('#hud'), logo:rect('.logo'), stats:rect('.readouts'), progress:rect('#progressTrack'), actions:rect('#foot'), controls:rect('#mobile'), worldViewport:window.TIDEBREAK_LAYOUT().viewport, left:rect('#mobile .pad:first-child'), right:rect('#mobile .pad:last-child'), coarse:matchMedia('(pointer:coarse)').matches, landscape:matchMedia('(orientation:landscape)').matches };
   });
   assert.equal(phoneLayout.coarse,true,'Landscape phone context must expose coarse pointer');
   assert.equal(phoneLayout.landscape,true,'Landscape phone viewport must be landscape');
   assert.ok(Math.abs(phoneLayout.frame.width/phoneLayout.frame.height-915/412)<.03,'Landscape phone frame must fill the actual viewport ratio');
   assert.ok(phoneLayout.controls.height>=42,'Landscape phone touch controls must be visible');
+  assert.ok(phoneLayout.worldViewport.height>=540 && phoneLayout.worldViewport.height<=570,'Short landscape phones must zoom the camera so the player stays readable');
   assert.ok(phoneLayout.left.x>=0 && phoneLayout.right.right<=915,'Touch controls must remain inside the viewport');
   assert.ok(phoneLayout.stats.x>=phoneLayout.logo.right,'HUD brand and stats must not overlap');
   assert.ok(phoneLayout.progress.y<phoneLayout.actions.y,'Progress and action controls must have separate rows');
