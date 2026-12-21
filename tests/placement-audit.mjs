@@ -61,7 +61,7 @@ assert.ok(css.includes('aspect-ratio:16/9'), 'Reference 16:9 layout remains docu
 const sprite = readFileSync(new URL('../assets/tide-spirit-sheet.svg', import.meta.url), 'utf8');
 const tiles = readFileSync(new URL('../assets/reef-tiles.svg', import.meta.url), 'utf8');
 const props = readFileSync(new URL('../assets/reef-props.svg', import.meta.url), 'utf8');
-assert.match(sprite, /width=\"640\" height=\"64\"/);
+assert.match(sprite, /width=\"704\" height=\"64\"/);
 assert.match(tiles, /width=\"512\" height=\"64\"/);
 assert.match(props, /width=\"512\" height=\"160\"/);
 console.log('TIDEBREAK Level 01 placement and viewport audit passed.', report);
