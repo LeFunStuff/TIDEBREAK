@@ -16,10 +16,11 @@ The coordinate origin is at the top-left of the world. Positive X points right; 
 
 ## Camera relationship
 
-The current logical render canvas is 1,440 × 810 units. At camera zoom 1:
+The landscape reference viewport is 1,440 × 810 units. At camera zoom 1:
 
-- The camera displays 1,440 WU horizontally.
-- The camera displays 810 WU vertically.
+- In the landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
+- The logical viewport adapts to the frame aspect ratio: portrait layouts keep the 810 WU reference height and narrow the visible world width; wider layouts adjust the logical height.
+- At zoom 1, one WU maps to one logical canvas coordinate. The canvas is then scaled uniformly to the device viewport.
 - One WU maps to one logical canvas coordinate.
 - The browser then scales the logical canvas to fit the available display while preserving its aspect ratio.
 
@@ -42,9 +43,11 @@ Changing a device's resolution, CSS size or pixel density must not change a leve
 | Standard future level target | 25,000 WU long |
 | Campaign target | 50 levels across 5 regions |
 
-At zoom 1:
+At zoom 1 in the 16:9 landscape reference viewport:
 - 5,000 WU is approximately 3.47 camera widths.
 - 25,000 WU is approximately 17.36 camera widths.
+
+Portrait play uses a narrower camera width, so the same level naturally spans more screen widths without changing any world coordinates.
 
 This is a screen-space comparison, not a statement about real-world distance.
 
