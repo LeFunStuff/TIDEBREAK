@@ -42,6 +42,6 @@ The placement audit checks dimensions, floorlessness, route shelf count, maximum
 
 ## 0.0.3.1 Level Workshop
 
-The layout is now inspectable in `tools/level-editor.html`, which reads the same live runtime arrays as the game. It supports map-based selection, drag repositioning, numeric edits, device-local layout saving and JSON import/export. The 0.0.3.1 critical route uses 30 major shelves across the 4,800 WU height, with up to 300 WU elevation changes, 440 WU horizontal gaps, 15 moving platforms, 18 anchored spike groups, 15 roaming drifters, 10 Flow Gates and 7 checkpoints. The lower background is built from isolated reef outcrops rather than bottom-filling terrain bands.
+The layout is now inspectable in `tools/level-editor.html`, which reads the same live runtime arrays as the game. It supports map-based selection, drag repositioning, numeric edits, device-local layout saving and JSON import/export. The 0.0.3.1 critical route uses 30 major shelves across the 4,800 WU height, with up to 400 WU elevation changes, 440 WU horizontal gaps, 15 moving platforms, 18 anchored spike groups, 15 roaming drifters, 10 Flow Gates and 7 checkpoints. The lower background is built from isolated reef outcrops rather than bottom-filling terrain bands.
 
 The editor's structural validator is not a reachability solver. The route still needs a complete playthrough with jump, double jump, dash, springs and moving platforms before it can be called fair and finished.
