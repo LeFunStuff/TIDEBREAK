@@ -1,6 +1,6 @@
 # TIDEBREAK QA and Verification
 
-## 0.0.2.2 physics, sprite and viewport changes
+## 0.0.2.3 physics, sprite and viewport changes
 
 - The camera keeps an 810 WU vertical span and adapts its horizontal view to the landscape aspect ratio; 16:9 displays see 1,440 WU horizontally.
 - The canvas fills the landscape viewport; wider devices reveal more world rather than showing empty side panels.
@@ -53,3 +53,8 @@
 - [ ] Performance profile on a lower-end Android device.
 
 Automated geometry checks are necessary but are not a substitute for playing the level.
+
+
+## Browser visual smoke coverage
+
+`tests/browser-smoke.mjs` opens the game in Chromium at desktop landscape and touch portrait sizes. It verifies that the 11-frame character atlas, four-tile platform atlas and four-prop atlas load at their expected dimensions, checks the 16:9 reference frame, starts gameplay, samples the rendered canvas for colour variation, verifies the portrait orientation notice and records uncaught page errors. Screenshots are uploaded as the `tidebreak-visual-qa` workflow artifact. Passing this check confirms asset loading and basic rendering only; it does not judge artistic quality or replace Android device testing.
