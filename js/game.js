@@ -190,7 +190,7 @@ function buildPlatformCache(){
    if(tileSheet.complete&&tileSheet.naturalWidth>=512){
     const variant=p.kind==='glass'?2:p.kind==='float'?1:p.kind==='seal'?3:0;
     g.save();g.beginPath();g.roundRect(p.x,p.y-3,p.w,p.h+6,6);g.clip();g.globalAlpha=.82;
-    g.drawImage(tileSheet,variant*128,0,128,64,p.x,p.y-3,p.w,p.h+6);g.restore();
+    g.drawImage(tileSheet,variant*128,0,128,32,p.x,p.y-3,p.w,p.h+6);g.restore();
    }
    // Layered bevel, moss lips and hand-cut stone joints.
    g.fillStyle=p.kind==='seal'?'#e6c88d':'#c0b58a';g.globalAlpha=.78;g.fillRect(p.x+5,top,p.w-10,3);g.globalAlpha=1;
@@ -416,7 +416,7 @@ function drawWorld(){
   if(r.x+r.w<cam-150||r.x>cam+VW+150)continue;
   ctx.save();ctx.globalAlpha=.86;
   if(propSheet.complete&&propSheet.naturalWidth>=512){
-   ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x-20,r.y-r.h-10,r.w+40,r.h+10);
+   const propHeight=Math.max(112,r.h+38),propWidth=propHeight*.8;\n   ctx.drawImage(propSheet,(r.kind%4)*128,0,128,160,r.x+r.w*.5-propWidth*.5,r.y-propHeight,propWidth,propHeight);
    ctx.restore();continue;
   }
   const base=r.y,top=base-r.h,mid=r.x+r.w*.5;
