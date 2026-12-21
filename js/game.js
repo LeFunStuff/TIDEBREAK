@@ -26,117 +26,99 @@ function resizeCanvas(){
 }
 resizeCanvas();
 const ui={veil:$('veil'),start:$('startBtn'),text:$('panelText'),title:$('subtitle'),toast:$('toast'),shards:$('shards'),relics:$('relics'),best:$('best'),flow:$('flow'),zone:$('zoneTag'),audio:$('audioBtn'),pause:$('pauseBtn'),progress:$('progressFill')};
-const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=5000,REGION_NAME='THE DRIFT';
+const REGION_COUNT=5,LEVELS_PER_REGION=10,CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=25000,REGION_NAME='THE DRIFT';
 // WU are abstract simulation coordinates, never physical pixels or metres. At zoom 1 the 16:9 landscape reference camera sees 1440 x 810 WU; portrait and landscape viewports adapt without changing world geometry.
-const WORLD=LEVEL_LENGTH,WORLD_HEIGHT=810,GRAV=.48,MAX_FALL=12.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
+const WORLD=LEVEL_LENGTH,WORLD_HEIGHT=2400,GRAV=.48,MAX_FALL=12.5,WORLD_UNIT=1,SEEDS_REQUIRED=8;
 const CAMPAIGN=Array.from({length:REGION_COUNT},(_,region)=>({name:region===0?REGION_NAME:'UNDISCOVERED REGION '+String(region+1).padStart(2,'0'),levels:Array.from({length:LEVELS_PER_REGION},(_,level)=>({number:level+1,length:CAMPAIGN_LEVEL_LENGTH}))}));
 let mode='title',tick=0,cam=0,camY=0,shake=0,muted=!!saveData.settings?.muted,ac=null,amb=null,toastTimer=0,elapsed=0,runShards=0,best=Math.max(0,Number(saveData.best)||0),lastFrame=0,accumulator=0;
 const FIXED_STEP=1000/60;
 function persistSave(){try{saveData.best=best;saveData.settings={...(saveData.settings||{}),muted,reducedEffects:LOW_EFFECTS};localStorage.setItem(STORAGE_KEY,JSON.stringify(saveData))}catch(e){}}
 ui.best.textContent=best;
 const keys=Object.create(null),tap=Object.create(null);
-const player={x:100,y:668,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,groundSurface:null,dropSurface:null,trail:[],squash:0,landFrames:0,invuln:0};
+const player={x:100,y:1498,vx:0,vy:0,w:28,h:42,face:1,ground:false,wall:0,coyote:0,jumpBuffer:0,jumps:0,dashFrames:0,dashCooldown:0,dashReady:true,drop:0,wasGround:false,platform:null,groundSurface:null,dropSurface:null,trail:[],squash:0,landFrames:0,invuln:0};
 const platforms=[],moving=[],springs=[],hazards=[],currents=[],waterPockets=[],shards=[],relics=[],flowRings=[],tideSeeds=[],checkpoints=[],particles=[],bubbles=[],decor=[],flora=[],ruins=[],zones=[];let sealGate=null,gateUnlocked=false,runSeeds=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k,overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const palette=[['#102a2c','#244943','#66866b','#d6b477'],['#172f32','#34534a','#80916e','#e6c88d'],['#183a37','#42664f','#91a17a','#e5c58a'],['#263b36','#5a6650','#a68b65','#d98b77'],['#102b2b','#36584a','#77916c','#e7d5ac']];
 const zoneData=[['THE DRIFT',0]];
 const platform=(x,y,w,h=22,kind='rock')=>platforms.push({x,y,w,h,kind});
 function buildWorld(){
- // Level 01 is a hand-authored 5,000 WU course. Gameplay objects belong to a route beat or a real support surface.
- const floorSpans=[[0,760],[835,610],[1515,620],[2205,635],[2910,635],[3625,650],[4360,640]];
- floorSpans.forEach(([x,w])=>platform(x,710,w,100,'floor'));
- const ledges=[
-  // Fourteen deliberate landing shelves: seven hazard-bearing route anchors and
-  // seven alternate-height shelves. Removed redundant intermediate ledges to
-  // create longer sightlines, clearer jumps and more negative space.
-  [430,500,150,'rock'],[650,390,150,'glass'],
-  [900,560,170,'rock'],[1340,350,165,'float'],
-  [1580,560,160,'rock'],[2040,380,155,'glass'],
-  [2280,560,180,'rock'],[2740,355,170,'float'],
-  [2990,560,170,'rock'],[3460,355,165,'glass'],
-  [3720,555,170,'rock'],[4200,345,175,'float'],
-  [4460,560,180,'rock'],[4840,330,140,'glass']
- ];
- ledges.forEach(([x,y,w,kind])=>platform(x,y,w,18,kind));
- const movers=[
-  [760,535,110,42,0],[1460,475,112,0,52],[2155,505,116,48,38],
-  [2860,455,118,0,62],[3570,500,118,52,42],[4310,465,120,0,58]
- ];
- movers.forEach(([x,y,w,ampX,ampY],i)=>moving.push({
-  isMoving:true,x,y,baseX:x,baseY:y,w,h:18,ampX,ampY,
-  phase:i*.91,speed:.012+(i%2)*.002,oldX:x,oldY:y,vx:0,vy:0
- }));
- [590,1900,3290,4620].forEach(x=>springs.push({x,y:685,w:42,h:25,pulse:0}));
- [[1040,390],[2380,390],[3540,385],[4740,380]].forEach(([x,y],i)=>
-  flowRings.push({x,y,r:27,phase:i*.83,got:false})
- );
- // Spikes are anchored to specific ledge tops, with safe landing margins.
- const spikeOn=(supportX,offset,w=42)=>{
-  const surface=platforms.find(p=>p.x===supportX);
-  if(!surface)throw new Error('Missing spike support surface '+supportX);
-  hazards.push({x:surface.x+offset,y:surface.y-20,w,h:20,type:'spike',supportX});
- };
- spikeOn(430,78,42);spikeOn(900,112,42);spikeOn(1580,92,48);
- spikeOn(2280,112,42);spikeOn(2990,104,48);spikeOn(3720,108,42);spikeOn(4460,116,48);
- // Main-route floor spikes force deliberate jump timing instead of allowing a passive run-through.
- spikeOn(0,430,48);spikeOn(1515,220,48);spikeOn(2910,180,48);spikeOn(4360,110,48);
- [[1210,315],[2600,285],[3890,300],[4810,255]].forEach(([x,y],i)=>
-  hazards.push({x,y,baseY:y,w:58,h:34,type:'drone',phase:i*.8,baseX:x,oldX:x,oldY:y})
- );
- currents.push(
-  {x:980,y:210,w:520,h:390,dx:.075,dy:-.018,phase:0},
-  {x:2320,y:185,w:520,h:410,dx:-.085,dy:-.022,phase:1},
-  {x:3540,y:190,w:540,h:410,dx:.09,dy:-.02,phase:2},
-  {x:4550,y:175,w:420,h:420,dx:-.07,dy:-.018,phase:3}
- );
- waterPockets.push(
-  {x:1060,y:455,w:350,h:235,drag:.985,lift:-.055},
-  {x:3370,y:445,w:390,h:245,drag:.982,lift:-.065}
- );
- const anchors=[
-  {x:100,surface:floorSpans[0]},{x:1120,surface:floorSpans[1]},
-  {x:2460,surface:floorSpans[3]},{x:3820,surface:floorSpans[5]},
-  {x:4610,surface:floorSpans[6]}
- ];
- anchors.forEach((a,i)=>checkpoints.push({x:a.x,y:710,active:i===0,surface:a.surface,visualX:i===0?a.x+84:a.x}));
- // Collectible trails trace authored arcs through the critical route and optional upper lines.
- const trails=[
-  [[145,555],[280,455],[510,390],[690,470],[820,555]],
-  [[940,520],[1100,460],[1290,430],[1450,400],[1540,370]],
-  [[1640,470],[1810,400],[2010,335],[2150,340],[2260,535]],
-  [[2350,515],[2520,450],[2700,410],[2860,260],[3000,485]],
-  [[3060,520],[3230,390],[3420,310],[3590,320],[3690,535]],
-  [[3790,515],[3960,385],[4140,300],[4310,300],[4410,350]],
-  [[4500,515],[4680,380],[4850,370],[4950,430]]
- ];
- for(const route of trails)for(let seg=0;seg<route.length-1;seg++){
-  const a=route[seg],b=route[seg+1];
-  for(let n=0;n<2;n++){const t=n/2;shards.push({x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,got:false,phase:shards.length*.31})}
+ // Level 01: 25,000 WU wide × 2,400 WU high. No continuous floor:
+ // the critical route is a sequence of discrete reef shelves with open abyss between.
+ const routeY=[1540,1390,1190,930,1120,1370,1630,1870,1660,1390,1110,850,650,830,1080,1360,1630,1880,1690,1430,1180,940,720,970,1230];
+ const route=[];
+ const step=1020;
+ for(let i=0;i<25;i++){
+  const x=i===24?24430:i*step;
+  const w=i===24?570:700;
+  const y=routeY[i];
+  platform(x,y,w,24,i%5===2?'glass':i%4===0?'float':'rock');
+  route.push({x,y,w});
  }
- [[735,235],[2065,245],[3430,225],[4555,230]].forEach(([x,y],i)=>relics.push({x,y,got:false,phase:i}));
- [[260,550],[505,390],[820,290],[1080,440],[1320,315],[1650,470],[1950,330],[2240,410],[2580,420],[3000,470],[3790,390],[4480,380]].forEach(([x,y],i)=>tideSeeds.push({x,y,got:false,phase:i*.63}));
- sealGate={x:4780,y:0,w:34,h:810,kind:'seal'};platforms.push(sealGate);
- // Randomness is restricted to decorative background dressing, never gameplay geometry.
- for(let i=0;i<90;i++)decor.push({x:Math.random()*WORLD,y:Math.random()*690,size:2+Math.random()*10,kind:Math.random()});
- for(let i=0;i<48;i++)bubbles.push({x:Math.random()*WORLD,y:Math.random()*760,r:1+Math.random()*4,speed:.3+Math.random()*.8,phase:Math.random()*7});
- for(const [start,width] of floorSpans)for(let n=0;n<4;n++){
-  const x=start+45+(width-90)*n/3;
-  flora.push({x,y:710,height:46+(n%4)*17,width:8+(n%3)*2,lean:Math.sin(x*.013)*18,kind:(n+Math.floor(start/700))%5,phase:x*.007});
+ // Alternate shelves create optional high/low lines, never obstructing the landing face of the critical route.
+ for(let i=0;i<24;i++){
+  const r=route[i],dir=i%2===0?-1:1;
+  const y=clamp(r.y+dir*(210+(i%3)*42),260,WORLD_HEIGHT-260);
+  const x=r.x+360+(i%3)*35;
+  platform(x,y,190+(i%3)*24,18,i%3===0?'glass':'ledge');
+  if(i%4===1)platform(x+250,clamp(y+dir*115,220,WORLD_HEIGHT-220),142,16,'float');
  }
- // Landmark silhouettes are intentionally placed behind the traversable route.
- [
-  [260,118,0],[620,146,5],[1010,176,1],[1370,124,2],[1770,158,6],
-  [2130,188,0],[2510,142,3],[2860,174,7],[3260,130,4],[3610,182,1],
-  [3990,152,5],[4330,196,6],[4650,146,2],[4890,170,3]
- ].forEach(([x,h,kind],i)=>ruins.push({x,y:710,w:92+(i%3)*16,h,kind}));
+ // Moving platforms bridge selected gaps or offer alternate vertical transfers.
+ for(let i=0;i<12;i++){
+  const left=route[i*2],right=route[i*2+1];
+  const x=left.x+left.w+Math.max(40,(right.x-left.x-left.w)*.34);
+  const y=clamp((left.y+right.y)*.5+(i%2?95:-95),230,WORLD_HEIGHT-230);
+  moving.push({isMoving:true,x,y,baseX:x,baseY:y,w:132,h:18,ampX:70+(i%3)*18,ampY:34+(i%2)*18,phase:i*.71,speed:.008+(i%3)*.001,oldX:x,oldY:y,vx:0,vy:0});
+ }
+ // Springs are placed on stable route shelves with clear launch space above.
+ [2,6,10,14,18,22].forEach((idx,i)=>{const r=route[idx];springs.push({x:r.x+r.w*.66,y:r.y-25,w:42,h:25,pulse:0})});
+ // Flow Gate rings sit in the centre of deliberate traversal corridors.
+ [1,4,7,10,13,16,19,22].forEach((idx,i)=>{const r=route[idx];flowRings.push({x:r.x+r.w*.48,y:clamp(r.y-190,180,WORLD_HEIGHT-180),r:27,phase:i*.83,got:false,cooldown:0,prevSide:0})});
+ // Reef thorns are attached to alternate shelves, away from their safe landing edges.
+ for(let i=0;i<12;i++){
+  const p=platforms[25+i*1];
+  if(!p)continue;
+  const w=34+(i%3)*6;
+  hazards.push({x:p.x+p.w*.55,y:p.y-19,w,h:19,type:'spike',supportX:p.x});
+ }
+ // Abyssal drifters patrol open water between, never directly over the critical landing centre.
+ for(let i=0;i<12;i++){
+  const left=route[i*2],right=route[i*2+1];
+  const x=left.x+left.w+(right.x-left.x-left.w)*.5;
+  const y=clamp((left.y+right.y)*.5+(i%2?170:-170),180,WORLD_HEIGHT-180);
+  hazards.push({x,y,baseY:y,w:54,h:34,type:'drone',phase:i*.63,baseX:x,oldX:x,oldY:y});
+ }
+ // Currents and pockets are broad environmental lanes, not collision obstacles.
+ for(let i=0;i<8;i++){
+  const r=route[i*3];
+  if(!r)continue;
+  currents.push({x:r.x+220,y:clamp(r.y-420,80,WORLD_HEIGHT-480),w:520,h:390,dx:i%2?.075:-.075,dy:i%3===0?-.022:.014,phase:i});
+  if(i%2===0)waterPockets.push({x:r.x+280,y:clamp(r.y-80,100,WORLD_HEIGHT-320),w:300,h:260,drag:.984,lift:-.045});
+ }
+ // Checkpoints are physically supported by every fifth major reef shelf.
+ route.forEach((r,i)=>{if(i===0||i%5===4)checkpoints.push({x:r.x+r.w*.5,y:r.y,active:i===0,surface:{x:r.x,w:r.w,y:r.y},visualX:r.x+r.w*.5})});
+ // Collectible lines: conservative main-route trails plus optional upper/lower arcs.
+ for(let i=0;i<route.length;i++){
+  const r=route[i];
+  for(let n=0;n<2;n++)shards.push({x:r.x+145+n*205,y:r.y-95-(n%2)*24,got:false,phase:shards.length*.31});
+  if(i%4===1)relics.push({x:r.x+r.w*.72,y:clamp(r.y-255,100,WORLD_HEIGHT-100),got:false,phase:i});
+  if(i%3===0)tideSeeds.push({x:r.x+r.w*.34,y:clamp(r.y-145,100,WORLD_HEIGHT-100),got:false,phase:i*.63});
+ }
+ sealGate={x:WORLD-80,y:0,w:34,h:WORLD_HEIGHT,kind:'seal'};platforms.push(sealGate);
+ // Decoration is seeded deterministically from world position so QA and placement are reproducible.
+ for(let i=0;i<220;i++){const x=(i*977)%WORLD;decor.push({x,y:90+((i*431)% (WORLD_HEIGHT-180)),size:2+(i%9),kind:(i%17)/17})}
+ for(let i=0;i<120;i++){const x=(i*613)%WORLD;bubbles.push({x,y:80+((i*307)%(WORLD_HEIGHT-120)),r:1+i%4,speed:.3+(i%7)*.08,phase:i*.37})}
+ for(const r of route){
+  for(let n=0;n<3;n++)flora.push({x:r.x+70+n*(r.w-140)/2,y:r.y,height:42+(n%3)*16,width:8+(n%3)*2,lean:Math.sin(r.x*.013+n)*18,kind:(n+Math.floor(r.x/700))%5,phase:r.x*.007+n});
+ }
+ route.forEach((r,i)=>{if(i%2===0)ruins.push({x:r.x+r.w*.5-55,y:r.y,w:110,h:110+(i%4)*22,kind:i%8})});
  zones.push(
   {x:0,name:'THE SUNKEN APPROACH',idx:0},
-  {x:835,name:'THE KELP GALLERY',idx:1},
-  {x:2205,name:'THE BROKEN CAUSEWAY',idx:2},
-  {x:3625,name:'THE FAR SHORE',idx:3}
+  {x:5100,name:'THE KELP CATHEDRAL',idx:1},
+  {x:10100,name:'THE BROKEN CAUSEWAY',idx:2},
+  {x:15100,name:'THE ABYSSAL GARDENS',idx:3},
+  {x:20100,name:'THE FAR SHORE',idx:4}
  );
 }
-
 buildWorld();
 
 function validateWorldLayout(){
@@ -152,7 +134,7 @@ function validateWorldLayout(){
   }
  }
  for(const cp of checkpoints){
-  const floor=platforms.find(p=>p.kind==='floor'&&cp.x>=p.x&&cp.x<=p.x+p.w&&Math.abs(cp.y-p.y)<.001);
+  const floor=platforms.find(p=>p!==sealGate&&cp.x>=p.x&&cp.x<=p.x+p.w&&Math.abs(cp.y-p.y)<.001);
   if(!floor)issues.push('Checkpoint lacks a stable floor support at x='+cp.x);
  }
  for(const group of [shards,relics,flowRings,tideSeeds,springs,currents,waterPockets])for(const o of group)within(o,'Gameplay object');
@@ -239,9 +221,9 @@ function startAudio(){
 function tone(freq=440,dur=.1,wave='sine',vol=.055){if(muted)return;try{startAudio();let o=ac.createOscillator(),v=ac.createGain();o.type=wave;o.frequency.setValueAtTime(freq,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(35,freq*.72),ac.currentTime+dur);v.gain.setValueAtTime(vol,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
 function burst(x,y,color,n=12,power=4){for(let i=0;i<n;i++){if(particles.length>=360)particles.shift();let a=Math.random()*Math.PI*2,s=(.5+Math.random())*power;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:28+Math.random()*20,max:48,r:1.5+Math.random()*3,color})}}
 function setCheckpoint(cp){if(cp.active)return;checkpoints.forEach(c=>c.active=false);cp.active=true;player.spawnX=cp.x;player.spawnY=cp.y-player.h;notify('ANCHOR STABILIZED // CHECKPOINT SAVED');tone(560,.25,'sine',.07);tone(840,.32,'sine',.04);burst(cp.x,cp.y-20,'#d6b477',28,5)}
-player.spawnX=100;player.spawnY=668;camY=clamp(player.spawnY-VH*.55,0,WORLD_HEIGHT-VH);
+player.spawnX=100;player.spawnY=1498;camY=clamp(player.spawnY-VH*.55,0,WORLD_HEIGHT-VH);
 function respawn(){player.x=player.spawnX;player.y=player.spawnY;player.vx=player.vy=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.jumps=0;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.invuln=70;player.trail=[];shake=9;burst(player.x+14,player.y+20,'#d98b77',20,5);notify('CURRENT LOST // RETURNING TO ANCHOR')}
-function restart(){runShards=0;runSeeds=0;gateUnlocked=false;if(sealGate&&!platforms.includes(sealGate)){platforms.push(sealGate);buildCollisionIndex();buildPlatformCache()}shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);tideSeeds.forEach(s=>s.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=668;player.x=100;player.y=668;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=clamp(player.spawnY-VH*.55,0,WORLD_HEIGHT-VH);lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
+function restart(){runShards=0;runSeeds=0;gateUnlocked=false;if(sealGate&&!platforms.includes(sealGate)){platforms.push(sealGate);buildCollisionIndex();buildPlatformCache()}shards.forEach(s=>s.got=false);relics.forEach(r=>r.got=false);tideSeeds.forEach(s=>s.got=false);flowRings.forEach(r=>r.got=false);checkpoints.forEach((c,i)=>c.active=i===0);player.spawnX=100;player.spawnY=1498;player.x=100;player.y=1498;player.vx=player.vy=0;player.jumps=0;player.ground=false;player.platform=null;player.groundSurface=null;player.dropSurface=null;player.coyote=0;player.jumpBuffer=0;player.drop=0;player.dashFrames=0;player.dashCooldown=0;cam=0;camY=clamp(player.spawnY-VH*.55,0,WORLD_HEIGHT-VH);lastFrame=0;accumulator=0;syncHud();notify('THE DRIFT // A FRESH DESCENT')}
 function begin(){if(mode==='win')restart();mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';startAudio();tone(320,.35,'sine',.06);notify('LET THE CURRENT CARRY YOU')}
 function showPanel(kind){ui.veil.style.display='grid';if(kind==='pause'){ui.title.textContent='THE WATER IS WAITING';ui.veil.querySelector('h1').innerHTML='PAU<em>SE</em>';ui.text.textContent='Take a breath. The world will hold its place until you are ready to move again.';ui.start.textContent='RETURN TO THE CURRENT';}else if(kind==='win'){ui.title.textContent='YOU FOUND THE FAR SHORE';ui.veil.querySelector('h1').innerHTML='DRIFT<em>ER</em>';ui.text.textContent='You crossed the open current. There are still quiet corners, hidden relics and better lines to find. The sea is not finished with you.';ui.start.textContent='BEGIN AGAIN';}else{ui.title.textContent='THE DRIFT // THE FIRST CURRENT';ui.veil.querySelector('h1').innerHTML='TIDE<em>BREAK</em>';ui.text.textContent='Something has gone quiet beneath the drowned world. Follow the current through broken places, find what the water has kept, and uncover the first fragments of a much older story.';ui.start.textContent='DIVE IN ↗'}}
 function pause(){if(mode==='play'){mode='pause';showPanel('pause');ui.pause.textContent='▶ RESUME';clearInputs()}else if(mode==='pause'){mode='play';ui.veil.style.display='none';ui.pause.textContent='Ⅱ PAUSE';clearInputs()}}
