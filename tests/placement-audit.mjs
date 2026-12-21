@@ -7,7 +7,7 @@ assert.match(source,/WORLD=LEVEL_LENGTH,WORLD_HEIGHT=2400/);
 assert.match(source,/function buildWorld\(\)/);
 assert.match(source,/function validateWorldLayout\(\)/);
 assert.match(source,/TIDEBREAK_EDITOR=/,'Runtime must expose the Level Workshop editing API');
-assert.match(source,/version:'0\\.0\\.3\\.1'/,'Runtime build identity must match 0.0.3.1');
+assert.match(source,/version:'0\.0\.3\.1'/,'Runtime build identity must match 0.0.3.1');
 assert.match(source,/Floating reef shelves, not a solid foreground band/,'Backdrop must not visually read as a continuous floor');
 assert.match(source,/ring.cooldown=tick\+360/);
 assert.match(source,/cp.snapshot=\{shards:/);
