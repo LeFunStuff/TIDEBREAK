@@ -141,7 +141,7 @@ try {
       dragEditRoundTrip: after - before
     };
   });
-  assert.equal(editorState.version, '0.0.3.2');
+  assert.equal(editorState.version, '0.0.3.3');
   assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
@@ -150,6 +150,34 @@ try {
   await editorPage.screenshot({ path: 'artifacts/tidebreak-level-editor.png', fullPage: true });
   assert.deepEqual(errors, [], 'Browser should not emit uncaught page errors');
   await editorPage.close();
+
+  const labPage = await desktop.newPage();
+  labPage.on('pageerror', error => errors.push('lab: '+error.message));
+  labPage.on('console', message => { if(message.type()==='error') errors.push('lab console: '+message.text()); });
+  await labPage.goto('http://127.0.0.1:4173/tools/dev-lab.html', { waitUntil: 'networkidle' });
+  await labPage.waitForFunction(() => document.querySelector('#connection')?.textContent.includes('RUNTIME CONNECTED'), null, { timeout: 12000 });
+  const labState = await labPage.evaluate(() => {
+    const api = document.querySelector('#runtime').contentWindow.TIDEBREAK_EDITOR;
+    const layout = api.getLayout();
+    return {
+      runtimeApi: typeof api.applyLayout === 'function' && typeof api.validate === 'function',
+      world: layout.world,
+      platforms: layout.platforms.length,
+      physicsControls: !!document.querySelector('#runSim'),
+      routeControls: !!document.querySelector('#solve'),
+      labVersion: document.querySelector('h1 small').textContent
+    };
+  });
+  assert.equal(labState.runtimeApi, true, 'Development Lab must connect to the live game editor API');
+  assert.deepEqual(labState.world, { width: 25000, height: 4800 });
+  assert.ok(labState.platforms >= 30, 'Development Lab must read actual runtime platforms');
+  await labPage.locator('[data-tab="physics"]').click();
+  await labPage.locator('#runSim').click();
+  await labPage.locator('[data-tab="routes"]').click();
+  assert.ok(await labPage.locator('#solve').isVisible(), 'Route solver controls must be usable');
+  await labPage.screenshot({ path: 'artifacts/tidebreak-development-lab.png', fullPage: true });
+  assert.deepEqual(errors, [], 'Development Lab should not emit uncaught page errors');
+  await labPage.close();
   await desktop.close();
 } finally {
   await browser.close();
