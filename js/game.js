@@ -224,10 +224,10 @@ window.TIDEBREAK_EDITOR={
   if(!Array.isArray(frames)||frames.length<1||frames.length>3600)throw new Error('Replay must contain 1–3600 frames');
   const sampleEvery=Math.max(1,Math.min(120,Math.floor(Number(options.sampleEvery)||6)));
   const previousMuted=muted,previousMode=mode;
-  const samples=[];let respawns=0,lastX=player.x,lastY=player.y;
+  const samples=[];let respawns=0,framesRun=0;
   const codes={left:'ArrowLeft',right:'ArrowRight',jump:'Space',up:'ArrowUp',dash:'ShiftLeft'};
   try{
-   muted=true;restart();mode='play';ui.veil.style.display='none';clearInputs();
+   muted=true;restart();tick=0;particles.length=0;for(const m of moving){m.x=m.oldX=m.baseX;m.y=m.oldY=m.baseY;m.vx=m.vy=0}for(const h of hazards){if(h.type==='drone'){h.x=h.oldX=h.baseX;h.y=h.oldY=h.baseY}}for(const r of flowRings)r.cooldown=0;mode='play';ui.veil.style.display='none';clearInputs();
    for(let i=0;i<frames.length;i++){
     const frame=frames[i]||{};
     for(const [action,code] of Object.entries(codes)){
@@ -236,18 +236,17 @@ window.TIDEBREAK_EDITOR={
      keys[code]=pressed;
     }
     const beforeX=player.x,beforeY=player.y;
-    update();
+    update();framesRun++;
     for(const code of Object.values(codes))tap[code]=false;
     if(Math.abs(player.x-beforeX)>Math.max(500,Math.abs(player.vx)*20)||Math.abs(player.y-beforeY)>900)respawns++;
     if(i%sampleEvery===0||i===frames.length-1){
      const s=this.getRuntimeState();
      samples.push({frame:i+1,player:s.player,progress:s.progress,mode:s.mode});
     }
-    lastX=player.x;lastY=player.y;
     if(mode==='win')break;
    }
    const final=this.getRuntimeState();
-   return {verified:mode==='win'||(options.goal&&Math.abs(player.x-Number(options.goal.x))<=Number(options.goal.tolerance||48)&&Math.abs(player.y-Number(options.goal.y))<=Number(options.goal.tolerance||48)),engine:'production-update/physics',framesRun:Math.min(frames.length,tick),respawns,samples,final,goal:options.goal||null};
+   return {verified:mode==='win'||(options.goal&&Math.abs(player.x-Number(options.goal.x))<=Number(options.goal.tolerance||48)&&Math.abs(player.y-Number(options.goal.y))<=Number(options.goal.tolerance||48)),engine:'production-update/physics',framesRun,respawns,samples,final,goal:options.goal||null};
   }finally{
    clearInputs();muted=previousMuted;
    if(previousMode==='title'){mode='title';ui.veil.style.display='grid'}
