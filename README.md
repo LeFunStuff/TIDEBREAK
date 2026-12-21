@@ -48,12 +48,13 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 - `index.html` — static application shell.
 - `css/main.css` — interface and responsive presentation.
 - `js/game.js` — current game runtime, simulation, authored Level 01 and rendering.
-- `docs/` — world-unit standard, level layout, art direction, architecture and QA notes.
+- `docs/` — world-unit standard, level layout, art direction, story framework, architecture and QA notes.
+- `tests/placement-audit.mjs` — dependency-free structural audit for the authored Level 01 geometry.
 
 The runtime has been separated from the HTML and CSS as the first step toward a more maintainable system. It is not yet fully split into independent physics, rendering, level, audio and UI modules.
 
 ## QA
 
-The game exposes `window.TIDEBREAK_DIAGNOSTICS` in the browser console. Its placement report checks authored gameplay objects and reports whether the current Level 01 layout passes its structural checks.
+Run `node tests/placement-audit.mjs` from the repository root for a reproducible placement audit. The game also exposes `window.TIDEBREAK_DIAGNOSTICS` in the browser console. Its placement report checks authored gameplay objects and reports whether the current Level 01 layout passes its structural checks.
 
 These checks do not replace hands-on gameplay testing. Verify keyboard, touch, movement feel, collisions, checkpoint recovery, menu flows, audio, portrait/landscape layouts and performance on actual target devices before calling the build release-ready.
