@@ -27,7 +27,7 @@ try {
   try {
     await page.waitForFunction(() => {
       const a = window.TIDEBREAK_ASSET_STATUS();
-      return a.sprite.loaded && a.tiles.loaded && a.props.loaded;
+      return a.sprite.loaded && a.tiles.loaded && a.props.loaded && a.environment.loaded;
     }, null, { timeout: 15000 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
@@ -39,8 +39,8 @@ try {
   }
   const assets = await page.evaluate(() => window.TIDEBREAK_ASSET_STATUS());
   assert.deepEqual(
-    [assets.sprite.width, assets.tiles.width, assets.props.width],
-    [704, 512, 512],
+    [assets.sprite.width, assets.tiles.width, assets.props.width, assets.environment.width],
+    [704, 512, 512, 1024],
     'All original SVG game assets must load at their expected dimensions'
   );
   const layout = await page.evaluate(() => {
@@ -72,6 +72,30 @@ try {
   });
   assert.ok(canvasStats.colored > 150, 'Rendered scene should contain varied non-monochrome artwork');
 
+  const phoneLandscape = await browser.newContext({
+    viewport: { width: 915, height: 412 }, deviceScaleFactor: 1,
+    isMobile: true, hasTouch: true
+  });
+  const phonePage = await phoneLandscape.newPage();
+  phonePage.on('pageerror', error => errors.push('phone: '+error.message));
+  phonePage.on('console', message => { if(message.type()==='error') errors.push('phone console: '+message.text()); });
+  await phonePage.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
+  await phonePage.locator('#startBtn').click();
+  await phonePage.waitForTimeout(700);
+  const phoneLayout = await phonePage.evaluate(() => {
+    const rect = selector => { const r=document.querySelector(selector).getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}; };
+    return { viewport:{width:innerWidth,height:innerHeight}, frame:rect('#frame'), hud:rect('#hud'), logo:rect('.logo'), stats:rect('.readouts'), progress:rect('#progressTrack'), actions:rect('#foot'), controls:rect('#mobile'), left:rect('#mobile .pad:first-child'), right:rect('#mobile .pad:last-child'), coarse:matchMedia('(pointer:coarse)').matches, landscape:matchMedia('(orientation:landscape)').matches };
+  });
+  assert.equal(phoneLayout.coarse,true,'Landscape phone context must expose coarse pointer');
+  assert.equal(phoneLayout.landscape,true,'Landscape phone viewport must be landscape');
+  assert.ok(Math.abs(phoneLayout.frame.width/phoneLayout.frame.height-915/412)<.03,'Landscape phone frame must fill the actual viewport ratio');
+  assert.ok(phoneLayout.controls.height>=42,'Landscape phone touch controls must be visible');
+  assert.ok(phoneLayout.left.x>=0 && phoneLayout.right.right<=915,'Touch controls must remain inside the viewport');
+  assert.ok(phoneLayout.stats.x>=phoneLayout.logo.right,'HUD brand and stats must not overlap');
+  assert.ok(phoneLayout.progress.y<phoneLayout.actions.y,'Progress and action controls must have separate rows');
+  await phonePage.screenshot({ path: 'artifacts/tidebreak-phone-landscape.png' });
+  await phoneLandscape.close();
+
   const portrait = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -85,7 +109,7 @@ try {
   assert.equal(orientation, true, 'Touch portrait should show the rotate-to-landscape prompt');
   await portraitPage.screenshot({ path: 'artifacts/tidebreak-portrait.png' });
   assert.deepEqual(errors, [], 'Browser should not emit uncaught page errors');
-  console.log(JSON.stringify({ assets, layout, canvasStats, portraitOrientationPrompt: orientation, errors }, null, 2));
+  console.log(JSON.stringify({ assets, layout, canvasStats, phoneLayout, portraitOrientationPrompt: orientation, errors }, null, 2));
   await portrait.close();
   await desktop.close();
 } finally {
