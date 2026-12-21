@@ -141,7 +141,7 @@ try {
       dragEditRoundTrip: after - before
     };
   });
-  assert.equal(editorState.version, '0.0.3.3');
+  assert.equal(editorState.version, '0.0.3.5');
   assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
@@ -171,6 +171,17 @@ try {
   assert.equal(labState.runtimeApi, true, 'Development Lab must connect to the live game editor API');
   assert.deepEqual(labState.world, { width: 25000, height: 4800 });
   assert.ok(labState.platforms >= 30, 'Development Lab must read actual runtime platforms');
+  const replayState = await labPage.evaluate(() => {
+    const api = document.querySelector('#runtime').contentWindow.TIDEBREAK_EDITOR;
+    const result = api.runProductionReplay(Array.from({length:12},()=>({})), {sampleEvery:4});
+    let capped = false;
+    try { api.runProductionReplay(Array.from({length:3601},()=>({}))); } catch (error) { capped = /1–3600 frames/.test(error.message); }
+    return {engine:result.engine,framesRun:result.framesRun,samples:result.samples.length,capped,finalMode:result.final.mode};
+  });
+  assert.equal(replayState.engine, 'production-update/physics', 'Replay must use the production engine');
+  assert.equal(replayState.framesRun, 12, 'Replay must execute the requested fixed frame count');
+  assert.equal(replayState.samples, 4, 'Replay must return bounded telemetry samples');
+  assert.equal(replayState.capped, true, 'Replay must reject traces longer than 3,600 frames');
   // Exercise an actual runtime edit in this isolated browser context.
   await labPage.locator('#objectList button').first().click();
   const beforeEdit = await labPage.locator('#x').inputValue();

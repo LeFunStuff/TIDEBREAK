@@ -72,3 +72,11 @@ Level 01 now spans 25,000 × 2,400 WU and is composed as a floorless vertical re
 - Keep decoration behind the gameplay plane and cull it by camera. Every region of the level should have a recognisable environmental beat rather than random prop distribution.
 
 The new route's geometry has passed structural and collectible-clearance checks. The visual composition still needs browser screenshot review at desktop and short landscape phone sizes, followed by a real Android playthrough.
+
+
+## 0.0.3.5 — Render stability and production verification
+
+- Screen shake is now deterministic per simulation tick rather than random per rendered frame, preventing high-frequency visual jitter when the display refreshes between physics steps.
+- The renderer paints an opaque base frame before applying camera shake, so translated scene edges cannot reveal uninitialised black canvas pixels during impact effects.
+- Production route verification is a gameplay-readability tool as well as a physics check: a candidate is only labelled verified after the actual game loop reaches its requested landing region. The visual map remains a planning aid, not proof of reachability.
+- Preserve clear separation between gameplay geometry and environmental decoration. Keep hazard edges, landing faces, moving-platform envelopes, Flow Gate centres and collectible silhouettes readable at both desktop and short landscape phone scales.

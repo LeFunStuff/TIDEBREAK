@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.3 — The Expanded Driftng Current  
+**Development build:** 0.0.3.5 — Production Replay & Overhaul  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -12,7 +12,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 
 ## Current development status
 
-- Level 01 is being rebuilt as a 25,000 WU × 2,400 WU floorless course, with 30 narrower major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
+- Level 01 is being rebuilt as a 25,000 WU × 4,800 WU floorless course, with 30 narrower major reef shelves, alternate-height routes, moving-platform transfers and five distinct sub-areas.
 - Placement validation checks the 25,000 WU boundary, 460 WU maximum critical-route gaps, spike anchoring, checkpoint support, floorlessness and authored route cadence.
 - Existing movement foundations remain: acceleration, air control, buffered/coyote-time jumps, double jump, wall movement, dash, springs, moving platforms, water forces, currents, Flow Gates and checkpoints.
 - The static platform visuals are cached in render chunks; fixed-step rendering uses interpolation and particle growth is capped.
@@ -31,7 +31,7 @@ The 0.0.2.2 art pass builds on TIDEBREAK's own storybook reef look: deep blue-gr
 
 ## World Units
 
-World Units (WU) are abstract game-space coordinates, not metres and not device pixels. Level 01 spans 25,000 × 2,400 WU. The camera adapts horizontally and follows vertically; a 16:9 reference display sees 1,440 × 810 WU. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md).
+World Units (WU) are abstract game-space coordinates, not metres and not device pixels. Level 01 spans 25,000 × 4,800 WU. The camera adapts horizontally and follows vertically; a 16:9 reference display sees 1,440 × 810 WU. Portrait touch play asks the player to rotate to landscape. The current player is 28 × 42 WU. See [World Units](docs/WORLD_UNITS.md).
 
 - Current Level 01: 25,000 WU ≈ 17.36 logical viewport widths at the 1,440 WU reference camera.
 - Future standard level target: 25,000 WU ≈ 17.36 logical viewport widths.
@@ -105,7 +105,7 @@ The work remains on the feature branch and the draft PR; main has not been chang
 ## 0.0.3.2 — Level Workshop and authored-layout editing
 
 - Added `tools/level-editor.html`, a browser-based whole-world map and object inspector for Level 01.
-- The editor reads the same live runtime layout, shows all 25,000 × 2,400 WU, displays every supported gameplay object category, supports drag repositioning and numeric edits, validates changes, saves a device-local layout, and imports/exports JSON for review and source control.
+- The editor reads the same live runtime layout, shows all 25,000 × 4,800 WU, displays every supported gameplay object category, supports drag repositioning and numeric edits, validates changes, saves a device-local layout, and imports/exports JSON for review and source control.
 - The runtime now exposes a read-only layout snapshot and an editor API. Saved local layout overrides are applied before collision indexing and rendering caches are built.
 - The editor deliberately distinguishes a structural placement pass from proof of playability; edited layouts still need a traversal test.
 
@@ -130,3 +130,13 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Added a beam-search route exploration prototype that searches action sequences against platforms, hazards and Flow Gate dash restoration, then draws the candidate trajectory on the world map.
 - The route solver and physics sandbox are explicitly marked as a calibrated development mirror, not yet a byte-for-byte reuse of the production physics loop. Candidate paths must be replay-verified before being treated as playable routes.
 - The Lab is intentionally separate from gameplay and keeps edits local until explicitly saved/exported.
+
+
+## 0.0.3.5 — Production Replay & Development Lab Completion
+
+- Added a short dash-input buffer so a dash pressed just before a Flow Gate or other dash restoration can be accepted cleanly, improving chained movement timing without changing dash range or speed.\n- Added a bounded deterministic frame-trace runner that calls the production `update()` and `physics()` functions directly. Replay resets the opening checkpoint, simulation tick, moving-platform phases, hazard positions, Flow Gate cooldowns and transient particles before running.
+- Route-search candidates retain their per-frame action trace. The Development Lab can replay a candidate through the production engine and only reports a verified goal when the real runtime reaches the requested landing tolerance. Mirror candidates remain explicitly provisional until that replay passes.
+- Replay results include sampled player telemetry, frames executed, respawn count, final progression and final player state. Replays are capped at 3,600 frames and accept only bounded movement actions.
+- The Lab's version and exported layout filename now identify 0.0.3.5. Production replay is available from the Routes panel.
+- Automated browser and integration tests must cover replay API bounds, action trace handling, deterministic reset and a known safe short route before merge. Physical Android testing remains required for final device sign-off.
+

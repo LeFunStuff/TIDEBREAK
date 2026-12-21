@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, '0.0.2.1-visual-overhaul']
+    branches: [main, '0.0.2.1-visual-overhaul', 'feature/0.0.3.5-*']
 
 jobs:
   browser-qa:
@@ -23,6 +23,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run world placement audit
         run: node tests/placement-audit.mjs
+      - name: Run production replay audit
+        run: node tests/production-replay-audit.mjs
       - name: Start local game server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-http.log 2>&1 &
