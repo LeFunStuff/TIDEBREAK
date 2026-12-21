@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.2.2 — The Living Current  
+**Development build:** 0.0.2.3 — The Living Current  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current level length:** 5,000 World Units (WU)  
@@ -20,7 +20,7 @@ Its design takes high-level inspiration from *Celeste* (precision and fair chall
 - The HUD and menus have a coordinated field-journal identity with chapter framing, clear objective readout, brass/stone details and responsive hierarchy.
 - The game uses a fixed 810 WU vertical camera span with an adaptive horizontal view. Landscape screens are filled edge-to-edge without letterbox side panels; wider screens simply reveal more of the same world. Device resizing never changes the 5,000 WU level geometry. Touch devices in portrait receive a rotate-to-landscape prompt, and the running simulation pauses without resetting progress.
 - Movement tuning now uses gentler acceleration, controlled braking, more forgiving variable-height jumps, a shorter dash impulse, reduced water drag and swept-axis collision resolution to avoid repeated corner ejection.
-- The traveller is now rendered from an original 11-frame SVG sprite sheet (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
+- The traveller is now rendered from an original 11-frame SVG sprite sheet, with all pose transforms corrected and centred (idle, blink, four run frames, jump, fall, dash, landing and swim). Platforms use a four-material illustrated SVG tile atlas; both assets are stored locally in `assets/`.
 - The interface has a title flow, a one-level campaign selector, settings for audio/reduced effects and local settings/best-score/completion storage.
 - Only Level 01 is playable. The other 49 campaign levels are planned, not implemented.
 - Browser playthrough, physical Android testing and measured performance profiling remain outstanding.
@@ -70,3 +70,8 @@ The current 0.0.2.2 source checks cover the responsive camera contract and local
 Run `node tests/placement-audit.mjs` from the repository root for a reproducible placement audit. The game also exposes `window.TIDEBREAK_DIAGNOSTICS` in the browser console. Its placement report checks authored gameplay objects and reports whether the current Level 01 layout passes its structural checks.
 
 These checks do not replace hands-on gameplay testing. Verify keyboard, touch, movement feel, collisions, checkpoint recovery, menu flows, audio, portrait/landscape layouts and performance on actual target devices before calling the build release-ready.
+
+
+## Automated visual QA
+
+A GitHub Actions browser check now runs the placement audit, loads all three local SVG atlases in Chromium, checks landscape sizing and the touch portrait orientation prompt, samples the rendered canvas for scene colour variation, and uploads desktop/portrait screenshots as workflow artifacts. This is browser smoke coverage, not a substitute for target-device playtesting.
