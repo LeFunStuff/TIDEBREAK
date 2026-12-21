@@ -29,7 +29,7 @@ assert.equal(main.length,30,'Critical route must contain 30 authored reef shelve
 assert.equal(main[0].x,0);
 assert.equal(main.at(-1).x+main.at(-1).w,25000);
 for(let i=1;i<main.length;i++)assert.ok(main[i].x-(main[i-1].x+main[i-1].w)<=360,'Critical route gap exceeds 360 WU');
-assert.equal(world.checkpoints.length,6,'Checkpoint cadence must cover the full course');
+assert.equal(world.checkpoints.length,7,'Checkpoint cadence must cover the full course');
 for(const cp of world.checkpoints)assert.ok(main.some(p=>cp.x>=p.x&&cp.x<=p.x+p.w&&cp.y===p.y),'Checkpoint must sit on a route shelf');
 assert.ok(world.moving.length>=10);
 assert.ok(world.hazards.length>=20);
@@ -56,7 +56,7 @@ for(const item of pickups){
   assert.equal(overlaps,false,'Collectible must not occupy a moving-platform travel envelope');
  }
 }
-assert.ok(new Set(main.map(p=>p.y)).size>=15,'Critical route must use meaningful vertical elevation changes');
+assert.ok(new Set(main.map(p=>p.y)).size>=20,'Critical route must use meaningful vertical elevation changes');
 assert.ok(source.includes('checkpoints[0].snapshot='),'Opening checkpoint must snapshot the initial collectible state');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../css/main.css',import.meta.url),'utf8');
