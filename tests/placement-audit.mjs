@@ -8,7 +8,7 @@ assert.match(source,/function buildWorld\(\)/);
 assert.match(source,/function validateWorldLayout\(\)/);
 assert.match(source,/TIDEBREAK_EDITOR=/,'Runtime must expose the Level Workshop editing API');
 assert.match(source,/joystickX/,'Runtime must support analog joystick movement');
-assert.match(source,/hazard-atlas\\.svg/,'Runtime must load the hazard atlas');
+assert.match(source,/hazard-atlas\.svg/,'Runtime must load the hazard atlas');
 assert.match(source,/tide-spirit-sheet-v2/,'Runtime must load the updated character atlas');
 assert.match(source,/local vertical span containing platforms/,'Platform caches must avoid full-height canvas allocation');
 assert.match(source,/version:'0\.0\.3\.2'/,'Runtime build identity must match 0.0.3.2');
