@@ -5,6 +5,7 @@ let VW=1440,VH=810;
 const spriteSheet=new Image();spriteSheet.src='assets/tide-spirit-sheet.svg';
 const tileSheet=new Image();tileSheet.onload=()=>buildPlatformCache();tileSheet.src='assets/reef-tiles.svg';
 const propSheet=new Image();propSheet.src='assets/reef-props.svg';
+window.TIDEBREAK_ASSET_STATUS=()=>({sprite:{loaded:spriteSheet.complete&&spriteSheet.naturalWidth>=704,width:spriteSheet.naturalWidth},tiles:{loaded:tileSheet.complete&&tileSheet.naturalWidth>=512,width:tileSheet.naturalWidth},props:{loaded:propSheet.complete&&propSheet.naturalWidth>=512,width:propSheet.naturalWidth}});
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
