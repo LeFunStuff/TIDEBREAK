@@ -18,11 +18,9 @@ The coordinate origin is at the top-left of the world. Positive X points right; 
 
 The landscape reference viewport is 1,440 × 810 units. At camera zoom 1:
 
-- In the landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
+- In the 16:9 landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
 - The logical viewport keeps a height of 810 WU and adapts its width to the frame aspect ratio: portrait layouts narrow the visible world width, while wider layouts reveal more horizontal world.
-- At zoom 1, one WU maps to one logical canvas coordinate. The canvas is then scaled uniformly to the device viewport.
-- One WU maps to one logical canvas coordinate.
-- The browser then scales the logical canvas to fit the available display while preserving its aspect ratio.
+- At zoom 1, one WU maps to one logical canvas coordinate. The browser scales the logical canvas uniformly to the device viewport.
 
 The conceptual mapping is:
 
@@ -36,7 +34,7 @@ Changing a device's resolution, CSS size or pixel density must not change a leve
 
 | Reference | Size |
 | --- | ---: |
-| Logical camera width | 1,440 WU |
+| Landscape reference camera width | 1,440 WU |
 | Logical camera height | 810 WU |
 | Player collision body | 28 × 42 WU |
 | Active Level 01 | 5,000 WU long |
