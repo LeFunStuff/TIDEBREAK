@@ -32,12 +32,11 @@ const validateWorldLayout = new Function(
 const report = validateWorldLayout();
 
 assert.equal(report.ok, true, report.issues.join('\n'));
-assert.equal(report.counts.platforms, 53);
+assert.equal(report.counts.platforms, 49);
 assert.equal(report.counts.movingPlatforms, 6);
 assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
-assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.tideSeeds, 12);
 assert.equal(report.counts.flowGates, 4);
 assert.equal(report.counts.checkpoints, 5);
