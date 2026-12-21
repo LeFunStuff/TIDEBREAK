@@ -428,7 +428,7 @@ function drawPlayer(){
 function drawParticles(){ctx.save();ctx.translate(-cam,-camY);for(const q of particles){ctx.globalAlpha=q.life/q.max;ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.restore()}
 function render(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawSky();drawWorld();drawParticles();drawPlayer();ctx.restore()}
 let lastRender=0,renderAlpha=0;function frame(now){if(!lastFrame)lastFrame=now;accumulator=Math.min(50,accumulator+Math.min(50,now-lastFrame));lastFrame=now;while(accumulator>=FIXED_STEP){update();for(const k in tap)tap[k]=false;accumulator-=FIXED_STEP}renderAlpha=accumulator/FIXED_STEP;if(now-lastRender>=16.5){render();lastRender=now}requestAnimationFrame(frame)}requestAnimationFrame(frame);
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(!keys[e.code])tap[e.code]=true;keys[e.code]=true;if(e.code==='Escape')pause();if(e.code==='KeyR'&&mode==='play')restart();if(e.code==='KeyM')toggleAudio()});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','Space','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();if(!keys[e.code])tap[e.code]=true;keys[e.code]=true;if(e.code==='Escape')pause();if(e.code==='KeyR'&&mode==='play')restart();if(e.code==='KeyM')toggleAudio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 function clearInputs(){for(const k in keys)keys[k]=false;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('pressed')}
 window.addEventListener('blur',clearInputs);
