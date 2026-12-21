@@ -87,7 +87,7 @@ This pass replaces the accumulated responsive stylesheet with one coherent layou
 - Rebuilt the HUD with independent brand, chapter and statistics regions; the short-height landscape phone layout gives the HUD, progress strip, utility actions and touch controls separate rows/areas.
 - Added safe-area insets and visualViewport resize handling for edge-to-edge phones and browser chrome changes.
 - Landscape touch controls now sit at opposite lower corners, away from the HUD and utility controls. Portrait continues to show the rotate prompt.
-- Added an original eight-piece illustrated Drift environment atlas (broken arch, carved monolith, coral fan, tide lantern, shell garden, kelp cluster, reef bridge and spiral coral tower). Fourteen landmarks and 49 kelp clusters now dress the route behind gameplay geometry.
+- Added an original eight-piece illustrated Drift environment atlas (broken arch, carved monolith, coral fan, tide lantern, shell garden, kelp cluster, reef bridge and spiral coral tower). Fourteen landmarks and 28 kelp clusters now dress the route behind gameplay geometry.
 
 ### Level and movement pass
 - Reduced the upper route to 14 deliberate shelves and ordinary shards to 54, preserving the 5,000 WU level length.
