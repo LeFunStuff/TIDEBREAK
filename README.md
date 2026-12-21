@@ -57,7 +57,7 @@ Open `index.html` in a modern browser or serve the repository with any static fi
 - `index.html` — static application shell.
 - `css/main.css` — interface and responsive presentation.
 - `js/game.js` — current game runtime, simulation, authored Level 01 and rendering.
-- `assets/` — original Tide-Spirit animation sheet and illustrated reef platform atlas.
+- `assets/` — original Tide-Spirit animation sheet, reef platform tile atlas and environmental prop atlas.
 - `docs/` — world-unit standard, level layout, art direction, story framework, architecture and QA notes.
 - `tests/placement-audit.mjs` — dependency-free structural audit for the authored Level 01 geometry.
 
