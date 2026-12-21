@@ -19,7 +19,7 @@ The coordinate origin is at the top-left of the world. Positive X points right; 
 The landscape reference viewport is 1,440 × 810 units. At camera zoom 1:
 
 - In the landscape reference layout, the camera displays 1,440 WU horizontally × 810 WU vertically.
-- The logical viewport adapts to the frame aspect ratio: portrait layouts keep the 810 WU reference height and narrow the visible world width; wider layouts adjust the logical height.
+- The logical viewport keeps a height of 810 WU and adapts its width to the frame aspect ratio: portrait layouts narrow the visible world width, while wider layouts reveal more horizontal world.
 - At zoom 1, one WU maps to one logical canvas coordinate. The canvas is then scaled uniformly to the device viewport.
 - One WU maps to one logical canvas coordinate.
 - The browser then scales the logical canvas to fit the available display while preserving its aspect ratio.
