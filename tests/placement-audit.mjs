@@ -34,7 +34,7 @@ const report = validateWorldLayout();
 assert.equal(report.ok, true, report.issues.join('\n'));
 assert.equal(report.counts.platforms, 28);
 assert.equal(report.counts.movingPlatforms, 6);
-assert.equal(report.counts.hazards, 11);
+assert.equal(report.counts.hazards, 15);
 assert.equal(report.counts.shards, 108);
 assert.equal(report.counts.relics, 4);
 assert.equal(report.counts.flowGates, 4);
