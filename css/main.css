@@ -35,3 +35,5 @@ canvas{object-fit:contain}
 .level-row small{color:#80b0b5}
 .settings-note{font-size:11px!important;color:#729ba5!important}
 @media(max-width:650px){.modal-card{padding:24px 20px}.menu-links{gap:6px}.menu-links button{font-size:8px;padding:8px}}
+
+@media(min-width:651px){#frame{width:min(100vw,177.7778dvh,1440px);height:auto;aspect-ratio:16/9}}
