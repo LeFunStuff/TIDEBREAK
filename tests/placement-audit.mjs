@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const source=readFileSync(new URL('../js/game.js',import.meta.url),'utf8');
 assert.match(source,/CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=25000/);
-assert.match(source,/WORLD=LEVEL_LENGTH,WORLD_HEIGHT=2400/);
+assert.match(source,/WORLD=LEVEL_LENGTH,WORLD_HEIGHT=4800/);
 assert.match(source,/function buildWorld\(\)/);
 assert.match(source,/function validateWorldLayout\(\)/);
 assert.match(source,/TIDEBREAK_EDITOR=/,'Runtime must expose the Level Workshop editing API');
@@ -19,13 +19,13 @@ let sealGate=null;
 const platform=(x,y,w,h=22,kind='rock')=>world.platforms.push({x,y,w,h,kind});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function extract(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.notEqual(a,-1);assert.notEqual(b,-1);return source.slice(a,b).trim()}
-const build=new Function(...names,'WORLD','WORLD_HEIGHT','platform','clamp','sealGate','console',`return {buildWorld: function(){${extract('function buildWorld(){',String.fromCharCode(10)+'const EDIT_LAYOUT_KEY').replace(/^function buildWorld\(\)\{/,'').replace(/\}$/,'')}},validateWorldLayout:function(){${extract('function validateWorldLayout(){',String.fromCharCode(10)+'const placementReport').replace(/^function validateWorldLayout\(\)\{/,'').replace(/\}$/,'')}}}`)(...names.map(n=>world[n]),25000,2400,platform,clamp,sealGate,console);
+const build=new Function(...names,'WORLD','WORLD_HEIGHT','platform','clamp','sealGate','console',`return {buildWorld: function(){${extract('function buildWorld(){',String.fromCharCode(10)+'const EDIT_LAYOUT_KEY').replace(/^function buildWorld\(\)\{/,'').replace(/\}$/,'')}},validateWorldLayout:function(){${extract('function validateWorldLayout(){',String.fromCharCode(10)+'const placementReport').replace(/^function validateWorldLayout\(\)\{/,'').replace(/\}$/,'')}}}`)(...names.map(n=>world[n]),25000,4800,platform,clamp,sealGate,console);
 build.buildWorld();
 const report=build.validateWorldLayout();
 assert.equal(report.ok,true,report.issues.join(String.fromCharCode(10)));
 assert.equal(world.platforms.some(p=>p.kind==='floor'),false,'Level must remain floorless');
 const main=world.platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=500).sort((a,b)=>a.x-b.x);
-assert.equal(main.length,25,'Critical route must contain 25 authored reef shelves');
+assert.equal(main.length,30,'Critical route must contain 30 authored reef shelves');
 assert.equal(main[0].x,0);
 assert.equal(main.at(-1).x+main.at(-1).w,25000);
 for(let i=1;i<main.length;i++)assert.ok(main[i].x-(main[i-1].x+main[i-1].w)<=360,'Critical route gap exceeds 360 WU');
@@ -37,7 +37,7 @@ assert.ok(world.shards.length>=40);
 assert.ok(world.relics.length>=5);
 assert.ok(world.tideSeeds.length>=8);
 assert.ok(world.flowRings.length>=8);
-for(const item of [...world.shards,...world.relics,...world.tideSeeds])assert.ok(item.x>=0&&item.x<=25000&&item.y>=0&&item.y<=2400);
+for(const item of [...world.shards,...world.relics,...world.tideSeeds])assert.ok(item.x>=0&&item.x<=25000&&item.y>=0&&item.y<=4800);
 const pickups=[...world.shards,...world.relics,...world.tideSeeds];
 for(const item of pickups){
  const box={x:item.x-7,y:item.y-9,w:14,h:18};
