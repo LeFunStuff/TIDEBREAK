@@ -23,7 +23,7 @@ let sealGate=null;
 const platform=(x,y,w,h=22,kind='rock')=>world.platforms.push({x,y,w,h,kind});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function extract(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.notEqual(a,-1);assert.notEqual(b,-1);return source.slice(a,b).trim()}
-const build=new Function(...names,'WORLD','WORLD_HEIGHT','platform','clamp','sealGate','console',`return {buildWorld: function(){${extract('function buildWorld(){',String.fromCharCode(10)+'const EDIT_LAYOUT_KEY').replace(/^function buildWorld\(\)\{/,'').replace(/\}$/,'')}},validateWorldLayout:function(){${extract('function validateWorldLayout(){',String.fromCharCode(10)+'const placementReport').replace(/^function validateWorldLayout\(\)\{/,'').replace(/\}$/,'')}}}`)(...names.map(n=>world[n]),25000,4800,platform,clamp,sealGate,console);
+const build=new Function(...names,'WORLD','WORLD_HEIGHT','platform','clamp','sealGate','console',`return {buildWorld: function(){${extract('function buildWorld(){',String.fromCharCode(10)+'const EDIT_LAYOUT_KEY').replace(/^function buildWorld\(\)\{/,'').replace(/\}$/,'')}},validateWorldLayout:function(quiet=false){${extract('function validateWorldLayout(quiet=false){',String.fromCharCode(10)+'const placementReport').replace(/^function validateWorldLayout\(quiet=false\)\{/,'').replace(/\}$/,'')}}}`)(...names.map(n=>world[n]),25000,4800,platform,clamp,sealGate,console);
 build.buildWorld();
 const report=build.validateWorldLayout();
 assert.equal(report.ok,true,report.issues.join(String.fromCharCode(10)));
