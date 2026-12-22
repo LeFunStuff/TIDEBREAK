@@ -449,8 +449,11 @@ function refresh() {
 show('live');
 setInterval(() => { if (panel.isConnected && view === 'live') refresh(); }, 500);
 // Auto-connect on load when served by the bridge helper (loopback only).
+// Only probe on the helper's default port or with ?bridge=1 (the URL the
+// helper prints), so a plain static server never sees a /bridge/config 404.
 // A failed probe just leaves a clear status; it does not retry in a loop.
-if (isLoopbackOrigin() && !autoConnectSuppressed) connectBridge(false);
+const bridgeProbeWanted = location.port === '8765' || new URLSearchParams(location.search).has('bridge');
+if (isLoopbackOrigin() && bridgeProbeWanted && !autoConnectSuppressed) connectBridge(false);
 else setBridge('unavailable', 'Not served by the local bridge helper, so auto-connect is off. Launch: node tools/ai-bridge-server.mjs, then open http://127.0.0.1:8765/tools/dev-lab.html');
 window.TIDEBREAK_LAB_V38 = {
   version: VERSION,

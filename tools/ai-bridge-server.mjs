@@ -251,7 +251,7 @@ async function readBody(req, maxBytes) {
 }
 function enqueue(name, args) {
   if (!browserSeen || Date.now() - browserSeen > 15000) {
-    throw new Error('No TIDEBREAK Lab tab is connected. Open http://127.0.0.1:' + port + '/tools/dev-lab.html');
+    throw new Error('No TIDEBREAK Lab tab is connected. Open http://127.0.0.1:' + port + '/tools/dev-lab.html?bridge=1');
   }
   if (pending.size >= MAX_PENDING) throw new Error('Too many bridge commands are already pending');
   const id = String(nextId++);
@@ -353,7 +353,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 server.listen(port, host, () => {
-  console.error('TIDEBREAK ' + VERSION + ' local Lab: http://' + host + ':' + port + '/tools/dev-lab.html');
+  console.error('TIDEBREAK ' + VERSION + ' local Lab: http://' + host + ':' + port + '/tools/dev-lab.html?bridge=1');
   console.error('Authenticated MCP HTTP endpoint: http://' + host + ':' + port + '/mcp');
   console.error('Bearer token: ' + token);
   console.error('This helper binds to loopback only. Browser control requires the local Lab tab to remain open; the Lab auto-connects when served by this helper.');
