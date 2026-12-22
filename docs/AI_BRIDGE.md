@@ -27,6 +27,7 @@ The server is intentionally loopback-only. Do not expose the port directly to th
 - `run_lab_analysis` — bounded route candidate search (30–900 frames) or boundary report; route candidates still require production replay verification
 - `read_event_log`
 - `get_performance_metrics`
+- `capture_screenshot` — returns the current gameplay canvas as a PNG image
 - `control_game` — start, pause, reset
 - `set_input` — left, right, jump, up, dash; automatic release after at most 2 seconds
 - `release_inputs`
