@@ -48,6 +48,7 @@ async function execute(c){const a=api();if(!a)throw new Error('Runtime unavailab
  case 'get_game_status':return {state:a.getRuntimeState(),performance:a.getPerformance()};
  case 'inspect_world_objects':return a.getWorldObjects();
  case 'get_boundary_analysis':return a.getBoundaryAnalysis();
+ case 'run_lab_analysis':{if(x.kind==='boundary')return a.getBoundaryAnalysis();if(x.kind!=='route')throw new Error('Analysis kind must be route or boundary');const values={rx:x.startX??100,ry:x.startY??1498,gx:x.goalX??1250,gy:x.goalY??1180,rframes:Math.max(30,Math.min(900,Number(x.frames)||240))};for(const [id,value] of Object.entries(values)){const el=$(id);if(!el)throw new Error('Route solver panel is not ready');el.value=String(value)}$('solve').click();return {result:$('routeResult').textContent,actions:window.__TIDEBREAK_ROUTE_ACTIONS||[],candidateOnly:true,authority:'Verify any candidate with production_replay'};}
  case 'read_event_log':return a.getEvents();
  case 'get_performance_metrics':return a.getPerformance();
  case 'control_game':if(x.action==='start')return a.startGame();if(x.action==='pause')return a.pauseGame();if(x.action==='reset')return a.resetGame();throw new Error('Unsupported game action');
