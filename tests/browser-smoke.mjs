@@ -222,6 +222,11 @@ try {
   await labPage.locator('#solve').click();
   await labPage.waitForFunction(() => document.querySelector('#routeResult')?.textContent.includes('ROUTE FOUND') || document.querySelector('#routeResult')?.textContent.includes('NO SAFE TRAJECTORY'), null, { timeout: 12000 });
   assert.ok((await labPage.locator('#routeResult').textContent()).includes('ROUTE FOUND'), 'Route solver must find the deliberately adjacent supported landing');
+  await labPage.locator('#v38-toggle').click();
+  await labPage.locator('[data-view="objects"]').click();
+  assert.ok(await labPage.locator('#v38-object option').count() >= 150, 'Expanded inspector must list gameplay and environmental objects');
+  await labPage.locator('[data-view="bounds"]').click();
+  assert.equal(await labPage.locator('#v38-boundary-map').count(), 1, 'Boundary view must render its mini-map');
   await labPage.screenshot({ path: 'artifacts/tidebreak-development-lab.png', fullPage: true });
   assert.deepEqual(errors, [], 'Development Lab should not emit uncaught page errors');
   await labPage.close();
