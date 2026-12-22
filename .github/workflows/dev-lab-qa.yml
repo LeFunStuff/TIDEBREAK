@@ -55,6 +55,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tidebreak-0.0.3.6-development-lab-qa
+          name: tidebreak-0.0.3.8-development-lab-qa
           path: artifacts/
           if-no-files-found: ignore
