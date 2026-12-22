@@ -24,6 +24,7 @@ The server is intentionally loopback-only. Do not expose the port directly to th
 - `get_game_status`
 - `inspect_world_objects`
 - `get_boundary_analysis`
+- `run_lab_analysis` — bounded route candidate search (30–900 frames) or boundary report; route candidates still require production replay verification
 - `read_event_log`
 - `get_performance_metrics`
 - `control_game` — start, pause, reset
