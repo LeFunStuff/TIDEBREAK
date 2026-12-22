@@ -141,7 +141,7 @@ try {
       dragEditRoundTrip: after - before
     };
   });
-  assert.equal(editorState.version, '0.0.3.7');
+  assert.equal(editorState.version, '0.0.3.8');
   assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
