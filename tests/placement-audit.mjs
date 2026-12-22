@@ -15,7 +15,7 @@ assert.match(source,/version:'0\.0\.3\.8'/,'Runtime build identity must match 0.
 assert.match(source,/Discrete distant reef outcrops leave open water visible between and beneath them/,'Backdrop must not visually read as a continuous floor');
 assert.match(source,/ring.cooldown=tick\+360/);
 assert.match(source,/cp.snapshot=\{shards:/);
-assert.match(source,/function respawn\(\)\{const cp=checkpoints.find\(c=>c.active\)/);
+assert.match(source,/function respawn\(\)\{recordEvent\('death'/);
 
 const names=['platforms','moving','springs','hazards','currents','waterPockets','shards','relics','flowRings','tideSeeds','checkpoints','particles','bubbles','decor','flora','ruins','zones'];
 const world=Object.fromEntries(names.map(n=>[n,[]]));
