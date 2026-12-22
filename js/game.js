@@ -12,7 +12,7 @@ window.TIDEBREAK_LAYOUT=()=>({version:'0.0.3.7',world:{width:WORLD,height:WORLD_
 const frameElement=$('frame');
 const STORAGE_KEY='tidebreak.save.v1';
 const saveData=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){return {}}})();
-let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4);
+let LOW_EFFECTS=saveData.settings?.reducedEffects??(matchMedia('(pointer: coarse)').matches||(navigator.deviceMemory||8)<=4||matchMedia('(prefers-reduced-motion: reduce)').matches);
 let joystickX=0,joystickY=0;
 function resizeCanvas(){
  // Fixed vertical span, adaptive horizontal view: fill landscape screens without bars.
