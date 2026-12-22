@@ -4,17 +4,16 @@ The Development Lab now exposes an optional local helper with a restricted MCP t
 
 ## Start
 
-From the repository root, run:
+Choose one launch method:
 
-```sh
-node tools/ai-bridge-server.mjs
-```
+- **Local HTTP mode:** from the repository root, run `node tools/ai-bridge-server.mjs`, then open the local Lab URL printed by the helper (normally `http://127.0.0.1:8765/tools/dev-lab.html`).
+- **stdio mode:** let the MCP client launch `node /absolute/path/to/TIDEBREAK/tools/ai-bridge-server.mjs` using its MCP server configuration. The helper also starts its local HTTP service; do not start a second copy manually.
 
-Open the local Lab URL printed by the helper (normally `http://127.0.0.1:8765/tools/dev-lab.html`). Keep that tab open while an agent is connected: the Lab tab is the live-game execution surface and the Node helper relays only approved commands.
+Keep the Lab tab open while an agent is connected: the tab is the live-game execution surface and the Node helper relays only approved commands.
 
 ## MCP transports
 
-- **stdio:** configure a compatible local MCP client to launch `node /absolute/path/to/TIDEBREAK/tools/ai-bridge-server.mjs`.
+- **stdio:** use the client-managed launch above for a compatible local MCP client.
 - **HTTP:** `http://127.0.0.1:8765/mcp`, authenticated with the bearer token printed at startup. The server also serves the game and Lab on loopback.
 
 The server is intentionally loopback-only. Do not expose the port directly to the public internet. A remote ChatGPT connection needs a separately secured, authenticated tunnel or hosted MCP deployment; this local server does not make a public connection by itself.
