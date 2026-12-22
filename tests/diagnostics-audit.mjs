@@ -21,6 +21,7 @@ assert.match(lab,/dev-lab-v38\.js/,'Development Lab must load 0.0.3.8 panel');
 assert.match(ui,/BOUNDARIES/,'Lab must include boundary inspector');
 assert.match(ui,/OBJECTS/,'Lab must include object inspector');
 assert.match(ui,/AI BRIDGE/,'Lab must include AI bridge controls');
+assert.match(ui,/v38-boundary-map/,'Lab must render a visual boundary and route-link map');
 assert.match(bridge,/production_replay/,'MCP server must expose production replay');
 assert.match(bridge,/run_lab_analysis/,'MCP server must expose bounded Lab route analysis');
 assert.match(ui,/case 'run_lab_analysis'/,'Browser bridge must execute bounded Lab analysis');
