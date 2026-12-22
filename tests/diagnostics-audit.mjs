@@ -22,6 +22,8 @@ assert.match(ui,/BOUNDARIES/,'Lab must include boundary inspector');
 assert.match(ui,/OBJECTS/,'Lab must include object inspector');
 assert.match(ui,/AI BRIDGE/,'Lab must include AI bridge controls');
 assert.match(bridge,/production_replay/,'MCP server must expose production replay');
+assert.match(bridge,/run_lab_analysis/,'MCP server must expose bounded Lab route analysis');
+assert.match(ui,/case 'run_lab_analysis'/,'Browser bridge must execute bounded Lab analysis');
 assert.match(bridge,/[Mm]aximum 3,600 frames/,'MCP replay must be bounded');
 assert.match(bridge,/127\.0\.0\.1/,'Local bridge must bind to loopback');
 assert.doesNotMatch(bridge,/eval\(|new Function/,'MCP bridge must not expose arbitrary code execution');
