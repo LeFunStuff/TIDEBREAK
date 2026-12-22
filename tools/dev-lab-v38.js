@@ -25,7 +25,7 @@ let view='live',bridgeToken='',bridgeActive=false,pollTimer=0,lastEventCount=0;
 const body=$('v38-body'),status=$('v38-status');
 function show(viewName){view=viewName;document.querySelectorAll('#v38-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));refresh()}
 document.querySelectorAll('#v38-tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
-$('v38-close').onclick=()=>panel.remove();
+$('v38-close').onclick=()=>{bridgeActive=false;clearTimeout(pollTimer);api()?.releaseLabInputs();panel.remove()};
 function pretty(value){return JSON.stringify(value,null,2)}
 function refresh(){
  const a=api();if(!a){status.textContent='RUNTIME WAITING';body.textContent='Waiting for the embedded production runtime.';return}
