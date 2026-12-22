@@ -15,14 +15,18 @@ assert.match(game,/averageRenderMs/,'Performance metrics must include average re
 assert.match(game,/worstRenderMs/,'Performance metrics must include worst render cost');
 assert.match(game,/getWorldObjects\(\)/,'Runtime must expose object inspection');
 assert.match(game,/getEvents\(\)/,'Runtime must expose event log');
-assert.match(game,/captureFrame\(\)/,'Runtime must expose screenshot capture');
+assert.match(game,/captureFrame\(options/,'Runtime must expose screenshot capture');
+assert.match(game,/teleportPlayer\(/,'Runtime must expose QA teleport');
+assert.match(game,/snapshotState\(\)/,'Runtime must expose QA snapshots');
+assert.match(game,/getProgress\(\)/,'Runtime must expose progress state');
+assert.match(game,/ambient life/i,'Runtime must render ambient creatures');
 assert.match(game,/Layout rejected; fix validation issues before saving/,'Unsafe layout saves must be rejected');
 assert.match(game,/function validateWorldLayout\(quiet=false\)/,'Safe-save validation must avoid treating expected rejection as a runtime error');
 assert.match(game,/unhandledrejection/,'Runtime must log rejected promises');
 assert.match(game,/runtime-warning/,'Runtime must log console warnings');
 assert.match(game,/clearInputs\(\);respawn\(\);boundaryPhase='out'/,'Boundary respawn must release held movement inputs');
 assert.match(game,/currentSurface:player\.groundSurface/,'Player telemetry must report current surface');
-assert.match(lab,/dev-lab-v38\.js/,'Development Lab must load 0.0.3.8 panel');
+assert.match(lab,/dev-lab-v38\.js/,'Development Lab must load 0.0.3.9 panel');
 assert.match(ui,/BOUNDARIES/,'Lab must include boundary inspector');
 assert.match(ui,/OBJECTS/,'Lab must include object inspector');
 assert.match(ui,/AI BRIDGE/,'Lab must include AI bridge controls');
@@ -34,4 +38,4 @@ assert.match(ui,/case 'run_lab_analysis'/,'Browser bridge must execute bounded L
 assert.match(bridge,/[Mm]aximum 3,600 frames/,'MCP replay must be bounded');
 assert.match(bridge,/127\.0\.0\.1/,'Local bridge must bind to loopback');
 assert.doesNotMatch(bridge,/eval\(|new Function/,'MCP bridge must not expose arbitrary code execution');
-console.log('TIDEBREAK 0.0.3.8 diagnostics, boundary and AI bridge audit passed.');
+console.log('TIDEBREAK 0.0.3.9 diagnostics, boundary and AI bridge audit passed.');

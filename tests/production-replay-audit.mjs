@@ -25,5 +25,5 @@ assert.match(lab,/window\.__TIDEBREAK_ROUTE_ACTIONS=best\.s\.actions\.slice\(\)/
 assert.match(lab,/runProductionReplay\(frames/,'Lab must verify candidates through production replay');
 assert.match(lab,/PRODUCTION REPLAY: VERIFIED GOAL REACHED/,'Lab must distinguish production-verified routes');
 assert.match(lab,/s\.actions\.push\(action\|\|''\)/,'Mirror search must preserve per-frame action choices');
-assert.match(html,/0\.0\.3\.8/,'Game shell version must match the release');
+assert.match(html,/0\.0\.3\.9/,'Game shell version must match the release');
 console.log('TIDEBREAK production replay and render stability audit passed.');
