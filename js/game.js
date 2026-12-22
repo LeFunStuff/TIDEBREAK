@@ -203,9 +203,11 @@ window.TIDEBREAK_EDITOR={
  },
  applyLayout(layout,persist=true){
   if(!layout||typeof layout!=='object')throw new Error('Invalid layout document');
+  const previous=this.getLayout();
   applySavedLayout(layout);buildCollisionIndex();buildPlatformCache();
+  const report=validateWorldLayout();window.TIDEBREAK_DIAGNOSTICS.placement=report;
+  if(persist&&!report.ok){applySavedLayout(previous);buildCollisionIndex();buildPlatformCache();window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout();throw new Error('Layout rejected; fix validation issues before saving: '+report.issues.join('; '))}
   if(persist)localStorage.setItem(EDIT_LAYOUT_KEY,JSON.stringify(this.getLayout()));
-  window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout();
   return this.getLayout();
  },
  clearSavedLayout(){localStorage.removeItem(EDIT_LAYOUT_KEY);location.reload()},
