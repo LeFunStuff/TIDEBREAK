@@ -147,7 +147,7 @@ checkpoints[0].snapshot={shards:shards.map(o=>o.got),seeds:tideSeeds.map(o=>o.go
 // Restore only the last stabilized anchor snapshot, never uncommitted pickups after it.
 (()=>{const index=Number.isInteger(saveData.checkpointIndex)?clamp(saveData.checkpointIndex,0,checkpoints.length-1):0,cp=checkpoints[index],snap=saveData.checkpointState;if(index>0&&snap&&Array.isArray(snap.shards)&&Array.isArray(snap.seeds)&&Array.isArray(snap.relics)){checkpoints.forEach((c,i)=>c.active=i===index);cp.snapshot=snap;player.spawnX=cp.x;player.spawnY=cp.y-player.h;player.x=player.spawnX;player.y=player.spawnY;cam=clamp(player.x-VW*.39,0,Math.max(0,WORLD-VW));camY=clamp(player.y-VH*.55,0,WORLD_HEIGHT-VH);shards.forEach((o,i)=>o.got=!!snap.shards[i]);tideSeeds.forEach((o,i)=>o.got=!!snap.seeds[i]);relics.forEach((o,i)=>o.got=!!snap.relics[i]);runShards=Math.max(0,Number(snap.runShards)||0);runSeeds=Math.max(0,Number(snap.runSeeds)||0);gateUnlocked=!!snap.gateUnlocked;if(gateUnlocked&&sealGate){const i=platforms.indexOf(sealGate);if(i>=0)platforms.splice(i,1);buildCollisionIndex();buildPlatformCache()}}})();
 
-function validateWorldLayout(){
+function validateWorldLayout(quiet=false){
  const issues=[];
  const within=(o,label)=>{if(o.x<0||o.x+(o.w||0)>WORLD)issues.push(label+' outside [0, '+WORLD+'] WU')};
  for(const p of platforms)within(p,'Platform');
@@ -171,8 +171,7 @@ function validateWorldLayout(){
  if(WORLD!==25000||WORLD_HEIGHT!==4800)issues.push('Level dimensions must be 25,000 × 4,800 WU');
  if(checkpoints.length<5)issues.push('Insufficient supported checkpoint cadence');
  const report={ok:issues.length===0,issues,counts:{platforms:platforms.length,movingPlatforms:moving.length,hazards:hazards.length,shards:shards.length,relics:relics.length,tideSeeds:tideSeeds.length,flowGates:flowRings.length,checkpoints:checkpoints.length}};
- if(issues.length)console.error('TIDEBREAK placement validation failed',report);
- else console.info('TIDEBREAK placement validation passed',report);
+ if(!quiet){if(issues.length)console.error('TIDEBREAK placement validation failed',report);else console.info('TIDEBREAK placement validation passed',report)}
  return report;
 }
 
@@ -205,8 +204,8 @@ window.TIDEBREAK_EDITOR={
   if(!layout||typeof layout!=='object')throw new Error('Invalid layout document');
   const previous=this.getLayout();
   applySavedLayout(layout);buildCollisionIndex();buildPlatformCache();
-  const report=validateWorldLayout();window.TIDEBREAK_DIAGNOSTICS.placement=report;
-  if(persist&&!report.ok){applySavedLayout(previous);buildCollisionIndex();buildPlatformCache();window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout();throw new Error('Layout rejected; fix validation issues before saving: '+report.issues.join('; '))}
+  const report=validateWorldLayout(true);window.TIDEBREAK_DIAGNOSTICS.placement=report;
+  if(persist&&!report.ok){applySavedLayout(previous);buildCollisionIndex();buildPlatformCache();window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout(true);throw new Error('Layout rejected; fix validation issues before saving: '+report.issues.join('; '))}
   if(persist)localStorage.setItem(EDIT_LAYOUT_KEY,JSON.stringify(this.getLayout()));
   return this.getLayout();
  },
