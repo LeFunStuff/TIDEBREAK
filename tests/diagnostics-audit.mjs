@@ -13,6 +13,7 @@ assert.match(game,/getPerformance\(\)/,'Runtime must expose performance metrics'
 assert.match(game,/averageFrameMs/,'Performance metrics must include average frame time');
 assert.match(game,/getWorldObjects\(\)/,'Runtime must expose object inspection');
 assert.match(game,/getEvents\(\)/,'Runtime must expose event log');
+assert.match(game,/captureFrame\(\)/,'Runtime must expose screenshot capture');
 assert.match(game,/unhandledrejection/,'Runtime must log rejected promises');
 assert.match(game,/runtime-warning/,'Runtime must log console warnings');
 assert.match(game,/clearInputs\(\);respawn\(\);boundaryPhase='out'/,'Boundary respawn must release held movement inputs');
@@ -24,6 +25,7 @@ assert.match(ui,/AI BRIDGE/,'Lab must include AI bridge controls');
 assert.match(ui,/v38-boundary-map/,'Lab must render a visual boundary and route-link map');
 assert.match(bridge,/production_replay/,'MCP server must expose production replay');
 assert.match(bridge,/run_lab_analysis/,'MCP server must expose bounded Lab route analysis');
+assert.match(bridge,/capture_screenshot/,'MCP server must expose gameplay screenshot capture');
 assert.match(ui,/case 'run_lab_analysis'/,'Browser bridge must execute bounded Lab analysis');
 assert.match(bridge,/[Mm]aximum 3,600 frames/,'MCP replay must be bounded');
 assert.match(bridge,/127\.0\.0\.1/,'Local bridge must bind to loopback');
