@@ -10,7 +10,9 @@ assert.match(game,/boundaryFade=Math\.min\(1,boundaryFade\+\.14\)/,'Boundary cro
 assert.match(game,/boundary-respawn/,'Boundary respawn must be logged');
 assert.doesNotMatch(game,/if\(p\.invuln>0&&Math\.floor\(tick\/4\)%2===0\)/,'Invulnerability must not blink the player sprite');
 assert.match(game,/getPerformance\(\)/,'Runtime must expose performance metrics');
-assert.match(game,/averageFrameMs/,'Performance metrics must include average frame time');
+assert.match(game,/averageFrameMs/,'Performance metrics must include average frame interval');
+assert.match(game,/averageRenderMs/,'Performance metrics must include average render cost');
+assert.match(game,/worstRenderMs/,'Performance metrics must include worst render cost');
 assert.match(game,/getWorldObjects\(\)/,'Runtime must expose object inspection');
 assert.match(game,/getEvents\(\)/,'Runtime must expose event log');
 assert.match(game,/captureFrame\(\)/,'Runtime must expose screenshot capture');
