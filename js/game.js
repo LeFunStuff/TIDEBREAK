@@ -289,6 +289,9 @@ Object.assign(window.TIDEBREAK_EDITOR,{
 });
 window.addEventListener('error',e=>recordEvent('runtime-error',{message:String(e.message||'unknown error'),source:e.filename||'',line:e.lineno||0}));
 window.addEventListener('unhandledrejection',e=>recordEvent('unhandled-rejection',{message:String(e.reason?.message||e.reason||'unknown rejection')}));
+const originalConsoleWarn=console.warn.bind(console),originalConsoleError=console.error.bind(console);
+console.warn=(...args)=>{recordEvent('runtime-warning',{message:args.map(v=>String(v)).join(' ').slice(0,500)});originalConsoleWarn(...args)};
+console.error=(...args)=>{recordEvent('runtime-console-error',{message:args.map(v=>String(v)).join(' ').slice(0,500)});originalConsoleError(...args)};
 
 const platformCache=[];
 function buildPlatformCache(){
@@ -474,7 +477,7 @@ function physics(){
 function update(){
  tick++;if(mode!=='play')return;
  if(boundaryPhase){
-  if(boundaryPhase==='in'){boundaryFade=Math.min(1,boundaryFade+.14);if(boundaryFade>=1){recordEvent('boundary-respawn',{edge:boundaryReason});respawn();boundaryPhase='out'}}
+  if(boundaryPhase==='in'){boundaryFade=Math.min(1,boundaryFade+.14);if(boundaryFade>=1){recordEvent('boundary-respawn',{edge:boundaryReason});clearInputs();respawn();boundaryPhase='out'}}
   else{boundaryFade=Math.max(0,boundaryFade-.12);if(boundaryFade<=0){boundaryFade=0;boundaryPhase='';boundaryReason=''}}
   return;
  }
