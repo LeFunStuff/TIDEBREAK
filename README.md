@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.6 — Persistent Anchors & Gameplay Polish  
+**Development build:** 0.0.3.7 — Control Recovery & Runtime Polish  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -148,3 +148,20 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - The Lab's version and exported layout filename now identify 0.0.3.5. Production replay is available from the Routes panel.
 - Automated browser and integration tests must cover replay API bounds, action trace handling, deterministic reset and a known safe short route before merge. Physical Android testing remains required for final device sign-off.
 
+
+
+## 0.0.3.7 — Control Recovery & Runtime Polish
+
+- Death/respawn now restores a clean movement state: dash readiness and buffers, cooldown, landing/squash animation, trail, prior-frame interpolation coordinates and transient collision state are reset together. This prevents a death during a dash or landing transition from leaking stale movement state into the next attempt.
+- Manual restart now resets the same transient player presentation and movement fields, including facing, invulnerability and camera shake, while preserving the intended checkpoint/progression reset and immediate save.
+- Losing browser/window focus now pauses active gameplay rather than letting the player drift into hazards off-screen. Returning to the tab does not auto-resume; the player explicitly resumes.
+- Pause/resume and visibility changes reset the fixed-step frame clock to avoid a stale accumulator causing a catch-up burst after suspension.
+- Escape/restart/audio shortcuts ignore key-repeat events, preventing held keys from repeatedly toggling pause or restarting.
+- The reduced-effects default now also respects the operating system's reduced-motion preference, while an explicit in-game setting remains authoritative.
+- Updated game, title shell, Development Lab trace exports, README and QA release identity to 0.0.3.7.
+
+### Verification
+
+- The placement and integration audit continues to validate the 25,000 × 4,800 WU authored level, route gaps/elevation, checkpoint support, collectible clearance, touch controls and Development Lab script syntax.
+- Added source-level regression assertions for recovery-state resets, focus-loss pause, frame-clock reset and keyboard-repeat protection.
+- Automated browser workflows will be checked on the final PR head before merge. Physical Android testing and fresh Pages deployment confirmation remain separate outstanding checks.

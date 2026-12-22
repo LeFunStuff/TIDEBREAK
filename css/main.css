@@ -145,3 +145,7 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
 
 @media(pointer:coarse) and (orientation:landscape) and (max-height:430px){#joystick{width:clamp(96px,27vh,122px);height:clamp(96px,27vh,122px)}#touchActions{gap:9px}.touch-action{width:clamp(60px,16vh,70px);height:clamp(60px,16vh,70px)}.jump-action{width:clamp(74px,19vh,86px);height:clamp(74px,19vh,86px)}#fullscreenBtn{top:calc(82px + var(--safe-top));right:calc(10px + var(--safe-right))}}
 @media(pointer:coarse) and (orientation:landscape) and (min-height:431px){#fullscreenBtn{top:calc(82px + var(--safe-top));right:calc(12px + var(--safe-right))}}
+
+/* 0.0.3.7: make keyboard focus unmistakable without changing pointer/touch presentation. */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f0d49a;outline-offset:3px;box-shadow:0 0 0 4px #102b29cc,0 0 18px #e2c68d55}
+@media(prefers-reduced-motion:reduce){:where(button,a){scroll-behavior:auto;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

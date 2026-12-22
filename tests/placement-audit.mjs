@@ -11,7 +11,7 @@ assert.match(source,/joystickX/,'Runtime must support analogue joystick movement
 assert.match(source,/hazard-atlas\.svg/,'Runtime must load the hazard atlas');
 assert.match(source,/tide-spirit-sheet-v2/,'Runtime must load the updated character atlas');
 assert.match(source,/local vertical span containing platforms/,'Platform caches must avoid full-height canvas allocation');
-assert.match(source,/version:'0\.0\.3\.6'/,'Runtime build identity must match 0.0.3.6');
+assert.match(source,/version:'0\.0\.3\.7'/,'Runtime build identity must match 0.0.3.7');
 assert.match(source,/Discrete distant reef outcrops leave open water visible between and beneath them/,'Backdrop must not visually read as a continuous floor');
 assert.match(source,/ring.cooldown=tick\+360/);
 assert.match(source,/cp.snapshot=\{shards:/);
@@ -87,3 +87,11 @@ assert.match(lab,/function dedupe\(arr,max\)/,'Development Lab must deduplicate 
 assert.match(lab,/flowRings/,'Route search must model Flow Gate dash restoration');
 assert.match(lab,/NOT A VERIFIED LANDING/,'Route search must distinguish candidate paths from verified routes');
 assert.match(html,/tools\/dev-lab\.html/,'Game title screen must link to the Development Lab');
+
+assert.ok(source.includes('player.dashReady=true;player.face=1;player.wasGround=false;player.landFrames=0;player.squash=0'),'Manual restart must clear stale movement and presentation state');
+assert.ok(source.includes('player.dashCooldown=0;player.dashBuffer=0;player.dashReady=true;player.wasGround=false;player.landFrames=0'),'Respawn must restore dash and transient movement state');
+assert.ok(source.includes("window.addEventListener('blur',()=>{clearInputs();if(mode==='play')pause()"),'Window focus loss must pause active play');
+assert.ok(source.includes('function resetFrameClock(){lastFrame=0;accumulator=0}'),'Pause transitions must reset the fixed-step frame clock');
+assert.ok(source.includes("joystickX=joystickY=0;const knob=$('joystickKnob')"),'Clearing inputs must also release the analogue joystick');
+assert.ok(source.includes("e.repeat&&['Escape','KeyR','KeyM'].includes(e.code)"),'Toggle shortcuts must ignore key-repeat');
+assert.ok(source.includes("matchMedia('(prefers-reduced-motion: reduce)').matches"),'Reduced-effects default must respect system reduced-motion preference');
