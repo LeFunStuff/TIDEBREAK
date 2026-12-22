@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.7 — Control Recovery & Runtime Polish  
+**Development build:** 0.0.3.8 — Boundaries, Diagnostics & Local AI Bridge  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -150,7 +150,7 @@ The work remains on the feature branch and the draft PR; main has not been chang
 
 
 
-## 0.0.3.7 — Control Recovery & Runtime Polish
+## 0.0.3.8 — Control Recovery & Runtime Polish
 
 - Death/respawn now restores a clean movement state: dash readiness and buffers, cooldown, landing/squash animation, trail, prior-frame interpolation coordinates and transient collision state are reset together. This prevents a death during a dash or landing transition from leaking stale movement state into the next attempt.
 - Manual restart now resets the same transient player presentation and movement fields, including facing, invulnerability and camera shake, while preserving the intended checkpoint/progression reset and immediate save.
@@ -158,10 +158,20 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Pause/resume and visibility changes reset the fixed-step frame clock to avoid a stale accumulator causing a catch-up burst after suspension.
 - Escape/restart/audio shortcuts ignore key-repeat events, preventing held keys from repeatedly toggling pause or restarting.
 - The reduced-effects default now also respects the operating system's reduced-motion preference, while an explicit in-game setting remains authoritative.
-- Updated game, title shell, Development Lab trace exports, README and QA release identity to 0.0.3.7.
+- Updated game, title shell, Development Lab trace exports, README and QA release identity to 0.0.3.8.
 
 ### Verification
 
 - The placement and integration audit continues to validate the 25,000 × 4,800 WU authored level, route gaps/elevation, checkpoint support, collectible clearance, touch controls and Development Lab script syntax.
 - Added source-level regression assertions for recovery-state resets, focus-loss pause, frame-clock reset and keyboard-repeat protection.
 - Automated browser workflows will be checked on the final PR head before merge. Physical Android testing and fresh Pages deployment confirmation remain separate outstanding checks.
+
+
+## 0.0.3.8 — Boundaries, Diagnostics & Local AI Bridge
+
+- Added a four-edge playable-world boundary with a 25 WU crossing margin. Crossing initiates a fade to black; the player respawns only after the fade completes.
+- Removed the invulnerability blink and replaced it with a steady protective outline/opacity treatment. The canvas no longer requests desynchronized presentation.
+- Expanded the Development Lab with live FPS/frame-interval metrics, movement and physics telemetry, event logging, object inspection and a boundary report.
+- Added a loopback-only local MCP helper with stdio and authenticated HTTP transports. It exposes a restricted set of game observation, approved movement, pause/reset and production-replay tools.
+- Reachability remains explicitly provisional: geometric platform links are candidates, not proof of recoverability. The full state-space analysis is not exhaustive.
+- Physical Android playtesting and a public GitHub Pages deployment check remain outstanding.
