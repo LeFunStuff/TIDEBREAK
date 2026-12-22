@@ -130,7 +130,7 @@ const EDIT_LAYOUT_KEY='tidebreak.level01.layout.v1';
 function applySavedLayout(layout){
  const data=layout||(()=>{try{return JSON.parse(localStorage.getItem(EDIT_LAYOUT_KEY)||'null')}catch(_){return null}})();
  if(!data)return;
- const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints,decor,flora,ruins,bubbles,particles};
+ const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints};
  for(const [name,items] of Object.entries(groups)){
   const saved=data[name];if(!Array.isArray(saved))continue;
   saved.forEach((patch,i)=>{const o=items[i];if(!o||!patch)return;
@@ -265,7 +265,7 @@ window.TIDEBREAK_EDITOR={
 
 Object.assign(window.TIDEBREAK_EDITOR,{
  getWorldObjects(){
-  const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints};
+  const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints,decor,flora,ruins,bubbles,particles};
   return Object.entries(groups).flatMap(([type,items])=>items.map((o,index)=>{
    const props={};for(const [k,v] of Object.entries(o))if(v===null||['string','number','boolean'].includes(typeof v))props[k]=v;
    const x=Number.isFinite(o.baseX)?o.baseX:o.x,y=Number.isFinite(o.baseY)?o.baseY:o.y;
