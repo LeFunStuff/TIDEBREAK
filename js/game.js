@@ -130,7 +130,7 @@ const EDIT_LAYOUT_KEY='tidebreak.level01.layout.v1';
 function applySavedLayout(layout){
  const data=layout||(()=>{try{return JSON.parse(localStorage.getItem(EDIT_LAYOUT_KEY)||'null')}catch(_){return null}})();
  if(!data)return;
- const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints};
+ const groups={platforms,moving,hazards,springs,currents,waterPockets,flowRings,shards,relics,tideSeeds,checkpoints,decor,flora,ruins,bubbles,particles};
  for(const [name,items] of Object.entries(groups)){
   const saved=data[name];if(!Array.isArray(saved))continue;
   saved.forEach((patch,i)=>{const o=items[i];if(!o||!patch)return;
@@ -212,7 +212,7 @@ window.TIDEBREAK_EDITOR={
  validate(){return validateWorldLayout()},
  // Development Lab bridge: observe and control the real production simulation.
  getRuntimeState(){
-  return {version:'0.0.3.8',mode,tick,boundary:{phase:boundaryPhase,fade:boundaryFade,reason:boundaryReason},physics:{gravity:GRAV,maxFall:MAX_FALL,acceleration:lastAcceleration},player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,dashBuffer:player.dashBuffer,invuln:player.invuln,currentSurface:player.groundSurface?.kind||null},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},checkpoint:{index:checkpoints.findIndex(c=>c.active),x:player.spawnX,y:player.spawnY,persisted:Number.isInteger(saveData.checkpointIndex)},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
+  return {version:'0.0.3.8',mode,tick,boundary:{phase:boundaryPhase,fade:boundaryFade,reason:boundaryReason},physics:{gravity:GRAV,maxFall:MAX_FALL,acceleration:lastAcceleration},player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,w:player.w,h:player.h,ground:!!player.ground,wall:player.wall||0,jumps:player.jumps,dashReady:!!player.dashReady,dashFrames:player.dashFrames,dashCooldown:player.dashCooldown,dashBuffer:player.dashBuffer,invuln:player.invuln,currentSurface:player.groundSurface?.kind||null},camera:{x:cam,y:camY,width:VW,height:VH},progress:{shards:runShards,seeds:runSeeds,gateUnlocked},checkpoint:{index:checkpoints.findIndex(c=>c.active),x:player.spawnX??100,y:player.spawnY??1498,persisted:Number.isInteger(saveData.checkpointIndex)},zone:zones.reduce((a,b)=>player.x>=b.x?b:a,zones[0]).name};
  },
  startLiveTest(){if(mode!=='play')begin();return this.getRuntimeState()},
  setLabInput(action,pressed){
@@ -269,16 +269,17 @@ Object.assign(window.TIDEBREAK_EDITOR,{
   return Object.entries(groups).flatMap(([type,items])=>items.map((o,index)=>{
    const props={};for(const [k,v] of Object.entries(o))if(v===null||['string','number','boolean'].includes(typeof v))props[k]=v;
    const x=Number.isFinite(o.baseX)?o.baseX:o.x,y=Number.isFinite(o.baseY)?o.baseY:o.y;
-   return {id:type+':'+index,type,index,x,y,w:o.w??(o.r?o.r*2:0),h:o.h??(o.r?o.r*2:0),rotation:o.rotation??o.angle??0,properties:props};
+   return {id:type+':'+index,type,index,x,y,w:o.w??(o.r?o.r*2:o.width??o.size??0),h:o.h??(o.r?o.r*2:o.height??o.size??0),rotation:o.rotation??o.angle??0,properties:props};
   }));
  },
  getBoundaryAnalysis(){
-  const objects=this.getWorldObjects(),movingBounds=moving.map(m=>({left:m.baseX-m.ampX,right:m.baseX+m.ampX+m.w,top:m.baseY-m.ampY,bottom:m.baseY+m.ampY+m.h}));
-  const all=[...objects.map(o=>({left:o.x,top:o.y,right:o.x+o.w,bottom:o.y+o.h})),...movingBounds];
-  const extents={left:Math.min(...all.map(o=>o.left),player.spawnX),top:Math.min(...all.map(o=>o.top),player.spawnY),right:Math.max(...all.map(o=>o.right),player.spawnX+player.w),bottom:Math.max(...all.map(o=>o.bottom),player.spawnY+player.h)};
+  const objects=this.getWorldObjects(),geometryObjects=objects.filter(o=>!['decor','flora','ruins','bubbles','particles'].includes(o.type)),movingBounds=moving.map(m=>({left:m.baseX-m.ampX,right:m.baseX+m.ampX+m.w,top:m.baseY-m.ampY,bottom:m.baseY+m.ampY+m.h}));
+  const spawnX=Number.isFinite(player.spawnX)?player.spawnX:player.x,spawnY=Number.isFinite(player.spawnY)?player.spawnY:player.y;
+  const all=[...geometryObjects.map(o=>({left:o.x,top:o.y,right:o.x+o.w,bottom:o.y+o.h})),...movingBounds];
+  const extents={left:Math.min(...all.map(o=>o.left),spawnX),top:Math.min(...all.map(o=>o.top),spawnY),right:Math.max(...all.map(o=>o.right),spawnX+player.w),bottom:Math.max(...all.map(o=>o.bottom),spawnY+player.h)};
   const main=platforms.filter(p=>['rock','glass','float'].includes(p.kind)&&p.w>=400).sort((a,b)=>a.x-b.x);
   const candidateLinks=[];for(let i=1;i<main.length;i++){const a=main[i-1],b=main[i],gap=b.x-(a.x+a.w),rise=Math.abs(b.y-a.y);candidateLinks.push({from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},horizontalGap:Math.round(gap),verticalDelta:Math.round(rise),status:gap<=460&&rise<=420?'candidate-link':'uncertain-link',verified:false})}
-  return {version:'0.0.3.8',method:'conservative-authored-world-envelope',boundary:{left:0,top:0,right:WORLD,bottom:WORLD_HEIGHT,triggerMargin:25,unit:'WU'},geometryExtents:extents,objectsOutsideBoundary:objects.filter(o=>o.x<0||o.y<0||o.x+o.w>WORLD||o.y+o.h>WORLD_HEIGHT).map(o=>o.id),movingPlatformSweepsOutside:movingBounds.filter(b=>b.left<0||b.top<0||b.right>WORLD||b.bottom>WORLD_HEIGHT).length,candidateRouteLinks:candidateLinks,reachability:{status:'PARTIAL_CANDIDATE_ANALYSIS',verifiedLinks:0,uncertainLinks:candidateLinks.filter(x=>x.status==='uncertain-link').length,explanation:'Geometric link candidates are not proofs. Full recoverability depends on velocity, jump/dash resources, moving-platform phase, currents, hazards and input timing; no exhaustive state-space proof is claimed.'},boundaryIsExhaustiveForReachability:false};
+  return {version:'0.0.3.8',method:'conservative-authored-world-envelope',boundary:{left:0,top:0,right:WORLD,bottom:WORLD_HEIGHT,triggerMargin:25,unit:'WU'},geometryExtents:extents,objectsOutsideBoundary:geometryObjects.filter(o=>o.x<0||o.y<0||o.x+o.w>WORLD||o.y+o.h>WORLD_HEIGHT).map(o=>o.id),movingPlatformSweepsOutside:movingBounds.filter(b=>b.left<0||b.top<0||b.right>WORLD||b.bottom>WORLD_HEIGHT).length,candidateRouteLinks:candidateLinks,reachability:{status:'PARTIAL_CANDIDATE_ANALYSIS',verifiedLinks:0,uncertainLinks:candidateLinks.filter(x=>x.status==='uncertain-link').length,explanation:'Geometric link candidates are not proofs. Full recoverability depends on velocity, jump/dash resources, moving-platform phase, currents, hazards and input timing; no exhaustive state-space proof is claimed.'},boundaryIsExhaustiveForReachability:false};
  },
  getEvents(){return eventLog.slice()},
  getPerformance(){const a=performanceWindow.slice(),avg=a.length?a.reduce((s,v)=>s+v,0)/a.length:0;return {fps:avg?1000/avg:0,averageFrameMs:avg,worstFrameMs:a.length?Math.max(...a):0,samples:a.length,simulationTick:tick,renderIntervalTargetMs:16.5}},
