@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const api=()=>{try{return $('runtime')?.contentWindow?.TIDEBREAK_EDITOR||null}catch(_){return null}};
 const style=document.createElement('style');
 style.textContent=`
-#v38-panel{position:fixed;z-index:20;right:14px;bottom:48px;width:min(370px,calc(100vw - 28px));max-height:64vh;display:flex;flex-direction:column;background:#091d1f;border:1px solid #78948a;border-radius:8px;box-shadow:0 12px 36px #0009;color:#f1e6cf;font:11px system-ui}
+#v38-panel{position:fixed;z-index:20;left:14px;right:auto;bottom:48px;width:min(370px,calc(100vw - 28px));max-height:64vh;display:flex;flex-direction:column;background:#091d1f;border:1px solid #78948a;border-radius:8px;box-shadow:0 12px 36px #0009;color:#f1e6cf;font:11px system-ui}
 #v38-panel header{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:#173638;border-bottom:1px solid #46635e}
 #v38-panel header strong{font:600 12px Georgia;color:#e8c88e}
 #v38-tabs{display:flex;gap:4px;padding:7px;border-bottom:1px solid #34544e;flex-wrap:wrap}
@@ -15,17 +15,17 @@ style.textContent=`
 #v38-body .v38-note{color:#a9b9ac;line-height:1.45}
 #v38-panel .v38-close{padding:4px 8px}
 #v38-panel .v38-status{color:#8bc9c0;font:9px monospace}
-@media(max-width:700px){#v38-panel{right:6px;bottom:42px;width:calc(100vw - 12px);max-height:55vh}}
+@media(max-width:700px){#v38-panel{left:6px;right:auto;bottom:42px;width:calc(100vw - 12px);max-height:55vh}}\n#v38-panel.collapsed{width:96px;max-height:42px;overflow:hidden}#v38-panel.collapsed header{padding:5px 7px}#v38-panel.collapsed header strong,#v38-panel.collapsed .v38-status,#v38-panel.collapsed #v38-tabs,#v38-panel.collapsed #v38-body{display:none}
 `;
 document.head.append(style);
 const panel=document.createElement('section');panel.id='v38-panel';
-panel.innerHTML='<header><strong>TIDEBREAK LAB · 0.0.3.8</strong><span class="v38-status" id="v38-status">RUNTIME WAITING</span><button class="v38-close" id="v38-close">×</button></header><nav id="v38-tabs"><button data-view="live" class="active">LIVE</button><button data-view="objects">OBJECTS</button><button data-view="bounds">BOUNDARIES</button><button data-view="events">EVENTS</button><button data-view="ai">AI BRIDGE</button></nav><div id="v38-body"></div>';
-document.body.append(panel);
+panel.innerHTML='<header><strong>TIDEBREAK LAB · 0.0.3.8</strong><span class="v38-status" id="v38-status">RUNTIME WAITING</span><button class="v38-close" id="v38-toggle">LAB +</button><button class="v38-close" id="v38-close">×</button></header><nav id="v38-tabs"><button data-view="live" class="active">LIVE</button><button data-view="objects">OBJECTS</button><button data-view="bounds">BOUNDARIES</button><button data-view="events">EVENTS</button><button data-view="ai">AI BRIDGE</button></nav><div id="v38-body"></div>';
+document.body.append(panel);panel.classList.add('collapsed');
 let view='live',bridgeToken='',bridgeActive=false,pollTimer=0,lastEventCount=0;
 const body=$('v38-body'),status=$('v38-status');
 function show(viewName){view=viewName;document.querySelectorAll('#v38-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));refresh()}
 document.querySelectorAll('#v38-tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
-$('v38-close').onclick=()=>{bridgeActive=false;clearTimeout(pollTimer);api()?.releaseLabInputs();panel.remove()};
+$('v38-toggle').onclick=()=>{panel.classList.toggle('collapsed');$('v38-toggle').textContent=panel.classList.contains('collapsed')?'LAB +':'MINIMIZE'};\n$('v38-close').onclick=()=>{bridgeActive=false;clearTimeout(pollTimer);api()?.releaseLabInputs();panel.remove()};
 function pretty(value){return JSON.stringify(value,null,2)}
 function refresh(){
  const a=api();if(!a){status.textContent='RUNTIME WAITING';body.textContent='Waiting for the embedded production runtime.';return}
