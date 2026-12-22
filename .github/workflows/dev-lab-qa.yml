@@ -2,7 +2,7 @@ name: TIDEBREAK Development Lab QA
 
 on:
   push:
-    branches: [main, 'feature/0.0.3.6-*']
+    branches: [main, 'feature/0.0.3.8-*']
   pull_request:
     branches: [main]
     paths:
@@ -35,6 +35,8 @@ jobs:
         run: node tests/placement-audit.mjs
       - name: Run production replay audit
         run: node tests/production-replay-audit.mjs
+      - name: Run runtime diagnostics and AI bridge audit
+        run: node tests/diagnostics-audit.mjs
       - name: Start local game server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-server.log 2>&1 &
