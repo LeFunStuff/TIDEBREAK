@@ -14,6 +14,8 @@ assert.match(game,/averageFrameMs/,'Performance metrics must include average fra
 assert.match(game,/getWorldObjects\(\)/,'Runtime must expose object inspection');
 assert.match(game,/getEvents\(\)/,'Runtime must expose event log');
 assert.match(game,/unhandledrejection/,'Runtime must log rejected promises');
+assert.match(game,/runtime-warning/,'Runtime must log console warnings');
+assert.match(game,/clearInputs\(\);respawn\(\);boundaryPhase='out'/,'Boundary respawn must release held movement inputs');
 assert.match(game,/currentSurface:player\.groundSurface/,'Player telemetry must report current surface');
 assert.match(lab,/dev-lab-v38\.js/,'Development Lab must load 0.0.3.8 panel');
 assert.match(ui,/BOUNDARIES/,'Lab must include boundary inspector');
