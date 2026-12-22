@@ -39,6 +39,8 @@ jobs:
         run: node tests/diagnostics-audit.mjs
       - name: Check JavaScript syntax
         run: node --check js/game.js && node --check tools/dev-lab-v38.js && node --check tools/ai-bridge-server.mjs
+      - name: Smoke-test local MCP transport
+        run: node tests/ai-bridge-smoke.mjs
       - name: Start local game server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-server.log 2>&1 &
