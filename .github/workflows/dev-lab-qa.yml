@@ -2,7 +2,7 @@ name: TIDEBREAK Development Lab QA
 
 on:
   push:
-    branches: [main, 'feature/0.0.3.6-*']
+    branches: [main, 'feature/0.0.3.8-*']
   pull_request:
     branches: [main]
     paths:
@@ -35,6 +35,12 @@ jobs:
         run: node tests/placement-audit.mjs
       - name: Run production replay audit
         run: node tests/production-replay-audit.mjs
+      - name: Run runtime diagnostics and AI bridge audit
+        run: node tests/diagnostics-audit.mjs
+      - name: Check JavaScript syntax
+        run: node --check js/game.js && node --check tools/dev-lab-v38.js && node --check tools/ai-bridge-server.mjs
+      - name: Smoke-test local MCP transport
+        run: node tests/ai-bridge-smoke.mjs
       - name: Start local game server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/tidebreak-server.log 2>&1 &
@@ -51,6 +57,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tidebreak-0.0.3.6-development-lab-qa
+          name: tidebreak-0.0.3.8-development-lab-qa
           path: artifacts/
           if-no-files-found: ignore
