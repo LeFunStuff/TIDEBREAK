@@ -17,7 +17,7 @@ try{
  const listed=await fetch(origin+'/mcp',{method:'POST',headers,body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list'})});
  const list=await listed.json();
  const names=list.result.tools.map(t=>t.name);
- for(const name of ['get_game_status','inspect_world_objects','get_boundary_analysis','control_game','set_input','release_inputs','production_replay'])assert.ok(names.includes(name),'MCP tool missing: '+name);
+ for(const name of ['get_game_status','inspect_world_objects','get_boundary_analysis','run_lab_analysis','control_game','set_input','release_inputs','production_replay'])assert.ok(names.includes(name),'MCP tool missing: '+name);
  const page=await fetch(origin+'/tools/dev-lab.html');
  assert.equal(page.status,200,'Local helper must serve the Development Lab');
  assert.match(await page.text(),/dev-lab-v38\.js/);
