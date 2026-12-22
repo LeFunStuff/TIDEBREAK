@@ -132,7 +132,7 @@ try {
     data.platforms[1].x = before + 7;
     api.applyLayout(data, false);
     const after = api.getLayout().platforms[1].x;
-    const safeX=api.getLayout().platforms[0].x,invalid=api.getLayout();invalid.platforms[0].x=-100;
+    const safeX=api.getLayout().platforms[0].x,invalid=api.getLayout();invalid.platforms[0].x=-100;api.applyLayout(invalid,false);
     let invalidSaveRejected=false;try{api.applyLayout(invalid,true)}catch(e){invalidSaveRejected=/Layout rejected/.test(e.message)}
     const rollbackX=api.getLayout().platforms[0].x;
     return {
