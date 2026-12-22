@@ -1,0 +1,38 @@
+# TIDEBREAK 0.0.3.8 — Local AI Lab Bridge
+
+The Development Lab now exposes an optional local helper with a restricted MCP tool set.
+
+## Start
+
+From the repository root, run:
+
+```sh
+node tools/ai-bridge-server.mjs
+```
+
+Open the local Lab URL printed by the helper (normally `http://127.0.0.1:8765/tools/dev-lab.html`). Keep that tab open while an agent is connected: the Lab tab is the live-game execution surface and the Node helper relays only approved commands.
+
+## MCP transports
+
+- **stdio:** configure a compatible local MCP client to launch `node /absolute/path/to/TIDEBREAK/tools/ai-bridge-server.mjs`.
+- **HTTP:** `http://127.0.0.1:8765/mcp`, authenticated with the bearer token printed at startup. The server also serves the game and Lab on loopback.
+
+The server is intentionally loopback-only. Do not expose the port directly to the public internet. A remote ChatGPT connection needs a separately secured, authenticated tunnel or hosted MCP deployment; this local server does not make a public connection by itself.
+
+## Available tools
+
+- `get_game_status`
+- `inspect_world_objects`
+- `get_boundary_analysis`
+- `read_event_log`
+- `get_performance_metrics`
+- `control_game` — start, pause, reset
+- `set_input` — left, right, jump, up, dash; automatic release after at most 2 seconds
+- `release_inputs`
+- `production_replay` — maximum 3,600 frames, executed by the production update/physics path
+
+No arbitrary JavaScript, filesystem, shell, device, or browser-wide control tool is exposed. Close the Lab tab or stop the helper to disconnect the live bridge.
+
+## Reachability caveat
+
+The boundary report uses the authored 25,000 × 4,800 WU envelope and includes moving-platform sweep checks. Platform-link classifications are candidate geometry, not proof. Recoverability is state-dependent (velocity, jump/dash resources, hazard timing, currents and moving-platform phase); the report explicitly marks exhaustive state-space verification as incomplete. Do not treat an unverified route as guaranteed safe.
