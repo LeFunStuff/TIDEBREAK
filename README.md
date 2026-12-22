@@ -150,7 +150,7 @@ The work remains on the feature branch and the draft PR; main has not been chang
 
 
 
-## 0.0.3.8 — Control Recovery & Runtime Polish
+## 0.0.3.7 — Control Recovery & Runtime Polish
 
 - Death/respawn now restores a clean movement state: dash readiness and buffers, cooldown, landing/squash animation, trail, prior-frame interpolation coordinates and transient collision state are reset together. This prevents a death during a dash or landing transition from leaking stale movement state into the next attempt.
 - Manual restart now resets the same transient player presentation and movement fields, including facing, invulnerability and camera shake, while preserving the intended checkpoint/progression reset and immediate save.
