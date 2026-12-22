@@ -165,10 +165,18 @@ try {
       platforms: layout.platforms.length,
       physicsControls: !!document.querySelector('#runSim'),
       routeControls: !!document.querySelector('#solve'),
-      labVersion: document.querySelector('h1 small').textContent
+      labVersion: document.querySelector('h1 small').textContent,
+      v38Panel: typeof window.TIDEBREAK_LAB_V38 === 'object',
+      objects: api.getWorldObjects().length,
+      boundary: api.getBoundaryAnalysis().boundary,
+      performance: api.getPerformance()
     };
   });
   assert.equal(labState.runtimeApi, true, 'Development Lab must connect to the live game editor API');
+  assert.equal(labState.v38Panel, true, '0.0.3.8 diagnostics panel must initialize');
+  assert.ok(labState.objects >= 150, 'Object inspector must expose all gameplay objects');
+  assert.equal(labState.boundary.triggerMargin, 25, 'Boundary must use the 25 WU crossing margin');
+  assert.ok(labState.performance.averageFrameMs >= 0, 'Performance telemetry must be available');
   assert.deepEqual(labState.world, { width: 25000, height: 4800 });
   assert.ok(labState.platforms >= 30, 'Development Lab must read actual runtime platforms');
   const replayState = await labPage.evaluate(() => {
@@ -182,6 +190,14 @@ try {
   assert.equal(replayState.framesRun, 12, 'Replay must execute the requested fixed frame count');
   assert.equal(replayState.samples, 4, 'Replay must return bounded telemetry samples');
   assert.equal(replayState.capped, true, 'Replay must reject traces longer than 3,600 frames');
+  const boundaryReplay = await labPage.evaluate(() => {
+    const api = document.querySelector('#runtime').contentWindow.TIDEBREAK_EDITOR;
+    const frames = Array.from({length:60},(_,i)=>({left:i<30}));
+    const result = api.runProductionReplay(frames,{sampleEvery:10});
+    return {x:result.final.player.x,events:api.getEvents().map(e=>e.type),boundary:api.getBoundaryAnalysis()};
+  });
+  assert.ok(Math.abs(boundaryReplay.x-100)<1, 'Crossing the west boundary must fade and return the player to the opening anchor');
+  assert.ok(boundaryReplay.events.includes('boundary-respawn'), 'Boundary respawn must be recorded in the event log');
   // Exercise an actual runtime edit in this isolated browser context.
   await labPage.locator('#objectList button').first().click();
   const beforeEdit = await labPage.locator('#x').inputValue();
