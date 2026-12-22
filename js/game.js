@@ -196,6 +196,7 @@ function queryCollisionCandidates(left,top,right,bottom){
 }
 
 buildCollisionIndex();
+let lastValidLayoutSnapshot=null;
 window.TIDEBREAK_EDITOR={
  getLayout(){const copy=a=>a.map(o=>{const out={};for(const k of ['x','y','w','h','r','ampX','ampY'])if(Number.isFinite(o[k]))out[k]=o[k];if(Number.isFinite(o.baseX))out.x=o.baseX;if(Number.isFinite(o.baseY))out.y=o.baseY;return out});
   return {version:'0.0.3.8',world:{width:WORLD,height:WORLD_HEIGHT},platforms:copy(platforms),moving:copy(moving),hazards:copy(hazards),springs:copy(springs),currents:copy(currents),waterPockets:copy(waterPockets),flowRings:copy(flowRings),shards:copy(shards),relics:copy(relics),tideSeeds:copy(tideSeeds),checkpoints:copy(checkpoints)};
@@ -205,7 +206,8 @@ window.TIDEBREAK_EDITOR={
   const previous=this.getLayout();
   applySavedLayout(layout);buildCollisionIndex();buildPlatformCache();
   const report=validateWorldLayout(true);window.TIDEBREAK_DIAGNOSTICS.placement=report;
-  if(persist&&!report.ok){applySavedLayout(previous);buildCollisionIndex();buildPlatformCache();window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout(true);throw new Error('Layout rejected; fix validation issues before saving: '+report.issues.join('; '))}
+  if(report.ok)lastValidLayoutSnapshot=this.getLayout();
+  if(persist&&!report.ok){applySavedLayout(lastValidLayoutSnapshot||previous);buildCollisionIndex();buildPlatformCache();window.TIDEBREAK_DIAGNOSTICS.placement=validateWorldLayout(true);throw new Error('Layout rejected; fix validation issues before saving: '+report.issues.join('; '))}
   if(persist)localStorage.setItem(EDIT_LAYOUT_KEY,JSON.stringify(this.getLayout()));
   return this.getLayout();
  },
@@ -263,6 +265,7 @@ window.TIDEBREAK_EDITOR={
  }
 
 };
+if(placementReport.ok)lastValidLayoutSnapshot=window.TIDEBREAK_EDITOR.getLayout();
 
 Object.assign(window.TIDEBREAK_EDITOR,{
  getWorldObjects(){
