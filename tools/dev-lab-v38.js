@@ -15,7 +15,8 @@ style.textContent=`
 #v38-body .v38-note{color:#a9b9ac;line-height:1.45}
 #v38-panel .v38-close{padding:4px 8px}
 #v38-panel .v38-status{color:#8bc9c0;font:9px monospace}
-@media(max-width:700px){#v38-panel{left:6px;right:auto;bottom:42px;width:calc(100vw - 12px);max-height:55vh}}\n#v38-panel.collapsed{width:96px;max-height:42px;overflow:hidden}#v38-panel.collapsed header{padding:5px 7px}#v38-panel.collapsed header strong,#v38-panel.collapsed .v38-status,#v38-panel.collapsed #v38-tabs,#v38-panel.collapsed #v38-body{display:none}
+@media(max-width:700px){#v38-panel{left:6px;right:auto;bottom:42px;width:calc(100vw - 12px);max-height:55vh}}
+#v38-panel.collapsed{width:96px;max-height:42px;overflow:hidden}#v38-panel.collapsed header{padding:5px 7px}#v38-panel.collapsed header strong,#v38-panel.collapsed .v38-status,#v38-panel.collapsed #v38-tabs,#v38-panel.collapsed #v38-body{display:none}
 `;
 document.head.append(style);
 const panel=document.createElement('section');panel.id='v38-panel';
