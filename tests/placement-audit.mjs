@@ -88,8 +88,9 @@ assert.match(lab,/flowRings/,'Route search must model Flow Gate dash restoration
 assert.match(lab,/NOT A VERIFIED LANDING/,'Route search must distinguish candidate paths from verified routes');
 assert.match(html,/tools\/dev-lab\.html/,'Game title screen must link to the Development Lab');
 
-assert.match(source,/player\\.dashReady=true;player\\.face=1;player\\.wasGround=false;player\\.landFrames=0;player\\.squash=0/,'Manual restart must clear stale movement and presentation state');
-assert.match(source,/player\\.dashCooldown=0;player\\.dashBuffer=0;player\\.dashReady=true;player\\.wasGround=false;player\\.landFrames=0/,'Respawn must restore dash and transient movement state');
-assert.match(source,/window\\.addEventListener\\('blur',\\(\\)=>\\{clearInputs\\(\\);if\\(mode==='play'\\)pause\\(\\)/,'Window focus loss must pause active play');
-assert.match(source,/function resetFrameClock\\(\\)\\{lastFrame=0;accumulator=0\\}/,'Pause transitions must reset the fixed-step frame clock');
-assert.match(source,/e\\.repeat&&\\['Escape','KeyR','KeyM'\\]\\.includes\\(e\\.code\\)/,'Toggle shortcuts must ignore key-repeat');
+assert.ok(source.includes('player.dashReady=true;player.face=1;player.wasGround=false;player.landFrames=0;player.squash=0'),'Manual restart must clear stale movement and presentation state');
+assert.ok(source.includes('player.dashCooldown=0;player.dashBuffer=0;player.dashReady=true;player.wasGround=false;player.landFrames=0'),'Respawn must restore dash and transient movement state');
+assert.ok(source.includes("window.addEventListener('blur',()=>{clearInputs();if(mode==='play')pause()"),'Window focus loss must pause active play');
+assert.ok(source.includes('function resetFrameClock(){lastFrame=0;accumulator=0}'),'Pause transitions must reset the fixed-step frame clock');
+assert.ok(source.includes("e.repeat&&['Escape','KeyR','KeyM'].includes(e.code)"),'Toggle shortcuts must ignore key-repeat');
+assert.ok(source.includes("matchMedia('(prefers-reduced-motion: reduce)').matches"),'Reduced-effects default must respect system reduced-motion preference');
