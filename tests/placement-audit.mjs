@@ -5,7 +5,7 @@ const source=readFileSync(new URL('../js/game.js',import.meta.url),'utf8');
 assert.match(source,/CAMPAIGN_LEVEL_LENGTH=25000,LEVEL_LENGTH=25000/);
 assert.match(source,/WORLD=LEVEL_LENGTH,WORLD_HEIGHT=4800/);
 assert.match(source,/function buildWorld\(\)/);
-assert.match(source,/function validateWorldLayout\(\)/);
+assert.match(source,/function validateWorldLayout\(quiet=false\)/);
 assert.match(source,/TIDEBREAK_EDITOR=/,'Runtime must expose the Level Workshop editing API');
 assert.match(source,/joystickX/,'Runtime must support analogue joystick movement');
 assert.match(source,/hazard-atlas\.svg/,'Runtime must load the hazard atlas');
