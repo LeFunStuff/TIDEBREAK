@@ -92,5 +92,6 @@ assert.ok(source.includes('player.dashReady=true;player.face=1;player.wasGround=
 assert.ok(source.includes('player.dashCooldown=0;player.dashBuffer=0;player.dashReady=true;player.wasGround=false;player.landFrames=0'),'Respawn must restore dash and transient movement state');
 assert.ok(source.includes("window.addEventListener('blur',()=>{clearInputs();if(mode==='play')pause()"),'Window focus loss must pause active play');
 assert.ok(source.includes('function resetFrameClock(){lastFrame=0;accumulator=0}'),'Pause transitions must reset the fixed-step frame clock');
+assert.ok(source.includes("joystickX=joystickY=0;const knob=$('joystickKnob')"),'Clearing inputs must also release the analogue joystick');
 assert.ok(source.includes("e.repeat&&['Escape','KeyR','KeyM'].includes(e.code)"),'Toggle shortcuts must ignore key-repeat');
 assert.ok(source.includes("matchMedia('(prefers-reduced-motion: reduce)').matches"),'Reduced-effects default must respect system reduced-motion preference');
