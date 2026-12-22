@@ -17,6 +17,7 @@ assert.match(game,/getWorldObjects\(\)/,'Runtime must expose object inspection')
 assert.match(game,/getEvents\(\)/,'Runtime must expose event log');
 assert.match(game,/captureFrame\(\)/,'Runtime must expose screenshot capture');
 assert.match(game,/Layout rejected; fix validation issues before saving/,'Unsafe layout saves must be rejected');
+assert.match(game,/function validateWorldLayout\(quiet=false\)/,'Safe-save validation must avoid treating expected rejection as a runtime error');
 assert.match(game,/unhandledrejection/,'Runtime must log rejected promises');
 assert.match(game,/runtime-warning/,'Runtime must log console warnings');
 assert.match(game,/clearInputs\(\);respawn\(\);boundaryPhase='out'/,'Boundary respawn must release held movement inputs');
