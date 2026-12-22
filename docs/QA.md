@@ -91,3 +91,9 @@ Passing browser QA does not prove the full level is fun, fair or complete. Keep 
 - `tools/level-editor.html` displays the same live runtime arrays and supports drag edits, numeric positioning, local persistence and JSON import/export.
 - Browser QA checks the 25,000 × 4,800 WU world, floorless diagnostics, editor-to-runtime edit round-trip, desktop landscape, 915 × 412 touch landscape and portrait orientation notice.
 - Passing structural/browser checks does not prove the complete route is reachable or fun. Hands-on playtesting on the target Android device remains outstanding.
+
+## 0.0.3.9 verification
+
+- Node audits: placement, diagnostics, production replay, AI bridge smoke and Lab tools audit all pass.
+- Live headless-Chromium verification: bridge auto-connect on Lab load, all 21 MCP tools exercised, death/respawn at checkpoint, checkpoint persistence across reload (spawn-restore bug found and fixed), screenshots at start/mid/late level inspected visually.
+- Still outstanding: physical Android touch/performance, GitHub Pages deployment, full Level 01 traversal proof.

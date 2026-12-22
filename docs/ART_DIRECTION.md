@@ -80,3 +80,9 @@ The new route's geometry has passed structural and collectible-clearance checks.
 - The renderer paints an opaque base frame before applying camera shake, so translated scene edges cannot reveal uninitialised black canvas pixels during impact effects.
 - Production route verification is a gameplay-readability tool as well as a physics check: a candidate is only labelled verified after the actual game loop reaches its requested landing region. The visual map remains a planning aid, not proof of reachability.
 - Preserve clear separation between gameplay geometry and environmental decoration. Keep hazard edges, landing faces, moving-platform envelopes, Flow Gate centres and collectible silhouettes readable at both desktop and short landscape phone scales.
+
+## 0.0.3.9 — Storybook reef overhaul
+
+- Palette brightened: luminous teal/aqua water, warm sandstone, coral pink/orange, brass and pearl accents; dramatic sunbeams and sparkle over gloom, softer colours, pronounced shapes without over-detail.
+- All atlases redrawn cohesively and six new ones added (ambient creatures, collectibles, flora/coral, background silhouettes, UI ornaments, particles) via `tools/generate-assets.py`; same filenames/cell layouts for existing atlases.
+- Water/current volumes are feathered organic gradients with flowing bands — never hard rectangles. Ambient fish/jellyfish, plankton, foreground fronds and living platform edges fill negative space without hiding landing faces, hazards or collectibles.

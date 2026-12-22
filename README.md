@@ -1,6 +1,6 @@
 # TIDEBREAK — The Lost Current
 
-**Development build:** 0.0.3.8 — Boundaries, Diagnostics & Local AI Bridge  
+**Development build:** 0.0.3.9 — Storybook Reef & Expanded AI Lab  
 **Genre:** story-driven physics platform adventure  
 **Current playable focus:** Region 01 · The Drift · Level 01  
 **Current Level 01 dimensions:** 25,000 × 4,800 World Units (WU)  
@@ -175,3 +175,12 @@ The work remains on the feature branch and the draft PR; main has not been chang
 - Added a loopback-only local MCP helper with stdio and authenticated HTTP transports. It exposes a restricted set of game observation, approved movement, pause/reset and production-replay tools.
 - Reachability remains explicitly provisional: geometric platform links are candidates, not proof of recoverability. The full state-space analysis is not exhaustive.
 - Physical Android playtesting and a public GitHub Pages deployment check remain outstanding.
+
+## 0.0.3.9 — Storybook Reef & Expanded AI Lab
+
+- Complete asset overhaul: every SVG atlas redrawn in one brighter storybook-reef style (tide-spirit traveller, reef tiles, props, hazards, drift environment), plus six new atlases — ambient creatures, collectibles, flora/coral, background silhouettes, UI ornaments and particles — generated reproducibly by `tools/generate-assets.py`.
+- Water pockets and currents no longer render as hard-edged rectangles: feathered radial volumes, flowing gradient bands, surface shimmer, rising bubbles and direction chevrons.
+- Living world: ambient fish schools and jellyfish, plankton sparkles, denser flora/decor, moss-and-coral platform edges, foreground frond framing, caged checkpoint lanterns with orbiting motes, brighter HUD/title presentation.
+- AI bridge expanded from 11 to 21 restricted tools: teleport, progress, level summary, frame stepping, input sequences, screenshot-at-position, HUD-composited screenshots, QA snapshots/restore, checkpoint setting and save-state inspection. The Lab now auto-connects when served by the bridge helper and gains tool panels, event-log filtering and a performance graph. Still loopback-only; no arbitrary JavaScript, filesystem or shell access.
+- Fixed checkpoint spawn restoration after reload (spawn point was reset to the level start even though the player restored at the anchor).
+- Death/respawn, checkpoint persistence, bridge auto-connect and every new MCP tool were live-verified in headless Chromium; placement/diagnostics/replay/bridge/Lab audits pass. Physical Android playtesting and a public GitHub Pages deployment check remain outstanding.

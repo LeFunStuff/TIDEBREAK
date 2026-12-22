@@ -147,7 +147,7 @@ try {
       dragEditRoundTrip: after - before
     };
   });
-  assert.equal(editorState.version, '0.0.3.8');
+  assert.equal(editorState.version, '0.0.3.9');
   assert.deepEqual(editorState.world, { width: 25000, height: 4800 });
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
@@ -181,7 +181,7 @@ try {
     };
   });
   assert.equal(labState.runtimeApi, true, 'Development Lab must connect to the live game editor API');
-  assert.equal(labState.v38Panel, true, '0.0.3.8 diagnostics panel must initialize');
+  assert.equal(labState.v38Panel, true, '0.0.3.9 diagnostics panel must initialize');
   assert.ok(labState.objects >= 150, 'Object inspector must expose all gameplay objects');
   assert.equal(labState.boundary.triggerMargin, 25, 'Boundary must use the 25 WU crossing margin');
   assert.ok(labState.performance.averageFrameMs >= 0, 'Performance telemetry must be available');

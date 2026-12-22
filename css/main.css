@@ -149,3 +149,24 @@ button:focus-visible{outline:2px solid #f2dba6;outline-offset:3px}
 /* 0.0.3.7: make keyboard focus unmistakable without changing pointer/touch presentation. */
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f0d49a;outline-offset:3px;box-shadow:0 0 0 4px #102b29cc,0 0 18px #e2c68d55}
 @media(prefers-reduced-motion:reduce){:where(button,a){scroll-behavior:auto;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* 0.0.3.9 — brighter storybook reef presentation */
+:root{--deep:#0a2e38;--panel:#14424a;--cream:#fff3d6;--brass:#ffcf87}
+#frame{background:linear-gradient(180deg,#14505e,#174a4a)}
+.readout{border-radius:12px;border-color:#ffd98f66;background:linear-gradient(145deg,#1b5a5acc,#123f42e6);box-shadow:0 6px 20px #04222a55,inset 0 1px #fff2d233}
+.readout b{color:#ffe9bd}
+.objective-readout{background:linear-gradient(145deg,#8a6434d9,#1d5548e6);border-color:#ffd98faa}
+#zoneTag{border-radius:14px;background:linear-gradient(90deg,transparent,#0e3d44cc,transparent)}
+.logo-mark{background:radial-gradient(circle at 38% 30%,#ffe9bd,#e8a86b 60%,#b4713f);color:#5a3a1e;border-color:#ffe0ae;box-shadow:0 0 18px #ffbe6e66}
+#progressFill{background:linear-gradient(90deg,#7fe3c0,#ffd98f,#ff9e7d);border-radius:4px}
+#progressTrack{height:5px;border-radius:4px}
+button{border-radius:10px;background:linear-gradient(145deg,#2b7d6b,#17504e);border-color:#ffd98f77}
+button:hover{background:linear-gradient(145deg,#3a9a7d,#1d635c)}
+.panel{border-radius:22px;background:linear-gradient(150deg,#1d6a6ef2,#14424af7 62%,#0f353df7);border-color:#ffd98f99;box-shadow:0 30px 100px #04222ad9,inset 0 1px #fff2d244}
+.panel h1{background:linear-gradient(180deg,#fff6da,#ffd98f 55%,#ff9e7d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.primary{background:linear-gradient(145deg,#ffb37d,#e87f5a);color:#4a2410;border-color:#ffe0ae;font-weight:700}
+.primary:hover{background:linear-gradient(145deg,#ffc48f,#f28f66)}
+#toast{border-radius:999px;background:#0e3d44ee;border-color:#ffd98f99}
+.touch-action{border-color:#ffd98f;background:radial-gradient(circle at 34% 25%,#3a9a7d,#17504e 68%,#0f353d)}
+.jump-action{background:radial-gradient(circle at 34% 25%,#ffd98f,#e89a5a 62%,#b45a35)}
+.jump-action span,.jump-action small{color:#4a2410}
