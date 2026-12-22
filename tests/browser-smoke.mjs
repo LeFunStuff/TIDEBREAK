@@ -132,8 +132,14 @@ try {
     data.platforms[1].x = before + 7;
     api.applyLayout(data, false);
     const after = api.getLayout().platforms[1].x;
+    const safeX=api.getLayout().platforms[0].x,invalid=api.getLayout();invalid.platforms[0].x=-100;
+    let invalidSaveRejected=false;try{api.applyLayout(invalid,true)}catch(e){invalidSaveRejected=/Layout rejected/.test(e.message)}
+    const rollbackX=api.getLayout().platforms[0].x;
     return {
       version: data.version,
+      invalidSaveRejected,
+      rollbackX,
+      safeX,
       world: data.world,
       counts: Object.fromEntries(Object.entries(data).filter(([,v]) => Array.isArray(v)).map(([k,v]) => [k,v.length])),
       floorless: diagnostics.floorless,
@@ -146,6 +152,8 @@ try {
   assert.equal(editorState.floorless, true, 'Runtime must report a floorless world');
   assert.equal(editorState.editorApi, true, 'Level Workshop must expose its editing API');
   assert.equal(editorState.dragEditRoundTrip, 7, 'Editor edits must reach the game runtime');
+  assert.equal(editorState.invalidSaveRejected, true, 'Invalid layout saves must be rejected');
+  assert.equal(editorState.rollbackX, editorState.safeX, 'Rejected layout saves must restore the last valid geometry');
   assert.ok(editorState.counts.platforms >= 25 && editorState.counts.moving >= 10);
   await editorPage.screenshot({ path: 'artifacts/tidebreak-level-editor.png', fullPage: true });
   assert.deepEqual(errors, [], 'Browser should not emit uncaught page errors');
